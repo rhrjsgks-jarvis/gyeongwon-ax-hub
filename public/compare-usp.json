@@ -2,7 +2,7 @@
  "_note": "삼성닷컴 공식 셀링포인트(uspDescList). 제조사가 제품마다 싣는 문구라 상담사가 그대로 읽어도 된다. 기능 비교의 `on` 과 섞지 않는다 — 그쪽은 개수가 그대로 종합 스코어라 한쪽만 늘리면 점수가 조작된다.",
  "_source": "scripts/fixtures/sec-usp.json (삼성닷컴 goodsList API)",
  "_tool": "node scripts/build-compare-usp.mjs",
- "collectedAt": "2026-11-15",
+ "collectedAt": "2026-11-29",
  "models": {
   "BESPOKE AI 패밀리허브 4도어 (864L) RM90H91B1W": {
    "usp": [
@@ -22,7 +22,7 @@
    ],
    "src": "RM70F90M1GD",
    "grade": 4.8,
-   "reviews": 473
+   "reviews": 480
   },
   "BESPOKE 4도어 에센셜 (874L) RF85DB90F1AP": {
    "usp": [
@@ -42,7 +42,7 @@
    ],
    "src": "RS84DB5002CW",
    "grade": 4.8,
-   "reviews": 315
+   "reviews": 329
   },
   "BESPOKE AI 콤보 프리히트 7인치 LCD (세탁25+건조20kg) WD90H25AHS": {
    "usp": [
@@ -50,8 +50,8 @@
     "AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프"
    ],
    "src": "WD90H25AHS",
-   "grade": 4.8,
-   "reviews": 1736
+   "grade": 4.9,
+   "reviews": 1820
   },
   "BESPOKE AI 콤보 프리히트 기본형 (세탁25+건조20kg) WD90H25BHY": {
    "usp": [
@@ -60,7 +60,7 @@
    ],
    "src": "WD90H25BHY",
    "grade": 4.9,
-   "reviews": 127
+   "reviews": 135
   },
   "BESPOKE 그랑데 AI 세탁기 (21kg) WF21CB6650BW": {
    "usp": [
@@ -70,7 +70,7 @@
    ],
    "src": "WF21CB6650BW",
    "grade": 4.9,
-   "reviews": 336
+   "reviews": 341
   },
   "AI 세탁기 (21kg) WF21DG6650BW": {
    "usp": [
@@ -80,7 +80,7 @@
    ],
    "src": "WF21DG6650BW",
    "grade": 4.8,
-   "reviews": 316
+   "reviews": 325
   },
   "AI 무풍콤보 벽걸이 (11평) AR60F11D11WT": {
    "usp": [
@@ -90,7 +90,7 @@
    ],
    "src": "AR60F11D11WT",
    "grade": 4.8,
-   "reviews": 240
+   "reviews": 241
   },
   "AI 무풍콤보 벽걸이 (9평) AR60F09D11WT": {
    "usp": [
@@ -100,7 +100,7 @@
    ],
    "src": "AR60F09D11WT",
    "grade": 4.8,
-   "reviews": 175
+   "reviews": 176
   },
   "AI 무풍콤보 벽걸이 (7평) AR60F07D12WT": {
    "usp": [
@@ -110,7 +110,7 @@
    ],
    "src": "AR60F07D12WT",
    "grade": 4.8,
-   "reviews": 341
+   "reviews": 343
   },
   "2026 Micro RGB R95H 85인치 (KMR85RH95AFXKR)": {
    "usp": [
@@ -120,7 +120,7 @@
    ],
    "src": "KMR85RH95AFXKR",
    "grade": 4.7,
-   "reviews": 445
+   "reviews": 473
   },
   "2026 Neo QLED QNH70 85인치 (KQ85QNH70)": {
    "usp": [
@@ -129,8 +129,8 @@
     "진짜 QLED"
    ],
    "src": "KQ85QNH70AFXKR",
-   "grade": 4.7,
-   "reviews": 710,
+   "grade": 4.8,
+   "reviews": 739,
    "how": "prefix"
   },
   "Galaxy S26 Ultra (256GB)": {
@@ -141,7 +141,7 @@
    ],
    "src": "SM-S948NZVBKOO",
    "grade": 4.9,
-   "reviews": 15471,
+   "reviews": 15574,
    "how": "name"
   },
   "Galaxy S26+ (256GB)": {
@@ -152,7 +152,7 @@
    ],
    "src": "SM-S947NZVAKOO",
    "grade": 4.9,
-   "reviews": 3678,
+   "reviews": 3714,
    "how": "name"
   },
   "Galaxy S26 (256GB)": {
@@ -163,7 +163,7 @@
    ],
    "src": "SM-S942NZVEKOO",
    "grade": 4.9,
-   "reviews": 4226,
+   "reviews": 4292,
    "how": "name"
   },
   "Galaxy 퀀텀6 (128GB)": {
@@ -185,7 +185,7 @@
    ],
    "src": "SM-A366NZAAKOO",
    "grade": 4.7,
-   "reviews": 1012,
+   "reviews": 1014,
    "how": "name"
   },
   "BESPOKE AI 콤보 프리히트 7인치 LCD (일체형, 세탁25+건조20kg) WD90H25AHS": {
@@ -194,8 +194,8 @@
     "AI 콤보 한 대로 단 69분 만에 끝내는 세탁 라이프"
    ],
    "src": "WD90H25AHS",
-   "grade": 4.8,
-   "reviews": 1736
+   "grade": 4.9,
+   "reviews": 1820
   },
   "BESPOKE AI 콤보 프리히트 기본형 (일체형, 세탁25+건조20kg) WD90H25BHY": {
    "usp": [
@@ -204,7 +204,7 @@
    ],
    "src": "WD90H25BHY",
    "grade": 4.9,
-   "reviews": 127
+   "reviews": 135
   },
   "Bespoke AI 식기세척기 빌트인 (14인용, 컵 맞춤 세척) DW90F79P1U01S": {
    "usp": [
@@ -214,7 +214,7 @@
    ],
    "src": "DW90F79P1U01S",
    "grade": 4.8,
-   "reviews": 74
+   "reviews": 77
   },
   "Bespoke AI 식기세척기 빌트인 (14인용) DW80F73Y1UEWS": {
    "usp": [
@@ -234,7 +234,7 @@
    ],
    "src": "NT960UJH-XC94Y",
    "grade": 4.8,
-   "reviews": 145,
+   "reviews": 157,
    "how": "prefix"
   },
   "Galaxy Book6 Pro (16인치) NT960XJG": {
@@ -245,7 +245,7 @@
    ],
    "src": "NT960XJG-KD72G",
    "grade": 4.9,
-   "reviews": 1030,
+   "reviews": 1094,
    "how": "prefix"
   },
   "Galaxy Book6 Pro (14인치) NT940XJG": {
@@ -254,9 +254,9 @@
     "Dynamic® AMOLED 2X 터치 스크린",
     "학습과 업무를 도와주는 네비게이터 Galaxy AI"
    ],
-   "src": "NT940XJG-KC51G",
+   "src": "NT940XJG-KC51S",
    "grade": 4.9,
-   "reviews": 78,
+   "reviews": 93,
    "how": "prefix"
   },
   "Galaxy Book6 (16인치) NT760VJG": {
@@ -267,7 +267,7 @@
    ],
    "src": "NT760VJG-KC51G",
    "grade": 4.8,
-   "reviews": 159,
+   "reviews": 173,
    "how": "prefix"
   },
   "AI 김치플러스 4도어 490L(냄새케어 김치통) RK70F49F1DD": {
@@ -278,7 +278,7 @@
    ],
    "src": "RK70F49F1DD",
    "grade": 4.8,
-   "reviews": 122
+   "reviews": 125
   },
   "AI 김치플러스 4도어 490L RQ49DB94H2AP": {
    "usp": [
@@ -298,7 +298,7 @@
    ],
    "src": "DF90H24R5C",
    "grade": 4.9,
-   "reviews": 294
+   "reviews": 310
   },
   "비스포크 AI 에어드레서 대용량 5~9벌 DF24CB9900CR": {
    "usp": [
@@ -308,7 +308,7 @@
    ],
    "src": "DF24CB9900CR",
    "grade": 4.9,
-   "reviews": 480
+   "reviews": 481
   },
   "Bespoke AI 에어드레서 상의 5~9벌 + 하의 1벌 DF80H24R1D": {
    "usp": [
@@ -317,8 +317,8 @@
     "아끼는 옷은 에어드레서로 섬세하게 AI 섬세건조 & AI 맞춤건조"
    ],
    "src": "DF80H24R1D",
-   "grade": 4.8,
-   "reviews": 58
+   "grade": 4.9,
+   "reviews": 61
   },
   "비스포크 인피니트라인 3구 빌트인 NZ63DB553CFT": {
    "usp": [
@@ -328,7 +328,17 @@
    ],
    "src": "NZ63DB553CFT",
    "grade": 4.8,
-   "reviews": 104
+   "reviews": 108
+  },
+  "비스포크 인피니트라인 3구 빌트인 NZ63B5056AK": {
+   "usp": [
+    "28 cm 대형 용기도 걱정없이 듀얼링 대화구",
+    "화구 경계 없는 강력한 화력 콰트로 플렉스존",
+    "많은 요리도 한꺼번에 3,400 W 최고 출력"
+   ],
+   "src": "NZ63B5056AK",
+   "grade": 4.9,
+   "reviews": 140
   },
   "Infinite AI 공기청정기 (80㎡, S필터, 1등급) AP90F08163UDD": {
    "usp": [
@@ -338,7 +348,7 @@
    ],
    "src": "AP90F08163UDD",
    "grade": 4.8,
-   "reviews": 210
+   "reviews": 217
   },
   "Infinite AI 공기청정기 (33㎡, S필터, 1등급) AP90H03163UGD": {
    "usp": [
@@ -348,7 +358,7 @@
    ],
    "src": "AP90H03163UGD",
    "grade": 4.7,
-   "reviews": 82
+   "reviews": 88
   },
   "블루스카이 5500 (60㎡) AP70F06103RVD": {
    "usp": [
@@ -358,7 +368,7 @@
    ],
    "src": "AP70F06103RVD",
    "grade": 4.9,
-   "reviews": 124
+   "reviews": 126
   },
   "비스포크 AI 공기청정기 (33㎡, UV LED 살균) AP90H03193EGD": {
    "usp": [
@@ -368,7 +378,7 @@
    ],
    "src": "AP90H03193EGD",
    "grade": 4.9,
-   "reviews": 160
+   "reviews": 174
   },
   "블루스카이 3100 (33㎡) AP70F03102RVD": {
    "usp": [
@@ -378,7 +388,7 @@
    ],
    "src": "AP70F03102RVD",
    "grade": 4.8,
-   "reviews": 240
+   "reviews": 252
   }
  }
 }
