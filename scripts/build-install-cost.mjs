@@ -57,6 +57,8 @@ const newInstall = src.categories.map((c) => {
     /* 표 밖 각주도 찾혀야 한다 — 「엘리베이터」·「반품」은 각주에만 있다. 누르면 그 절의 첫 줄로 간다 */
     if (s.foot) add('new', c.key, s.title, s.foot, `new:${c.key}:${si}:0`);
   });
+  /* 품목 공지(2026-12-11 — 2027.1.1 인상 예정)도 「인상」으로 찾혀야 한다. 누르면 그 품목 첫 절로 간다 */
+  (c.notice || []).forEach((l) => add('new', c.key, c.sections[0].title, l, `new:${c.key}:0:0`));
   return c;
 });
 
@@ -97,6 +99,9 @@ src.careplus.groups.forEach((g) =>
     add('care', g.key, s.title,
       r.label ? [r.label, ...(r.values || []), r.note].filter(Boolean).join(' · ') : r.note,
       `care:${g.key}:${si}:${ri}`))));
+/* 이전설치 전체 공지(2026-12-11 원문: 2027.1.1 판매가 인상 예정) — 탭 하나가 아니라 전 품목에 걸린다 */
+(src.careplus.notice || []).forEach((l) =>
+  add('care', src.careplus.groups[0].key, src.careplus.title, l, `care:${src.careplus.groups[0].key}:0:0`));
 
 /*
  * ③ 설치 전 준비 — 표가 아니라 카드라 카드 단위로 짚는다.

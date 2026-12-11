@@ -32,7 +32,7 @@
       "key": "bluepass",
       "name": "블루패스",
       "everyDays": 30,
-      "checkedAt": "2026-10-27",
+      "checkedAt": "2026-12-11",
       "where": "AI구독 케어 안내",
       "source": "samsung.com/sec/ai-subs/guide/",
       "how": "subs-care-collect 스킬"
@@ -50,7 +50,7 @@
       "key": "cost-logitech",
       "name": "신규설치 추가비",
       "everyDays": 30,
-      "checkedAt": "2026-10-15",
+      "checkedAt": "2026-12-11",
       "where": "설치비용",
       "source": "삼성전자로지텍 설치 전 통합안내 (robots 금지 — 지정 지면만 수작업)",
       "how": "node .scratch/selc-yangjung.mjs (지정 8곳)"
@@ -59,7 +59,7 @@
       "key": "cost-careplus",
       "name": "이전설치 비용",
       "everyDays": 30,
-      "checkedAt": "2026-10-15",
+      "checkedAt": "2026-12-11",
       "where": "설치비용",
       "source": "삼성닷컴 케어플러스 이전설치",
       "how": "node .scratch/selc-yangjung.mjs"

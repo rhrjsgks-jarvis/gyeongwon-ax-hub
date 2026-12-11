@@ -176,8 +176,14 @@ await new Promise((r) => {
 ok(!!(win.__cost && win.__cost.data), '앱이 자료를 읽어 들였다');
 
 const text = () => win.document.getElementById('body').textContent;
-ok(text().includes('원문 보기') && text().includes(D.collectedAt),
-   `출처와 확인일(${D.collectedAt})을 화면에 적는다`);
+ok(text().includes('원문 보기') && text().includes('기준일 ' + D.collectedAt.replace(/-/g, '.')),
+   `출처와 기준일(${D.collectedAt})을 화면에 적는다`);
+/* 2027.1.1 인상 예정 공지(2026-12-11 원문) — 가구장 리폼 칸에 노란 상자로 뜬다. 리폼 표는 10.15 확인분이라 기준일도 따로 */
+win.__cost.go('new', 'rf', null);
+ok(!!win.document.querySelector('#body .notice') && text().includes('2027년 1월 1일'), '가구장 리폼 칸에 2027 인상 예정 공지가 뜬다');
+ok(text().includes('기준일 2026.10.15'), '가구장 리폼은 표를 다시 본 날(10.15)을 따로 적는다');
+win.__cost.go('new', 'sp', null);
+ok(!win.document.querySelector('#body .notice'), '공지가 없는 품목에는 공지 상자가 없다');
 
 /* 자료에 비고가 있어도 화면이 안 그리면 소용없다 — 실제로 그려진 줄을 센다 */
 let drawn = 0, feet = 0;

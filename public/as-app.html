@@ -147,6 +147,11 @@
   .row .v{font-size:13.5px;font-weight:700;color:#1428A0;white-space:nowrap}
   .row .d{font-size:12px;color:#5b6476;line-height:1.5;margin-top:2px;font-weight:400}
   .warn{background:#FFFBEB;border-color:#FDE68A}
+  /* 케어플러스 이전설치 원문 공지(2026-12-11 — 2027.1.1 판매가 인상 예정) */
+  .cp-notice{background:#FFFBEB;border:1px solid #FDE68A;border-left:3px solid #F59E0B;border-radius:10px;
+    padding:10px 13px;margin:8px 0 12px;font-size:13px;line-height:1.65;color:#92400E;word-break:keep-all}
+  .cp-notice b{display:block;color:#78350F;margin-bottom:2px}
+  .cp-notice ul{margin:0;padding-left:16px}
   .warn h2{color:#B45309}
   .unk{font-size:12px;color:#B45309;font-weight:700}
   .note{font-size:12px;color:#5b6476;line-height:1.6;margin-top:8px;padding-top:8px;border-top:1px dashed #e5e7eb}
@@ -2551,12 +2556,13 @@ function cpBody(){
   const g = gs.find(x => x.key === cpGroup) || gs[0];
   cpGroup = g.key;
   return `<div class="why">${esc(C.note)}</div>
+    ${C.notice && C.notice.length ? `<div class="cp-notice"><b>원문 공지 · ${esc(String(C.collectedAt).replace(/-/g, '.'))} 확인</b><ul>${C.notice.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div>` : ''}
     <div class="chips" id="cpGroups">${gs.map(x => `<button type="button" class="chip${x.key === g.key ? ' on' : ''}" data-cg="${esc(x.key)}">${esc(x.name)}</button>`).join('')}</div>
     ${g.sections.map(sec => `<div class="fee-h">${esc(sec.title)} <span>${sec.rows.length}건</span></div>
       <table class="fee-t rf-t"><thead><tr>${sec.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>
       ${sec.rows.map(r => `<tr><td>${esc(r.label)}${r.note ? `<span>${esc(r.note)}</span>` : ''}</td>${r.values.map(v => `<td><b>${esc(v)}</b></td>`).join('')}</tr>`).join('')}</tbody></table>
       ${sec.foot ? `<div class="note">※ ${esc(sec.foot)}</div>` : ''}`).join('')}
-    <div class="src">출처 — 삼성닷컴 <a href="${esc(C.source)}" target="_blank" rel="noopener">${esc(C.title)}</a> · ${esc(C.collectedAt)} 원문 확인</div>`;
+    <div class="src">출처 — 삼성닷컴 <a href="${esc(C.source)}" target="_blank" rel="noopener">${esc(C.title)}</a> · 기준일 ${esc(String(C.collectedAt).replace(/-/g, '.'))} 원문 확인</div>`;
 }
 function wireCp(){
   const pane = document.getElementById(curTab === 'cp' ? 'cpPane' : 'feePane');   // 케어플러스 칸은 2026-10-23 부터 cpPane 에 선다

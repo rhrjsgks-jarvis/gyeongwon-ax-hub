@@ -155,6 +155,8 @@ const DONE_KEYS = ['aircon','aicombo','washer','dryer','fridge','dish','dresser'
           for (const must of ['Samsung Care+', '잔존가 보장', '액세서리', '민팃', '1877-5446', '1588-3366', '자급제']) {
             if (!txt.includes(must)) fail(`[${p.key}] 원문 항목 "${must}" 가 화면에 없다`);
           }
+          /* 2026.12.11 원문: 「지금은 신규 신청이 불가능합니다」 — 가입 종료 띠가 조건보다 먼저 나와야 한다 */
+          if (!doc.querySelector('.mx-closed') || !/신규 신청이 불가능/.test(txt)) fail(`[${p.key}] 모바일 구독 가입 종료 안내가 없다`);
           /* 올인원 2.0 고유 표지가 스마트폰 화면에 새면 안 된다 */
           for (const bad of ['올인원 2.0', '구독케어 기간', '선납금']) {
             if (txt.includes(bad)) fail(`[${p.key}] PC·태블릿 전용 표지 "${bad}" 가 섞였다`);
@@ -342,6 +344,15 @@ const DONE_KEYS = ['aircon','aicombo','washer','dryer','fridge','dish','dresser'
     const grp = [...pane.querySelectorAll('.fold .bp-gk')].map((e) => e.textContent).join(',');
     if (grp !== '설치,스마트한 경험,맞춤 케어,안심 A/S') fail(`bluepass: 갈래가 원문(설치·스마트한 경험·맞춤 케어·안심 A/S)과 다르다 — ${grp}`);
     if (pane.querySelectorAll('.sp').length !== 2) fail('bluepass: 스페셜 패스(신혼·이지케어) 2종이 아니다');
+    /* 2026.12.11 구독료 할인 · 포인트 — 넷(선납·다품목·추가 구독·멤버십) + 적용 기간 + 동시 적용 불가 */
+    const fee = pane.querySelector('.bp-fee');
+    if (!fee) fail('bluepass: 구독료 할인 · 포인트 칸이 없다');
+    else {
+      const ft = fee.textContent;
+      if (fee.querySelectorAll('.bp-fee-r').length !== 4) fail('bluepass: 구독료 할인 줄이 넷이 아니다');
+      for (const must of ['40% · 50% → 5%', '다품목 구독 할인', '추가 구독 할인', '멤버십 포인트', '2026.12.01 ~ 2026.12.31', '함께 받을 수 없습니다', '스마트폰'])
+        if (!ft.includes(must)) fail(`bluepass: 구독료 할인 칸에 "${must}" 가 없다`);
+    }
     /* 처음에는 전부 접혀 있어야 끌어내리지 않는다 */
     if (pane.querySelectorAll('.fold.on').length) fail('bluepass: 처음부터 펼쳐진 섹션이 있다');
 

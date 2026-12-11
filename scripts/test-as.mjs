@@ -1663,6 +1663,10 @@ pass('상황실·업무·운영 골든 5건');
   if (cpPane.querySelectorAll('#cpGroups .chip').length !== IC.careplus.groups.length) fail('이전설치 품목 칩 수가 자료와 다르다');
   else if (!/313,000/.test(mv.textContent) || !mv.querySelector('a[href="' + IC.careplus.source + '"]')) fail('이전설치 에어컨 스탠드 313,000원 또는 삼성닷컴 출처가 안 보인다');
   else pass(`케어플러스 이전설치 요금 ${IC.careplus.groups.length}품목 — 설치비용 앱과 같은 자료`);
+  /* 2027.1.1 판매가 인상 예정 공지(2026-12-11 원문) — 이전설치 요금 위에 노란 상자로, 기준일과 함께 */
+  if (!mv.querySelector('.cp-notice') || !/2027년 1월 1일/.test(mv.textContent)) fail('이전설치 칸에 2027 인상 예정 공지가 안 보인다');
+  else if (!mv.textContent.includes('기준일 ' + IC.careplus.collectedAt.replace(/-/g, '.'))) fail('이전설치 칸에 기준일(YYYY.MM.DD)이 안 보인다');
+  else pass('이전설치 칸에 2027 인상 예정 공지와 기준일이 보인다');
   [...cpPane.querySelectorAll('#cpViews .chip')].find((b) => b.dataset.cv === 'mobile').click();
   if (!/S 시리즈 25%/.test(cpPane.querySelector('#cpOut').textContent)) fail('모바일 Care+ 자기부담금(S 시리즈 25%)이 안 보인다');
   else pass('모바일·PC Care+ 자기부담금이 케어플러스 칸에 있다');

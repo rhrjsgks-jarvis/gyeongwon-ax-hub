@@ -445,7 +445,7 @@ function flatten(v, out = []) {
       add({ t: 'cost', m: 'installcost', title: `${c.name} ${s.title}`,
         sub: `신규 설치 추가비 · ${s.grid.length - s.headRows}행`,
         kw: [c.name, s.title, '설치비 추가설치비 신규설치 견적 단가 로지텍', body,
-          secKw('new', c.key, s.title)].join(' '),
+          secKw('new', c.key, s.title), ...(c.notice || [])].join(' '),
         href: link('new', c.key) });
     }
   }
@@ -459,6 +459,13 @@ function flatten(v, out = []) {
           secKw('care', g.key, s.title)].join(' '),
         href: '/as?fs=careplus&cpv=move&cpg=' + encodeURIComponent(g.key) });
     }
+  }
+  /* 2027.1.1 케어플러스 판매가 인상 예정(2026-12-11 원문 공지) — 「인상」·「내년 단가」로 찾혀야 한다 */
+  if (IC.careplus.notice) {
+    add({ t: 'cost', m: 'as', title: '케어플러스 이전설치 · 2027년 단가 인상 예정',
+      sub: `2027년 1월 1일부터 판매가 인상 예정 · ${IC.careplus.collectedAt.replace(/-/g, '.')} 원문 확인`,
+      kw: ['케어플러스 이전설치 재설치 철거 인상 단가인상 가격인상 판매가 2027 내년 예정 공지', ...IC.careplus.notice].join(' '),
+      href: '/as?fs=careplus&cpv=move&cpg=' + encodeURIComponent(IC.careplus.groups[0].key) });
   }
   // 안전한 사용준비 — 화면에 있는 말로 못 찾으면 검색이 아니다(AS 앱에서 배운 것).
   // **설치환경 가이드 품목 안으로 옮겼다**(2026-10-23 사장님 승인) — 자료는 install-cost.json 그대로, 주소만 그쪽이다.

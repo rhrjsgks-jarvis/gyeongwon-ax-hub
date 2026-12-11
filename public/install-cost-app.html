@@ -84,6 +84,13 @@
     border-left:3px solid #1428A0;border-radius:10px;padding:11px 13px;margin-bottom:14px}
   .src a{color:#1428A0}
   .src b{color:#374151}
+  /* 원문 공지(2026-12-11 — 2027.1.1 인상 예정). 기준일 칩과 함께 표 위에 둔다 */
+  .ymd{display:inline-block;font-size:11.5px;font-weight:800;color:#1428A0;background:#EEF1FB;
+    border-radius:999px;padding:2px 9px;margin-right:6px;vertical-align:1px}
+  .notice{background:#FFFBEB;border:1px solid #FDE68A;border-left:3px solid #F59E0B;border-radius:10px;
+    padding:10px 13px;margin-bottom:14px;font-size:13px;line-height:1.65;color:#92400E}
+  .notice b{display:block;color:#78350F;margin-bottom:2px}
+  .notice ul{margin:0;padding-left:16px}
 
   /* 절은 **기본으로 펼쳐 둔다**(2026-08-20 사장님 요청) — 눌러야 열리면 상담 중에
      어디에 무엇이 있는지 알 수가 없다. 접는 손잡이는 남긴다(긴 표를 잠시 접을 때 쓴다). */
@@ -314,6 +321,8 @@ var D = null, TAB = 'new', CAT = { sub: {} }, Q = '';
 
 var esc = function (s) { return String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+/* 원문 확인일 `2026-12-11` → 화면 표기 `2026.12.11` */
+var ymd = function (s) { return String(s || '').replace(/-/g, '.'); };
 
 /* 검색 정규화는 만드는 쪽(build-install-cost)과 같아야 한다 — 한쪽만 쉼표를 지우면
    `36,300` 으로 색인해 놓고 `36300` 으로 찾아 영영 안 걸린다 */
@@ -524,9 +533,11 @@ function render() {
         }).join('') + '</div></div>' : '')
       + '<div class="moved-note">멀티탭 안전 기준 · 에어컨 안전 안내 · 식기세척기 유의사항 등 <b>설치 전 준비</b>는 '
       + '<a href="/install" target="_top">제품별 설치환경 가이드</a>의 각 품목 안으로 옮겼습니다.</div>'
-      + '<div class="src"><b>' + esc(D.newInstall.title) + '</b> — ' + esc(D.newInstall.note)
-      + '<br>' + esc(c.note) + ' · 확인 ' + esc(D.collectedAt)
+      + '<div class="src"><span class="ymd">기준일 ' + esc(ymd(c.checkedAt || D.collectedAt)) + '</span><b>' + esc(D.newInstall.title) + '</b> — ' + esc(D.newInstall.note)
+      + '<br>' + esc(c.note)
       + ' · <a href="' + esc(c.url) + '" target="_blank" rel="noopener">원문 보기</a></div>'
+      + (c.notice && c.notice.length ? '<div class="notice"><b>원문 공지</b><ul>' + c.notice.map(function (l) {
+          return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div>' : '')
       + '<div class="secs">' + c.sections.map(function (s, i) {
           if (g && grpOf(s.title) !== g) return '';
           var title = g ? stripGrp(s.title) : s.title;
