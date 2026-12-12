@@ -455,10 +455,10 @@
  * v311 (2026-11-02) — 구독계산기·휴대폰계산기는 허브·사이드바에서 펼치지 않고 바로 들어간다.
  */
 /*
- * v316 (2026-12-12) — 속도 개선 1차. **미니앱 문서를 1.5초만 기다린다**(아래 iframeFast).
- * 메뉴를 누를 때마다 미니앱을 인터넷에서 끝까지 받아야 화면이 떴다 — 매장 지하처럼 전파가
- * 약하면 그동안 빈 화면이었다. 캐시가 있으면 1.5초 뒤 그것부터 보여주고 새 판은 뒤에서 받는다.
- * 미니앱 틀(IframeModule)의 로딩 화면·타이머와 화면 높이(dvh)도 함께 바뀌었다.
+ * v316 (2026-12-12) — 속도 개선 1차. 미니앱 틀(IframeModule)의 로딩 화면(화면 틀 + 부드럽게
+ * 나타나기)·1초 타이머 정리, 미니앱 화면 높이(dvh)를 바꿨다. 이 파일의 동작은 그대로다.
+ * ("전파가 약하면 1.5초 뒤 저장본부터 보여주기"는 사장님 판단으로 넣지 않았다 — 옛 화면이
+ *  보이는 일이 없게 미니앱은 지금처럼 늘 인터넷에서 새로 받는다.)
  */
 const CACHE_VERSION = 'axhub-v316';
 const RUNTIME = `${CACHE_VERSION}-runtime`;
@@ -582,43 +582,6 @@ function putWithSplit(cache, req, res) {
   }).catch(() => { /* 자료를 못 받았으면 HTML 도 새로 넣지 않는다 */ });
 }
 
-/*
- * **미니앱 문서는 1.5초만 기다린다**(2026-12-12 속도 개선 1차).
- *
- * 미니앱은 iframe 안이라 **내비게이션 요청**으로 온다 — 위 SWR 규칙은 타지 않고 networkFirst 를
- * 탔다. 그래서 메뉴를 누를 때마다 미니앱 HTML 을 인터넷에서 **끝까지** 받아야 화면이 떴고,
- * 전파가 약한 매장에서는 받을 때까지(실패할 때까지) 빈 화면이었다.
- *
- * 이제 둘을 동시에 출발시킨다.
- *   · 인터넷이 1.5초 안에 오면 → 지금처럼 새 판(캐시도 갈아 끼움)
- *   · 1.5초가 지나도 안 오고 캐시가 있으면 → 캐시부터 보여주고, 새 판은 뒤에서 받아 다음에 쓴다
- *   · 캐시가 없으면(처음 여는 화면) → 지금처럼 인터넷을 기다린다
- * 옛 판이 보일 수 있는 것은 전파가 약할 때 한 번뿐이고, 배포 때 CACHE_VERSION 을 올리면 옛 캐시는
- * 지워진다(v8 주석의 사고는 "옛 판이 계속 남는 것"이었다 — 이 규칙은 다음 방문에 새 판으로 바뀐다).
- * 미니앱의 주소 뒤 쿼리(?q=… 딥링크)는 같은 HTML 이라 캐시를 찾을 때만 쿼리를 무시한다.
- */
-const IFRAME_WAIT_MS = 1500;
-function iframeFast(e, req) {
-  const cacheP = caches.open(RUNTIME);
-  let putP = Promise.resolve();
-  const network = fetch(req).then((res) => {
-    if (res && res.ok) {
-      const copy = res.clone();            // 화면이 읽기 전에 떠 둔다(같은 응답을 두 번 읽을 수 없다)
-      putP = cacheP.then((cache) => putWithSplit(cache, req, copy));
-    }
-    return res;
-  });
-  e.waitUntil(network.then(() => putP, () => {}));   // 캐시를 먼저 내줘도 새 판 저장은 끝까지 한다
-  return cacheP
-    .then((cache) => cache.match(req, { ignoreSearch: true }))
-    .then((cached) => {
-      const net = network.catch(() => cached || Response.error());
-      if (!cached) return net;
-      const wait = new Promise((r) => setTimeout(() => r(cached), IFRAME_WAIT_MS));
-      return Promise.race([net, wait]);
-    });
-}
-
 function networkFirst(req) {
   return caches.open(RUNTIME).then((cache) =>
     fetch(req)
@@ -639,8 +602,6 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.startsWith('/api/')) return;      // 로그·인증 API는 항상 네트워크
 
   if (req.mode === 'navigate') {
-    /* 미니앱 문서(iframe)만 1.5초 규칙 — 앱 바깥 틀(Next 페이지)은 배포 직후에도 최신이어야 해서 그대로 둔다 */
-    if (req.destination === 'iframe' && /-app\.html$/.test(url.pathname)) { e.respondWith(iframeFast(e, req)); return; }
     e.respondWith(networkFirst(req));
     return;
   }
