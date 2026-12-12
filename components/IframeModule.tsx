@@ -46,6 +46,31 @@ function useMiniAppLogs() {
   }, [])
 }
 
+/*
+ * **늦게 뜬 문서를 위해 잠깐만 1초마다 다시 보낸다**(2026-12-12 속도 개선 1차).
+ *
+ * 탭바 높이·앱 메뉴·화면 확대·두 손가락 확대 네 가지를 미니앱에 알리는 일은 몇 번을 해도 결과가
+ * 같아(멱등) 1초마다 **화면을 보는 내내** 다시 하고 있었다 — 미니앱 하나에 타이머 넷이 쉬지 않고
+ * 돌아 폰 배터리를 조금씩 먹었다. 늦게 뜬 문서를 놓치지 않으려는 것이 목적이었으므로,
+ * **처음 뜰 때와 문서가 새로 뜰 때(load) 10초 동안만** 1초마다 하고 멈춘다. 그 뒤에 바뀌는 것은
+ * 모두 이벤트로 온다 — 화면 크기·전체화면(resize) · 메뉴 열고 닫기(NAVC_EVENT) · 보기 크기(ZOOM_EVENT).
+ */
+function pollBriefly(fn: () => void, el: HTMLIFrameElement | null, ms = 10000): () => void {
+  let t: ReturnType<typeof setInterval> | undefined
+  let stopAt = 0
+  const start = () => {
+    stopAt = Date.now() + ms
+    if (t) return
+    t = setInterval(() => {
+      fn()
+      if (Date.now() > stopAt && t) { clearInterval(t); t = undefined }
+    }, 1000)
+  }
+  start()
+  el?.addEventListener('load', start)
+  return () => { if (t) clearInterval(t); el?.removeEventListener('load', start) }
+}
+
 export default function IframeModule({
   src, title, className, style,
 }: {
@@ -91,6 +116,17 @@ export default function IframeModule({
   }, [])
 
   /*
+   * **틀이 끝없이 남지 않게** — 다 떴다는 신호를 어떤 이유로든 놓치면 화면이 틀 뒤에 숨은 채로
+   * 남는다(위 readyState 확인은 처음 한 번만 돈다). 8초가 지나면 틀을 걷는다 — 덜 떴더라도
+   * 미니앱이 그리는 만큼은 보이는 편이 낫다.
+   */
+  useEffect(() => {
+    if (loaded) return
+    const t = setTimeout(() => setLoaded(true), 8000)
+    return () => clearTimeout(t)
+  }, [loaded])
+
+  /*
    * **하단 탭바 높이를 미니앱에 알려 준다** (2026-08-30 전수조사).
    *
    * 미니앱 iframe 은 탭바 아래까지 차는데(`-6rem` 마진), 그 안의 `position:fixed;bottom:0`
@@ -110,9 +146,9 @@ export default function IframeModule({
       try { ref.current?.contentWindow?.postMessage({ sk: 'tabbar', h }, window.location.origin) } catch { /* 아직 못 받는 상태면 다음 기회에 */ }
     }
     send()
-    const t = setInterval(send, 1000)          // 미니앱이 늦게 뜨는 경우 — 받는 쪽은 멱등이다
+    const stop = pollBriefly(send, ref.current)   // 미니앱이 늦게 뜨는 경우 — 받는 쪽은 멱등이다
     window.addEventListener('resize', send)
-    return () => { clearInterval(t); window.removeEventListener('resize', send) }
+    return () => { stop(); window.removeEventListener('resize', send) }
   }, [])
 
   /*
@@ -141,13 +177,13 @@ export default function IframeModule({
     }
     const el = ref.current
     send()
-    const t = setInterval(send, 1000)
+    const stop = pollBriefly(send, el)
     window.addEventListener(NAVC_EVENT, send)
     window.addEventListener('resize', send)
     window.addEventListener('message', onMsg)
     el?.addEventListener('load', send)
     return () => {
-      clearInterval(t)
+      stop()
       window.removeEventListener(NAVC_EVENT, send)
       window.removeEventListener('resize', send)
       window.removeEventListener('message', onMsg)
@@ -190,12 +226,12 @@ export default function IframeModule({
     el?.addEventListener('load', apply)
     window.addEventListener(ZOOM_EVENT, apply)
     window.addEventListener('resize', apply)
-    const t = setInterval(apply, 1000)          // 늦게 뜬 문서·로드 이벤트를 놓친 경우 — 멱등이다
+    const stop = pollBriefly(apply, el)          // 늦게 뜬 문서·로드 이벤트를 놓친 경우 — 멱등이다
     return () => {
       el?.removeEventListener('load', apply)
       window.removeEventListener(ZOOM_EVENT, apply)
       window.removeEventListener('resize', apply)
-      clearInterval(t)
+      stop()
     }
   }, [src])
 
@@ -301,12 +337,12 @@ export default function IframeModule({
     const onLoad = () => { reset(); attach() }
     const onFs = () => { if (!active()) reset() }
     attach()
-    const t = setInterval(attach, 1000)          // 늦게 뜬 문서·load 를 놓친 경우 — 같은 문서면 아무 일도 안 한다
+    const stop = pollBriefly(attach, el)          // 늦게 뜬 문서·load 를 놓친 경우 — 같은 문서면 아무 일도 안 한다
     el.addEventListener('load', onLoad)
     document.addEventListener('fullscreenchange', onFs)
     window.addEventListener('resize', reset)
     return () => {
-      clearInterval(t)
+      stop()
       detach()
       el.removeEventListener('load', onLoad)
       document.removeEventListener('fullscreenchange', onFs)
@@ -326,12 +362,27 @@ export default function IframeModule({
           확대 {Math.round(mag * 100)}% · 원래대로
         </button>
       )}
+      {/*
+        **로딩 중에는 화면 틀을 먼저 보여준다**(2026-12-12 속도 개선 1차).
+        흰 바탕에 빙글이 하나만 있으면 메뉴를 누를 때마다 화면이 하얗게 번쩍여 웹페이지처럼 느껴졌다.
+        앱 바탕색 위에 카드 모양 틀을 깔고, 내용이 뜨면 틀은 빠지고 화면이 살짝 나타난다(opacity).
+        aria-busy 로 읽기 프로그램에도 "불러오는 중"을 알린다.
+      */}
       {!loaded && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white z-10">
-          <div
-            className="w-8 h-8 rounded-full animate-spin"
-            style={{ border: '3px solid #E5E7EB', borderTopColor: 'var(--color-primary)' }}
-          />
+        <div
+          className="absolute inset-0 z-10 p-4 lg:p-6 overflow-hidden"
+          style={{ background: 'var(--color-bg)' }}
+          role="status"
+          aria-busy="true"
+          aria-label="화면을 불러오는 중"
+        >
+          <div className="ax-skel h-11 rounded-full mb-4" />
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="rounded-[14px] bg-white p-4 mb-3" style={{ border: '1px solid #E5E7EB' }}>
+              <div className="ax-skel h-4 rounded-md mb-3" style={{ width: '55%' }} />
+              <div className="ax-skel h-3 rounded-md" style={{ width: '35%' }} />
+            </div>
+          ))}
         </div>
       )}
       {/* 돋보기 창 — overflow:hidden 이라 손으로는 안 굴러가고 위 처리만 굴린다(두 길이 겹치지 않게) */}
@@ -345,6 +396,7 @@ export default function IframeModule({
            공유창 대신 내려받기로 넘어가며 화면이 번쩍였다(2026-10-16 사장님 지적) */
         allow="web-share; clipboard-write"
         className="w-full h-full border-0"
+        style={{ opacity: loaded ? 1 : 0, transition: 'opacity .18s ease-out' }}
         suppressHydrationWarning
       />
       </div>

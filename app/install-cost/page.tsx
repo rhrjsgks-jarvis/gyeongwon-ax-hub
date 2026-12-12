@@ -12,8 +12,8 @@ export default function InstallCostPage() {
     <IframeModule
       src="/install-cost-app.html"
       title="설치비용"
-      className="-m-4 lg:-m-6"
-      style={{ height: 'calc(100vh - 60px)', marginBottom: '-6rem' }}
+      className="-m-4 lg:-m-6 ax-fill"
+      style={{ marginBottom: '-6rem' }}
     />
   )
 }

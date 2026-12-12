@@ -37,7 +37,8 @@ export default function OwnComparePage() {
       <IframeModule
         src="/own-compare-app.html"
         title="당사제품 비교"
-        style={{ height: `calc(100vh - ${60 + BAR_PX}px)`, marginBottom: '-6rem' }}
+        className="ax-fill"
+        style={{ '--ax-top': `${60 + BAR_PX}px`, marginBottom: '-6rem' } as React.CSSProperties}
       />
     </div>
   )

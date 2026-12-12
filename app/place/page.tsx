@@ -45,7 +45,8 @@ export default function PlacePage() {
       <IframeModule
         src="/place-app.html"
         title="가전 배치 시뮬레이터"
-        style={{ height: `calc(100vh - ${60 + BAR_PX}px)`, marginBottom: '-6rem' }}
+        className="ax-fill"
+        style={{ '--ax-top': `${60 + BAR_PX}px`, marginBottom: '-6rem' } as React.CSSProperties}
       />
     </div>
   )
