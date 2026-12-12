@@ -32,7 +32,7 @@
       "key": "bluepass",
       "name": "블루패스",
       "everyDays": 30,
-      "checkedAt": "2026-12-11",
+      "checkedAt": "2026-12-12",
       "where": "AI구독 케어 안내",
       "source": "samsung.com/sec/ai-subs/guide/",
       "how": "subs-care-collect 스킬"
@@ -41,7 +41,7 @@
       "key": "subs-mx",
       "name": "모바일·PC 구독",
       "everyDays": 30,
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-12-12",
       "where": "AI구독 케어 안내",
       "source": "samsung.com 갤럭시 구독클럽·올인원 2.0",
       "how": "점검 스킬 → 구독 대조"
@@ -68,7 +68,7 @@
       "key": "as-warranty",
       "name": "보증·부품보유기간",
       "everyDays": 90,
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-12-12",
       "where": "AS 관련 정보",
       "source": "samsungsvc.co.kr/info/fee?tab=assure",
       "how": "점검 스킬 → AS 대조"
@@ -77,7 +77,7 @@
       "key": "as-membership",
       "name": "멤버십 무상수리 연장",
       "everyDays": 90,
-      "checkedAt": "2026-10-16",
+      "checkedAt": "2026-12-12",
       "where": "AS 관련 정보",
       "source": "samsung.com/sec/membership/membershipBluecare/",
       "how": "점검 스킬 → AS 대조"

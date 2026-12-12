@@ -463,7 +463,7 @@
  * v317 (2026-12-12) — 첫 화면 「이달 혜택 · 고객 질문 바로가기 · 자료 점검 현황」과 미니앱 6곳 위
  * 「최신화 표시」 한 줄을 더했다. 첫 화면이 바뀌므로 캐시 판을 올린다. 이 파일의 동작은 그대로다.
  */
-const CACHE_VERSION = 'axhub-v317';
+const CACHE_VERSION = 'axhub-v318';
 const RUNTIME = `${CACHE_VERSION}-runtime`;
 
 // stale-while-revalidate 대상 — 모듈 미니앱과 검색 인덱스

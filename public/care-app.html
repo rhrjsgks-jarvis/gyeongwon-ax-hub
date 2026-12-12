@@ -620,12 +620,12 @@ const PRODUCTS = [
    * PC·태블릿은 **`AI 구독클럽 올인원 2.0`** 이고 **구독케어(무상수리+파손보상)가 구독에
    * 포함**된다. 잔존가 보장도 민팃 반납도 없다. `st:'ai2'` 로 갈라 또 다른 본문을 그린다.
    */
-  {key:"ai2_book6", name:"갤럭시 북6 시리즈",   icon:"💻", desc:"AI 구독클럽 올인원 2.0 — 구독케어 2·3·4년", st:"ai2"},
+  {key:"ai2_book6", name:"갤럭시 북6 시리즈",   icon:"💻", desc:"삼성 AI 구독 — 구독케어 2·3·4년", st:"ai2"},
   /*
    * 키(ai2_tabs11)는 로그·딥링크 호환으로 그대로 둔다. 구독 목록(2026.10.16)은
    * 탭 S12 울트라·S12+·S11·S10+·S10 FE/FE+·S10 라이트 — 탭 S11 울트라(SM-X930) 지면에는 구독케어 선택이 없다.
    */
-  {key:"ai2_tabs11", name:"갤럭시 탭 S10~S12 시리즈", icon:"📲", desc:"AI 구독클럽 올인원 2.0 — 탭 S12 울트라·S12+·S11·S10+·S10 FE/FE+·S10 라이트 · 구독케어 3·4년", st:"ai2"},
+  {key:"ai2_tabs11", name:"갤럭시 탭 S10~S12 시리즈", icon:"📲", desc:"삼성 AI 구독 — 탭 S12 울트라·S12+·S11·S10+·S10 FE/FE+·S10 라이트 · 구독케어 3·4년", st:"ai2"},
 ];
 
 
@@ -2131,7 +2131,9 @@ const MX_SUB = {
 };
 
 /*
- * ═══════════════ PC·태블릿 구독 (AI 구독클럽 올인원 2.0) ═══════════════
+ * ═══════════════ PC·태블릿 구독 (삼성 AI 구독 · 기존 이름 AI 구독클럽 올인원 2.0) ═══════════════
+ * 2026-12-12 원문 대조: 삼성닷컴 AI 구독 가이드가 상품을 「삼성 AI 구독」으로 부르고
+ * 올인원 2.0 은 「기존 가입 고객」으로만 적는다 → 화면 이름을 바꿨다(검색어 '올인원'은 남겨 둠).
  *
  * **스마트폰과 다른 상품이다.** 스마트폰은 `New 갤럭시 AI 구독클럽` 이고
  * Care+ 를 따로 가입해야 하며 잔존가 보장·민팃 반납이 붙는다. PC·태블릿은
@@ -2147,7 +2149,7 @@ const MX_SUB = {
  * 달라져 한 숫자로 적을 수 없다. 화면이 그 사실을 밝힌다.
  */
 const AI2_SUB = {
-  title: 'AI 구독클럽 올인원 2.0',
+  title: '삼성 AI 구독 (기존 올인원 2.0)',
   care: '무상수리서비스 + 파손보상',
   /* 기간 선택지가 품목마다 다르다 — 노트북 2·3·4년 / 태블릿 3·4년(원문 "최대 3/4년") */
   terms: { ai2_book6: '4년 · 3년 · 2년', ai2_tabs11: '4년 · 3년' },
@@ -2682,7 +2684,7 @@ const OV_GROUPS = [
   ['done', '회차형 가전', '방문케어 · 셀프케어 회차'],
   ['na',   '무상수리 · 기타', '회차 없이 무상수리 등'],
   ['mx',   '모바일', '갤럭시 AI 구독클럽'],
-  ['ai2',  'PC · 태블릿', 'AI 구독클럽 올인원 2.0'],
+  ['ai2',  'PC · 태블릿', '삼성 AI 구독'],
 ];
 function ovGroupOf(p){ return (p.st === 'done' || p.st === 'mx' || p.st === 'ai2') ? p.st : 'na'; }
 function ovGrouped(cardOf){
@@ -2742,7 +2744,7 @@ function ovCard(p, on, side){
     const open = isDone || isMx;
     let pills = '';
     if(isMx){
-      pills = '<span class="ov-pill p12">' + (p.st==='ai2' ? '올인원 2.0' : '갤럭시 AI 구독클럽') + '</span>';
+      pills = '<span class="ov-pill p12">' + (p.st==='ai2' ? '삼성 AI 구독' : '갤럭시 AI 구독클럽') + '</span>';
     } else if(isDone && d && d.plans){
       ['premium','lite'].filter(t=>planKeys(d).some(k=>d.plans[k].type===t)).forEach(t=>{ pills += '<span class="ov-pill '+(t==='premium'?'p36':'p12')+'">'+PLAN_TYPE[t].short+'</span>'; });
     } else {
@@ -3037,7 +3039,7 @@ function bluepassShareBuild(){
   return {
     app: '세일즈 코파일럿 · AI구독 케어 안내',
     title: '블루패스',
-    subtitle: 'AI 올인원 2.0 구독 혜택',
+    subtitle: '삼성 AI 구독 혜택',
     sections: sections,
     note: (BLUEPASS.gate ? BLUEPASS.gate + ' · ' : '')
       + (BLUEPASS.src ? BLUEPASS.src.replace(/^✅\s*/, '출처 — ') : ''),
