@@ -8,6 +8,7 @@ import { logEvent, LogModule } from '@/lib/logEvent'
 import Icon, { IconName } from '@/components/Icon'
 import SearchTrends from '@/components/SearchTrends'
 import SearchBox from '@/components/SearchBox'
+import MonthBenefits from '@/components/MonthBenefits'
 import QRCode from '@/components/QRCode'
 import { APP_VERSION, versionLabel } from '@/lib/version'
 import { DEV_MODULES } from '@/lib/devModules'
@@ -743,6 +744,9 @@ export default function Home() {
           inputClassName="flex-1 min-w-0 border border-gray-200 rounded-[10px] px-4 py-3 text-[13.5px] bg-white focus:outline-none focus:border-blue-400"
         />
       </div>
+
+      {/* 이달 혜택 · 고객 질문 바로가기 · 자료 점검 현황(2026-12-12 v317 — 사장님 「지금 운영에 올려주세요」) */}
+      <MonthBenefits />
 
       {/* 지금 팀이 많이 찾는 것 — 검색어·도구 순위(2026-08-28 사장님 요청).
           자료가 없거나 얇으면 스스로 안 그린다. */}
