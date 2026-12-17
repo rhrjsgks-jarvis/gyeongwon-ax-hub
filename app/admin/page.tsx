@@ -62,7 +62,7 @@ function AdminGate({ onUnlock }: { onUnlock: () => void }) {
 
   return (
     <div className="max-w-sm mx-auto pt-24 px-4">
-      <div className="bg-white rounded-[14px] border border-gray-100 p-6 shadow-sm text-center">
+      <div className="ax-entry bg-white rounded-[14px] border border-gray-100 p-6 shadow-sm text-center">
         <div className="mb-2 flex justify-center"><Icon name="lock" size={28} style={{ color: '#1428A0' }} /></div>
         <h1 className="font-bold text-[#0b1220] mb-1">관리자 인증</h1>
         <p className="text-xs text-[#9ca3af] mb-4">
@@ -303,10 +303,9 @@ export default function AdminPage() {
   const toolCount = LIVE_MODULES.filter(([k]) => k !== 'hub').length
 
   return (
-    <div className="max-w-2xl mx-auto pb-12">
+    <div className="ax-service max-w-2xl mx-auto pb-12">
       <div
-        className="rounded-[14px] p-4 mb-5 text-white"
-        style={{ background: 'linear-gradient(135deg, #1428A0, #2563EB)' }}
+        className="ax-mast rounded-[14px] p-4 mb-5 text-white"
       >
         <div className="flex items-center gap-2 mb-1">
           <Icon name="dashboard" size={20} style={{ color: '#1428A0' }} />

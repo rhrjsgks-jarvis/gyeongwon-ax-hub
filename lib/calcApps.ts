@@ -1,3 +1,4 @@
+import { rememberTool } from './personalTools'
 import { logOnce, type LogModule } from '@/lib/logEvent'
 import { getStoreCode } from '@/lib/stores'
 
@@ -39,6 +40,7 @@ export function openCalcWindow(href: string): boolean {
   const app = CALC_APPS[href]
   if (!app || typeof window === 'undefined') return false
   window.open(calcUrl(app.url), '_blank', 'noopener')
+  rememberTool(href)
   logOnce(app.logKey, 'page_view')
   return true
 }

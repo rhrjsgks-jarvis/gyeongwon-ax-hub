@@ -14,7 +14,7 @@
   `finder-core.json`(인라인 574종, 카탈로그 대조분) + `finder-extra.json`(1,423종,
   삼성닷컴 수집분). 값이 갈라질 여지를 두지 않기 위해서다.
 -->
-<html lang="ko">
+<html lang="ko" data-tool="own-compare">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -105,6 +105,31 @@ button.b:disabled{opacity:.45;cursor:default}
   tr{break-inside:avoid}
 }
 </style>
+<link rel="stylesheet" href="vendor/ax-service-v321.css" media="screen">
+<style>
+.consult{background:#f1f6ff;border:1px solid #d4e2ff;padding:15px;border-radius:14px;margin:0 0 18px;overflow-wrap:anywhere}
+.consult h2{font-size:17px;color:#1428a0;margin:0}
+.consult .hint{margin:6px 0 12px;color:#1428a0}
+.focus-list{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.focus-list button{font:inherit;font-size:13.5px;padding:8px 11px;background:white;color:#1428a0;border:1px solid #cfdbed;border-radius:14px;cursor:pointer}
+.focus-list button[aria-pressed=true]{background:#1749cf;border-color:#1749cf;color:white}
+.focus-list button:disabled{opacity:.55;cursor:default}
+.consult details{margin-bottom:10px}
+.consult summary{cursor:pointer;color:#1428a0;padding:8px 0;font-size:13.5px}
+.preview{background:#fff;border-radius:10px;padding:12px 14px;margin-top:12px}
+.preview h3{font-size:13.5px;margin:0 0 5px;color:#1428a0}
+.preview p{margin:3px 0 0;font-size:13.5px;line-height:1.55}
+.preview article+article{margin-top:12px;padding-top:12px;border-top:1px solid #e0e7f2}
+.consult .copy-note{background:#1749cf;color:#fff;border:none;border-radius:10px;padding:11px 15px;font:inherit;font-size:13.5px;font-weight:bold;cursor:pointer}
+.consult .copy-note:disabled{background:#64748b;cursor:default}
+.consult textarea{width:100%;min-height:145px;border:1px solid #a9bfe4;border-radius:10px;padding:8px;font-size:15px}
+.consult .status{font-size:13.5px;color:#1428a0;margin-left:8px}
+.chip,.pbox{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#jump{margin-left:auto}
+#jump[hidden]{display:none}
+@media(max-width:540px){.plist{max-height:30vh}.consult{padding:12px}.picked .chip{border-radius:10px}.pbox .pm{overflow-wrap:anywhere}#q,#cat{font-size:15px}}
+@media print{.consult,#jump{display:none!important}}
+</style>
 </head>
 <body>
 <div class="topbar"><div class="topbar-in">
@@ -124,13 +149,15 @@ button.b:disabled{opacity:.45;cursor:default}
     <div style="margin-top:9px"><input type="search" id="q" placeholder="제품 이름·모델코드로 좁히기" autocomplete="off"></div>
     <div class="plist" id="plist"></div>
     <div class="picked" id="picked"></div>
+    <p class="hint" role="status" id="startNotice" hidden></p>
     <div class="btnrow">
       <button class="b" id="clear">고른 것 비우기</button>
       <button class="b on" id="onlydiff" aria-pressed="true">다른 값만 보기 <b id="odm">켜짐</b></button>
+      <button class="b" id="jump" hidden>상담 요약 ↓</button>
     </div>
   </div>
 
-  <div class="card" id="out"></div>
+  <div class="card" id="out" tabindex="-1"></div>
   <div class="src" id="src"></div>
 </div>
 
@@ -272,6 +299,7 @@ function renderPicked(){
    행은 **고른 제품들의 fx 키 합집합**이다. 한 제품에만 있는 항목도 보여야
    "이 모델에만 있는 기능"이 드러난다 — 빈 칸은 「—」로 적어 값이 없다는 것을 밝힌다. */
 function renderTable(){
+  $('#jump').hidden = picked.length < 2;
   var out = $('#out');
   if (picked.length < 2){
     out.innerHTML = '<div class="empty">' + (cur
@@ -343,6 +371,50 @@ function renderTable(){
     + (onlyDiff ? '는 접혀 있습니다 — 「다른 값만 보기」를 끄면 모두 보입니다.' : '도 함께 보입니다.')
     + '<br><b>「—」는 그 제품에 그 항목이 없다는 뜻이 아니라 자료에 없다는 뜻입니다</b> — '
     + '카탈로그·삼성닷컴이 적지 않은 항목은 비워 둡니다.</p>';
+  showConsultation(out, ps, rows);
+}
+
+$('#jump').addEventListener('click', function(){ $('#out').focus(); });
+function showConsultation(out, ps, rows){
+  // Only summarize differences documented for all selected models.
+  const usable = rows.filter(r => r.diff && !/모델|가격|판매가|출고가|^등급$/.test(r.k) &&
+    r.vs.every(v => v && !/^(?:-|—|미상|미공개|확인 필요|null|undefined)$/i.test(v.trim())));
+  if (!usable.length) {
+    $('#jump').hidden = true;
+    return;
+  }
+  const panel = document.createElement('section');
+  panel.className = 'consult';
+  const selected = new Set(usable.slice(0,3));
+  panel.innerHTML = '<h2>상담 요약</h2><p class="hint">모든 모델에 값이 있는 차이만 최대 5개 선택하세요.</p><div class="focus-list"></div><div class="preview"></div><button type="button" class="copy-note">요약 복사</button><span role="status" class="status"></span>';
+  out.prepend(panel);
+  const buttons = panel.querySelector('.focus-list'), preview = panel.querySelector('.preview');
+  const copy = panel.querySelector('.copy-note'), status = panel.querySelector('.status');
+  let text = '';
+  const controls = usable.map(r => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.textContent = r.k;
+    button.onclick = () => { if(selected.has(r)) selected.delete(r); else if(selected.size<5) selected.add(r); draw(); };
+    buttons.append(button);
+    return button;
+  });
+  function draw(){
+    controls.forEach((b,i)=>{ b.setAttribute('aria-pressed',String(selected.has(usable[i]))); b.disabled = selected.size >= 5 && !selected.has(usable[i]); });
+    copy.disabled = !selected.size;
+    status.textContent = selected.size + '/5';
+    panel.querySelector('textarea')?.remove();
+    const lines = ps.map((p,i)=>[p.model,...Array.from(selected,r => r.k+' '+r.vs[i])]);
+    text = cur + ' 비교\n\n' + lines.map(row=>row.join('\n')).join('\n\n');
+    preview.innerHTML = selected.size ? lines.map(([model,...values])=>'<article><h3>'+esc(model)+'</h3>'+values.map(v=>'<p>'+esc(v)+'</p>').join('')+'</article>').join('') : '요약할 항목을 선택하세요.';
+  }
+  copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(text); status.textContent='복사했습니다'; }
+    catch {
+      const area = panel.querySelector('textarea') || document.createElement('textarea');
+      area.readOnly=true; area.value=text; panel.append(area); area.select(); status.textContent='선택된 문장을 복사하세요';
+    }
+  };
+  draw();
 }
 
 function render(){ renderCats(); renderList(); renderPicked(); renderTable(); sync(); }
@@ -364,7 +436,7 @@ function ownCompareShare(){
 
 /* ── 배선 ─────────────────────────────────────────────────────── */
 $('#cat').addEventListener('change', function(){
-  cur = this.value;
+  cur = this.value; $('#startNotice').hidden = true;
   /* **품목군을 바꾸면 고른 것을 비운다** — 다른 품목군 제품이 섞이면 사장님이 못 박은
      "동일품목군에서끼리만" 이 그 자리에서 깨진다. */
   picked = []; q = ''; $('#q').value = '';
@@ -401,6 +473,17 @@ load().then(function(){
   $('#src').innerHTML = '자료는 <b>제품 상세검색과 같은 것</b>입니다 — 카탈로그 대조분과 '
     + 'samsung.com 수집분 합계 <b>' + DATA.length.toLocaleString() + '종</b>, 비교 가능한 품목군 '
     + CATS.length + '개. 값이 갈라지지 않게 같은 파일을 씁니다.';
+  const model = (new URLSearchParams(location.search).get('model') || '').trim().toUpperCase();
+  if (model) {
+    const entry = DATA.find(p => p.model.toUpperCase() === model);
+    if (entry && CATS.some(item => item.c === entry.cat)) {
+      cur = entry.cat;
+      picked = [entry.model];
+    } else {
+      $('#startNotice').hidden = false;
+      $('#startNotice').textContent = '이 모델은 비교 자료가 부족합니다. 다른 품목이나 제품을 선택하세요.';
+    }
+  }
   render();
 }).catch(function(e){
   $('#out').innerHTML = '<div class="empty">자료를 불러오지 못했습니다.<br>'

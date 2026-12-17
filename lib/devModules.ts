@@ -35,10 +35,10 @@ export const DEV_MODULES: DevModule[] = [
     href: '/own-compare',
     icon: 'compare',
     title: '당사제품 비교',
-    desc: '같은 품목군 안에서 삼성 제품 최대 4개를 나란히 — 값이 갈리는 항목만 추려 보여준다',
+    desc: '같은 품목군의 삼성 제품 최대 4개를 비교하고 주요 차이를 골라 고객 상담 요약 복사',
     color: '#1428A0',
     bg: '#EEF2FF',
-    updated: '2026.08',
+    updated: '2026.12',
     status: 'dev',
   },
   {

@@ -108,8 +108,8 @@ for (const f of apps) {
 /* ⑤ 떼어낸 앱이 의도한 그 둘인가 — 자료가 무거운 앱만. 배치 시뮬레이터처럼 떼면 느려지는 앱은 안 뗀다 */
 {
   const got = Object.entries(splitBy).filter(([, v]) => v.length).map(([k]) => k).sort();
-  const want = ['finder-app.html', 'test-app.html'];
-  if (JSON.stringify(got) !== JSON.stringify(want)) fail(`떼어낸 앱이 ${got.join(', ') || '없음'} — 기대는 ${want.join(', ')}(자료가 무거운 두 앱). 문턱(SPLIT_MIN)을 다시 볼 것`);
+  const want = ['compare-app.html', 'finder-app.html', 'test-app.html'];
+  if (JSON.stringify(got) !== JSON.stringify(want)) fail(`떼어낸 앱이 ${got.join(', ') || '없음'} — 기대는 ${want.join(', ')}(자료가 무거운 세 앱). 문턱(SPLIT_MIN)을 다시 볼 것`);
   else pass(`⑤ 큰 자료 블록만 떼어냈다 — ${got.map((k) => splitBy[k][0]).join(', ')}`);
   if (splitBy['place-app.html'].length) fail('배치 시뮬레이터가 떼어졌다 — 약한 전파 첫 방문이 +17% 느려진 앱이다(실측)');
 }
@@ -130,7 +130,7 @@ for (const f of apps) {
 
 /* ⑦ 오프라인 — 실제 서비스워커로 한 번 열고, 전파를 끊고 다시 열어도 제품이 그대로 있는가.
  *    이것이 한 쌍 캐시의 목적이다. 쌍이 깨지면 HTML 은 뜨는데 PRODUCTS 가 없다. */
-for (const f of ['finder-app.html', 'test-app.html']) {
+for (const f of ['compare-app.html', 'finder-app.html', 'test-app.html']) {
   const ctx = await b.newContext();
   const p = await ctx.newPage();
   const errs = [];
@@ -146,7 +146,7 @@ for (const f of ['finder-app.html', 'test-app.html']) {
   await p.waitForTimeout(800);
   const offline = await p.evaluate(() => document.body.innerText).catch(() => '');
   /* 화면 글자만으로는 자료가 실렸는지 모른다(첫 화면이 짧다) — 떼어낸 블록이 만든 전역을 직접 센다 */
-  const dataN = await p.evaluate((g) => { try { return (0, eval)(g + '.length'); } catch { return -1; } }, f === 'finder-app.html' ? 'PRODUCTS' : 'Object.keys(QB)').catch(() => -1);
+  const dataN = await p.evaluate((g) => { try { return (0, eval)(g + '.length'); } catch { return -1; } }, f === 'compare-app.html' ? 'Object.keys(DB)' : f === 'finder-app.html' ? 'PRODUCTS' : 'Object.keys(QB)').catch(() => -1);
   const why = [];
   if (!ctrl) why.push('서비스워커가 페이지를 잡지 못했다');
   if (offline !== online) why.push(`오프라인 화면이 다르다(온라인 ${online.length}자 · 오프라인 ${offline.length}자)`);

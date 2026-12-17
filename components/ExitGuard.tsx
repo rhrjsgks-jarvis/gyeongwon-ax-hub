@@ -61,7 +61,8 @@ export default function ExitGuard() {
   useEffect(() => {
     const onPop = () => {
       if (leaving.current) return
-      if (window.location.pathname !== '/') return
+      // ? ?? ?? ??? popstate? ?????. ?? ??? ????.
+      if (window.location.pathname !== '/' || window.location.hash) return
       const st = window.history.state
       if (st && st.axGuard) return // 아직 표식 칸 위다 — 앱 안이다
       setAsk(true)

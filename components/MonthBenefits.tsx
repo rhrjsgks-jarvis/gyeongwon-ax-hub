@@ -39,11 +39,11 @@ export default function MonthBenefits() {
   const status = today ? countStates(ledger.items as LedgerItem[], today) : null
 
   return (
-    <div className="mb-6 flex flex-col gap-3" style={{ wordBreak: 'keep-all' }}>
+    <div className="mb-6 grid gap-3 lg:grid-cols-2 lg:gap-4 lg:items-start" style={{ wordBreak: 'keep-all' }}>
       {/* ① 이달 혜택 */}
-      <section className="rounded-[14px] bg-white p-4" style={{ border: '1px solid #E5E7EB' }} aria-label="이달 혜택">
+      <section className="rounded-[14px] bg-white p-4 lg:row-span-2" style={{ border: '1px solid #E5E7EB' }} aria-label="이달 혜택">
         <div className="flex items-center justify-between gap-2 mb-2">
-          <h2 className="font-bold text-[15px] text-[#0B1220]">{expired ? '이달 혜택' : `${b.month} 혜택 · 바뀐 것`}</h2>
+          <h2 className="font-bold text-[17px] text-[#0B1220]">{expired ? '이달 혜택' : `${b.month} 혜택 · 바뀐 것`}</h2>
           <span className="text-xs font-bold px-2 py-0.5 rounded-md whitespace-nowrap" style={{ background: '#ECFDF5', color: '#047857' }}>
             원문 대조 {dot(b.checked)}
           </span>
@@ -96,19 +96,18 @@ export default function MonthBenefits() {
       </section>
 
       {/* ② 고객이 이렇게 물으면 */}
-      <section aria-label="고객이 이렇게 물으면">
-        <h3 className="font-bold text-[13.5px] text-[#374151] mb-2 px-1">고객이 이렇게 물으면</h3>
-        <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5">
+      <section className="rounded-[14px] border border-gray-200 bg-white p-4" aria-label="고객이 이렇게 물으면">
+        <h3 className="font-bold text-[17px] text-[#0B1220] mb-2">고객이 이렇게 물으면</h3>
+        <div className="flex flex-col divide-y divide-gray-100">
           {ASKS.map((x) => (
             <Link
               key={x.q}
               href={x.href}
               onClick={(e) => { if (openCalcWindow(x.href)) e.preventDefault() }}
-              className="rounded-[14px] bg-white px-3 py-3 no-underline active:scale-[.98] transition-transform"
-              style={{ border: '1px solid #E5E7EB' }}
+              className="flex justify-between items-center gap-2 py-4 hover:text-blue-700 no-underline active:scale-[.98] transition-transform"
             >
               <p className="font-bold text-[13.5px] text-[#0B1220] leading-snug">“{x.q}”</p>
-              <p className="text-xs text-[#5B6476] mt-1">{x.a} ›</p>
+              <p className="text-xs text-right text-[#5B6476]">{x.a} ›</p>
             </Link>
           ))}
         </div>

@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import RecentTracker from '@/components/RecentTracker'
 import type { Metadata } from 'next'
 import './globals.css'
 import Navigation from '@/components/Navigation'
@@ -30,6 +32,7 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
+        <link rel="stylesheet" href="/vendor/ax-service-v321.css" media="screen" />
         {/*
           Pretendard 는 **우리 도메인에 두고**(`public/vendor/fonts/`) **화면을 막지 않게**
           받는다. 두 가지가 각각 다른 사고를 막는다:
@@ -68,6 +71,7 @@ export default function RootLayout({
           돌기 전에 허브가 번쩍 보인다. 그래서 감싸서 **안 그린다.**
         */}
         <StoreGate>
+          <Suspense fallback={null}><RecentTracker /></Suspense>
           <ExitGuard />
           <Navigation />
           <main

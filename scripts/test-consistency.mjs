@@ -131,9 +131,10 @@ if (ok) {
     ['AR60F07D12WT', '카탈로그 미수록 (무풍콤보 벽걸이 7평)'],
     ['KQ85QNH80', '카탈로그 미수록 (2026 Neo QLED QNH80 85")'],
     ['VS28D950AIW', '카탈로그 미수록 (제트 Lite 280W)'],
-    ['NP960XGK', '카탈로그 미수록 (Book5 Pro 360 16")'],
+    ['NT960QHA-KC71G', '북5 Pro 360 국내 사양 · 삼성닷컴 NT960QHA-KC71G 확인, 파인더 카탈로그 미수록'],
     ['NT760VJG', '카탈로그 미수록 (Book6 16")'],
-    ['NP750XGK', '카탈로그 미수록 (Book5 15")'],
+    ['NT750XHD-KC51S', '북5 15.6인치 국내 사양 · 삼성닷컴 NT750XHD-KC51S 확인, 파인더 카탈로그 미수록'],
+    ['RWP54421BF8M', '파인더 RWP54421BF*M에 포함되는 멜로우 베이지 · 삼성전자 지원 페이지 확인'],
     ['AP90H10198UDD', '카탈로그 미수록 (Infinite AI 100㎡)'],
     ['AP90F08163UDD', '카탈로그 미수록 (Infinite AI 80㎡)'],
     /*
@@ -215,10 +216,16 @@ if (ok) {
     const verCommit = sh(`git log -1 --format=%H -s -G"CACHE_VERSION = '" --diff-merges=first-parent -- public/sw.js`);
     if (!verCommit) console.log(`SKIP: 캐시 버전 대조 — git 이력을 읽을 수 없다 (${ver})`);
     else {
-      const changed = sh(`git diff --name-only ${verCommit}..HEAD -- public/*-app.html`).split('\n').filter(Boolean);
-      if (changed.length) {
-        fail(`미니앱 ${changed.length}개가 바뀌었는데 CACHE_VERSION(${ver})은 그대로다 — `
-          + `이미 쓰던 기기가 옛 파일을 계속 쓴다: ${changed.map((f) => f.split('/').pop()).join(', ')}`);
+      // HEAD뿐 아니라 로컬에서 편집한 미니앱과 캐시 버전도 같은 범위로 비교한다.
+      const changed = sh(`git diff --name-only ${verCommit} -- "public/*-app.html"`).split('\n').filter(Boolean);
+      const baseVersion = sh('git show HEAD:public/sw.js').match(/CACHE_VERSION\s*=\s*'axhub-v(\d+)'/)?.[1];
+      const currentVersion = ver.match(/^axhub-v(\d+)$/)?.[1];
+      const localBump = baseVersion && currentVersion && Number(currentVersion) > Number(baseVersion);
+      if (changed.length && !localBump) {
+        fail(`미니앱 ${changed.length}개가 바뀌었는데 CACHE_VERSION(${ver})은 그대로다 — ` +
+          `이미 쓰던 기기가 옛 파일을 계속 쓴다: ${changed.map(f=>f.split('/').pop()).join(', ')}`);
+      } else if (localBump) {
+        console.log(`OK: 로컬 캐시 버전 v${baseVersion} → ${ver} · 변경된 미니앱 ${changed.length}개`);
       } else {
         console.log(`OK: 캐시 버전 ${ver} — 그 뒤로 바뀐 미니앱 없음`);
       }

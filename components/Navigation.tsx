@@ -225,6 +225,7 @@ const NAV_GROUPS = [
     icon: 'bulb' as IconName,
     items: [
       { href: '/finder',          label: '모델파인더',     icon: 'finder' as IconName },
+      { href: '/eyewear', label: '인텔리전트 아이웨어', icon: 'display' as IconName },
       { href: '/compare',         label: '타사비교',         icon: 'compare' as IconName },
       { href: 'https://www.samsungstore.com/event/catalog.sesc?menu=w110', label: '모바일 카탈로그', icon: 'catalog' as IconName },
     ],
@@ -478,7 +479,7 @@ export default function Navigation() {
   return (
     <>
       <header
-        style={{ height: 'var(--nav-height)', background: 'var(--color-primary)' }}
+        style={{ height: 'var(--nav-height)', background: 'var(--ax-banner, var(--color-primary))' }}
         className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 shadow-md"
       >
         {/*

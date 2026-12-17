@@ -51,6 +51,7 @@ export const SYNONYM_GROUPS: string[][] = [
   ['빌트인', '매립', '붙박이'],
   ['이격거리', '이격', '여유공간'],
   ['설치환경', '설치조건'],
+  ['설치비', '설치비용'],
   ['이전설치', '이사', '이전', '이설'],
   ['싱크장', '싱크대', '리폼', '싱크장리폼'],
   ['천장고', '층고'],
@@ -135,6 +136,12 @@ export function expandToken(tokenRaw: string): string[] {
   const t = normalize(tokenRaw)
   if (!t) return []
   const out = new Set<string>([t])
+  // 부품번호에서만 구분자를 복원한다. 일반 모델명과 전화번호는 그대로 둔다.
+  const code = t.match(/^([a-z]{2}\d{2})-?(\d{5}[a-z]?)$/)
+  if (code) {
+    out.add(code[1] + '-' + code[2])
+    out.add(code[1] + code[2])
+  }
 
   for (const [re, make] of UNIT_PAIRS) {
     const m = t.match(re)
@@ -168,7 +175,7 @@ const STOPWORDS = new Set([
   '뭐', '뭐야', '무엇', '무슨', '어떤', '어떻게', '언제', '누구', '왜', '어느',
   // 시키는 말·맺는 말
   '알려줘', '알려주세요', '해줘', '해주세요', '주세요', '보여줘', '찾아줘', '찾아주세요',
-  '있나요', '있어', '있어요', '되나요', '돼요', '될까요', '인가요', '입니까', '입니다',
+  '있나요', '있어', '있어요', '되나요', '돼요', '될까요', '가능한가요', '가능할까요', '가능해요', '인가요', '입니까', '입니다',
   '건가요', '거야', '이야', '예요', '에요', '까요', '나요',
   // 군더더기
   '좀', '진짜', '그냥', '혹시', '관련', '정보', '문의', '내용', '경우', '이거', '저거', '그거',
@@ -194,9 +201,15 @@ const EDGE_PUNCT = /^[?!.,;:~"'`()[\]{}<>_\-–—…]+|[?!.,;:~"'`()[\]{}<>_\-�
 
 /** 질의를 조건 목록으로 쪼갠다. 각 조건은 AND 로 걸리고, 조건 안의 표기들은 OR 다. */
 export function parseQuery(q: string): { raw: string; forms: string[] }[] {
-  return tokens(q)
-    .filter((t) => !isStop(t))
-    .map((raw) => ({ raw, forms: expandToken(raw) }))
+  const words = tokens(q).filter(t => !isStop(t))
+  const laundry = words.some(w => w.includes('세탁기')) && words.some(w => w.includes('건조기'))
+  const moving = words.some(w => expandToken(w).includes('이전설치'))
+  return Array.from(new Set(words)).map(raw => {
+    const forms = expandToken(raw)
+    if (moving && forms.includes('비용')) forms.push('단가', '설치비')
+    if (laundry && ['같이', '함께'].includes(raw)) forms.push('직렬', '병렬', '적층', '스태킹', '2단설치')
+    return { raw, forms }
+  })
 }
 
 /*
@@ -209,6 +222,16 @@ function tokens(q: string): string[] {
   return normalize(q)
     .split(/\s+/)
     .map((t) => t.replace(EDGE_PUNCT, ''))
+    // 어미 전체를 버리기 전에 붙어 있는 검색어부터 보존한다.
+    .map(t => t.replace(/^(.{2,}?)(?:인가요|이에요|예요|입니까|되나요|해주세요|알려주세요)$/, '$1'))
+    .map(t => t.replace(/^설치(?:할|하는|하려면|하려고|가능한가요)$/, '설치'))
+    .map(t => t.replace(/^이사(?:할|하는|할때|갈때)$/, '이사'))
+    .flatMap(t => {
+      // 입력 한 덩어리인 경우에도 품목과 상담 주제를 각각 대조한다.
+      const pair = t.match(/^(.{2,}?)(설치비용|설치비|보증기간|무상수리|이전설치|수리비)(?:는|가|를|요)?$/)
+      if (pair && (EXPAND.has(pair[1]) || /^(냉장고|세탁기|건조기|드럼세탁기|시스템에어컨)$/.test(pair[1]))) return [pair[1], pair[2]]
+      return [t]
+    })
     .filter((t) => t.length >= 2)
 }
 
@@ -252,4 +275,23 @@ function matches(kw: string, f: string): boolean {
 export function hits(kw: string, c: Condition): boolean {
   for (const f of c.forms) if (matches(kw, f)) return true
   return false
+}
+
+/** 제목에 명시된 조건을 본문에만 등장하는 조건보다 먼저 보여 준다. */
+export function titleRelevance(title: string, moduleId: string, conditions: Condition[]): number {
+  const t = normalize(title).replace(/[·,()/]/g, ' ')
+  const compact = t.replace(/\s+/g, '')
+  let score = 0
+  for (const c of conditions) {
+    if (hits(t, c) || (compact !== t && hits(compact, c))) {
+      score += 10
+      if (c.forms.some(f => t.startsWith(f))) score += 2
+      if (c.forms.includes(compact)) score += 4
+    }
+  }
+  // 조합 설치 문의는 이전설치 가격표보다 설치환경의 직렬·병렬 안내가 우선이다.
+  if (moduleId === 'install' && conditions.some(c => c.forms.includes('2단설치'))) score += 10 * conditions.length
+  // AS를 명시한 제품 문의에서는 일반 비교표보다 해당 제품의 서비스 안내가 먼저다.
+  if (moduleId === 'as' && score && conditions.some(c => c.raw === 'as')) score += 10
+  return score
 }

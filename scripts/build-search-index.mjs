@@ -22,6 +22,8 @@ const pub = (f) => path.join(__dirname, '..', 'public', f);
 const read = (f) => fs.readFileSync(pub(f), 'utf8');
 
 const entries = [];
+// 통합 상세의 품목 자료. 화면용 원문에서 색인과 동시에 갱신한다.
+const guide = { install: {}, care: {}, warranty: {}, fill: {} };
 /*
  * **화면에 보이는 제목은 반드시 검색어에 들어간다.**
  *
@@ -89,6 +91,11 @@ const add = (e) => entries.push({ ...e, kw: `${e.kw} ${e.title}` });
     const w = {};
     new Function('window', mergeSrc)(w);
     const isPkg = (w.AX_FILL && w.AX_FILL.isPackage) || (() => false);
+    for (const p of products) {
+      const rows = extra.fill?.[p.model] || [];
+      const selected = w.AX_FILL.pickRows(p, rows);
+      if (selected.length) guide.fill[p.model] = selected.map(row => rows.indexOf(row));
+    }
     const have = new Set(products.map((x) => x.model));
     let n = 0;
     for (const p2 of (extra.add || [])) {
@@ -140,6 +147,7 @@ function flatten(v, out = []) {
   const DBI = literal(html, /const INSTALL_DB = (\{[\s\S]*?\n\});/, 'install-app.html 의 INSTALL_DB');
   const KWI = literal(html, /const CAT_KW = (\{[\s\S]*?\n\});/, 'install-app.html 의 CAT_KW');
   for (const [cat, d] of Object.entries(DBI)) {
+    guide.install[cat] = { space: d.space || [], checks: d.checklist || [] };
     add({ t: 'category', m: 'install', title: cat, sub: d.subtitle || '설치 공간·전기/급배수 요건',
       kw: [cat, KWI[cat] || '', '설치 설치환경 이격 치수',
         ...flatten([d.subtitle, d.types, d.space, d.utility, d.checklist, d.cautions])].join(' '),
@@ -203,6 +211,13 @@ function flatten(v, out = []) {
    */
   const PLANS = JSON.parse(html.match(/\nconst CARE_PLANS = (\{.*?\});\n/)[1]);
   const PTYPE = literal(html, /\nconst PLAN_TYPE = (\{[\s\S]*?\n\});/, 'care-app.html 의 PLAN_TYPE');
+  for (const [key, data] of Object.entries(PLANS)) {
+    guide.care[key] = {
+      title: data.title,
+      kinds: Object.keys(data.kinds || {}),
+      plans: [...new Set(Object.values(data.plans || {}).map(p => [PTYPE[p.type]?.nm, p.cycle && p.cycle + '개월'].filter(Boolean).join(' ')))],
+    };
+  }
   const planKw = (key) => {
     const p = PLANS[key];
     if (!p) return '';
@@ -334,6 +349,7 @@ function flatten(v, out = []) {
     href: '/as?fs=careplus' });
 
   for (const [cat, d] of Object.entries(DBA)) {
+    guide.warranty[cat] = { note: d.baseNote || '', core: d.core || [] };
     add({ t: 'category', m: 'as', title: `${cat} 보증기간`,
       sub: `무상보증 ${d.base}${d.hold ? ` · 부품보유 ${d.hold}년` : ''}`,
       kw: [cat, 'as 보증 무상보증 무상수리 부품보유 내용연수 핵심부품', ...flatten(d)].join(' '),
@@ -586,6 +602,7 @@ const MODULES = [
   // 컨시어지는 링크가 3개인 데다 지점 선택을 먼저 해야 해서 허브 카드로 보낸다.
   // 쿠폰은 링크가 하나뿐이라 다른 모듈처럼 검색 결과에서 바로 프로그램이 열리게 한다.
   // (패키지 플래너는 2026-08-03 운영 종료 — 라우트·정적앱·인덱스 항목 모두 제거했다.)
+  { title: '젠틀몬스터 인텔리전트 아이웨어', sub: '제품 사양 · 모델별 가격 · 구매처와 삼성 체험 매장', kw: '젠틀 몬스터 AI 안경 스마트안경 스마트글래스 스마트글라스 gentle monster gentlemonster intelligent eyewear glasses 제미나이 안경 GGS001 GGS002 GGS003 GGS004 GGS005 GGS006 체험 매장 구매처 판매점 호환', href: '/eyewear' },
   { title: '컨시어지 프로그램', sub: '매장 대기접수·전광판 (지점 선택 필요)', kw: '컨시어지 대기 접수 전광판 concierge 🏬 매장운영 도구', href: '/#concierge' },
   // 접수 포스터는 컨시어지 카드 안의 링크라 허브 카드·사이드바 어디에도 없다 — 여기서만 색인된다.
   { title: '컨시어지 접수 포스터', sub: '매장 접수 QR 포스터 — 인쇄용', kw: '포스터 접수 qr 인쇄 컨시어지 poster 매장운영 도구', href: '/poster' },
@@ -626,6 +643,7 @@ entries.forEach((e, i) => {
   light.push(l);
 });
 
+fs.writeFileSync(path.join(__dirname, '..', 'lib', 'productGuides.json'), JSON.stringify(guide));
 const out = { generatedFrom: 'scripts/build-search-index.mjs', count: entries.length, entries: light };
 fs.writeFileSync(pub('search-index.json'), JSON.stringify(out));
 fs.writeFileSync(pub('search-detail.json'), JSON.stringify({ count: detail.length, entries: detail }));

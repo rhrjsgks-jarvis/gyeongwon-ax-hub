@@ -1,0 +1,119 @@
+/* Screen only. Shared by the Next shell and standalone tool documents.
+   Keep print templates, floor-plan geometry and application states intact. */
+:root {
+  --ax-banner:linear-gradient(110deg,#102d81,#164be1);
+  --ax-action:#1749cf;
+  --ax-ink:#101f38;
+  --ax-muted:#52637d;
+  --ax-line:#dfe6f1;
+  --ax-page:#f4f6fa;
+  --ax-panel:16px;
+  --ax-control:12px;
+  --ax-shadow:0 3px 10px rgba(20,48,96,.045);
+}
+
+/* Shell, authentication, search and service navigation */
+.ax-service .bg-white.border-gray-100, .ax-service a.bg-white.shadow-sm,
+.ax-main .module-card, .ax-entry {
+  border-radius:var(--ax-panel);
+  border-color:var(--ax-line);
+  box-shadow:var(--ax-shadow);
+}
+.ax-entry {
+  background:white;
+  border:1px solid var(--ax-line);
+  border-top:4px solid var(--ax-action);
+  padding:24px;
+  box-shadow:0 12px 36px #112e7012;
+}
+.ax-service .ax-mast {
+  background:var(--ax-banner);
+  border-radius:var(--ax-panel);
+  letter-spacing:-.035em;
+}
+.ax-service .ax-board-banner {border-radius:0}
+.ax-service .ax-query {padding:12px}
+.ax-query form {background:white;border-radius:var(--ax-control);padding:4px;gap:4px}
+.ax-query form input {border:0;padding:10px;font-size:16px;color:var(--ax-ink)}
+.ax-query form button {padding-inline:16px}
+.ax-service :is(input,textarea,select),.ax-entry input {border-radius:var(--ax-control);font-size:16px}
+.ax-service button.text-white,.ax-entry button.text-white {border-radius:var(--ax-control)}
+.ax-main .module-card:hover,.ax-service a.bg-white:hover {border-color:#91aeef;box-shadow:0 5px 15px #15347e0d}
+.ax-main .module-card p:last-child {color:#64748b}
+.ax-main .ax-skel {background:linear-gradient(110deg,#e5ebf6,#f0f5ff)}
+.ax-gside {border-color:var(--ax-line)}
+
+/* The toolbar stays at its existing height so sticky tabs keep their offsets. */
+html[data-tool] body {
+  font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',sans-serif;
+}
+html[data-tool]:not([data-tool="poster"]):not([data-tool="place"]) body {
+  background-color:var(--ax-page);
+  color:var(--ax-ink);
+}
+[data-tool] body > :is(.topbar,header), [data-tool="care"] .wrap > .hd,
+[data-tool="as"] #sbar, [data-tool="test"] #loginScreen,
+[data-tool="test"] #quizHeader, [data-tool="quiz"] body > .hero {
+  background:var(--ax-banner);
+  color:white;
+}
+[data-tool] :is(.topbar-in,.hd-row,body > header) :is(.hd-ico,.brand-ico,.tb-ico,.icon) {
+  background:rgba(255,255,255,.16);
+  border-radius:11px;
+  box-shadow:inset 0 0 0 1px #ffffff26;
+  color:white;
+}
+[data-tool] :is(.hd-t,.brand b,body > header h1,.login-title) {
+  letter-spacing:-.035em;
+  font-weight:800;
+}
+[data-tool] :is(.hd-s,.brand span,body > header p) {color:#e3eeff;opacity:1}
+[data-tool] :is(.card-title,.sec-title,.shero h1,.q-text,.cat-nm) {letter-spacing:-.03em}
+[data-tool]:not([data-tool="poster"]) :is(.card,.rcard,.q-card,.login-card,.sec,.cat-btn-l) {
+  border-radius:var(--ax-panel);
+  box-shadow:var(--ax-shadow);
+}
+[data-tool] :is(.card,.rcard,.q-card):not(.on,.active,.selected) {border-color:var(--ax-line)}
+[data-tool] :is(.searchbox input,.searchbox textarea,.cat-search,.sq,#sq,.form-input,.essay-textarea,.model-group select,.card input[type=url],.pbox select) {
+  border-radius:var(--ax-control);
+  color:var(--ax-ink);
+  background-color:white;
+}
+[data-tool] :is(.searchbox .go,.compare-btn,.generate-btn,.start-btn,#submitBtn,.cat-search-btn,.copy-btn),
+[data-tool="place"] #bar .primary, [data-tool="poster"] .bar .btn:not(.ghost,.alt,.sub) {
+  border-radius:var(--ax-control);
+}
+[data-tool] :is(.searchbox .go,.compare-btn,.generate-btn,.start-btn,#submitBtn,.cat-search-btn):enabled:not(:active,:hover) {
+  background:var(--ax-action);
+  color:white;
+}
+[data-tool] :is(.cat.on,.cat-btn.active,.level-btn.active,.pbox.on,.opt-btn.selected,.drop-row.sel) {
+  box-shadow:inset 0 0 0 1px var(--ax-action);
+}
+[data-tool] :is(.tab-btn.active,.mode-tab.on,.tab.on,.vtab.on) {
+  box-shadow:inset 0 -3px 0 #699dff;
+}
+[data-tool="finder"] .shero .eyebrow {color:var(--ax-action)}
+[data-tool="finder"] .searchbox .field {min-width:0}
+[data-tool="finder"] .mode button:not(.on) {color:#e4edff}
+[data-tool="quiz"] .hero h2 {letter-spacing:-.045em}
+[data-tool="test"] #loginScreen .login-card {border-radius:22px;box-shadow:0 18px 60px #06194638}
+[data-tool="poster"] body.edit {background:#e7edf6}
+[data-tool="poster"] .bar {border-radius:var(--ax-panel);box-shadow:var(--ax-shadow);border-top:4px solid var(--ax-action)}
+[data-tool="poster"] .bar :is(input,select) {border-radius:10px}
+[data-tool="place"] #steps {background:var(--ax-banner);border-color:transparent}
+[data-tool="place"] #steps .step {color:#dae6ff}
+[data-tool="place"] #steps .step b {color:inherit}
+[data-tool="place"] #steps .step.on {background:#ffffff1c;color:white;border-color:#83e6fa}
+[data-tool="place"] #bar {border-color:var(--ax-line);box-shadow:var(--ax-shadow)}
+:is([data-tool],.ax-entry,.ax-service,.ax-main) :is(button,a,input,select,textarea):focus-visible {
+  outline:3px solid #669cff;
+  outline-offset:2px;
+}
+@media(max-width:600px) {
+  .ax-service .ax-query {padding:8px}
+  [data-tool] :is(.form-input,.cat-search,.searchbox input,.sq,#sq,.essay-textarea) {font-size:16px}
+  [data-tool] :is(.shero h1,body > header h1) {line-height:1.3}
+}
+.ax-service :is([class~="text-[#9ca3af]"],[class~="text-[#d1d5db]"]) {color:var(--ax-muted)}
+.ax-service :is(input,textarea)::placeholder,.ax-entry input::placeholder {color:#687994}

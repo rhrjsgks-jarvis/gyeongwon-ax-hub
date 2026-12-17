@@ -23,10 +23,13 @@ const fail = (m) => { console.log('ERROR:', m); ok = false; };
 if (!fs.existsSync(indexPath)) {
   fail('public/search-index.json이 없음 — `node scripts/build-search-index.mjs` 실행 필요');
 } else {
+  const guidePath = path.join(root, 'lib', 'productGuides.json');
+  const priorGuide = fs.existsSync(guidePath) && fs.readFileSync(guidePath, 'utf8');
   const committed = fs.readFileSync(indexPath, 'utf8');
   // lib/searchTerms.ts 를 가져오므로 타입 스트리핑이 필요하다(구 Node 에서는 기본이 아니다)
   execFileSync('node', ['--experimental-strip-types', path.join(__dirname, 'build-search-index.mjs')], { stdio: 'pipe' });
   const regenerated = fs.readFileSync(indexPath, 'utf8');
+  if (priorGuide !== fs.readFileSync(guidePath, 'utf8')) fail('제품별 통합 상세 자료를 새로 생성해 주세요.');
   if (committed !== regenerated) {
     fail('search-index.json이 최신이 아님 — 모듈 데이터를 고친 뒤 `node scripts/build-search-index.mjs`를 다시 실행하고 커밋할 것');
   } else {
@@ -301,6 +304,24 @@ for (const [file, needle] of deepLinks) {
   {
     const { rankSuggest } = await import('../lib/suggest.ts');
     const SUG = JSON.parse(fs.readFileSync(path.join(root, 'public', 'search-suggest.json'), 'utf8')).s;
+    // 상담 표현은 단순히 검색되는 것뿐 아니라 첫 번째 제안과 검색 조건도 확인한다.
+    const questions = [
+      ['식세기 설치비', '식기세척기 추가설치비'],
+      ['식세기설치비', '식기세척기 추가설치비'],
+      ['식세기 설치비가 얼마인가요?', '식기세척기 추가설치비'],
+      ['이사할 때 에어컨 이전 비용', '에어컨 이전설치 · 재설치 · 철거'],
+      ['세탁기랑 건조기 같이 설치할 수 있나요?', '건조기'],
+      ['냉장고 무상수리', '냉장고 보증기간'],
+      ['김냉 보증기간', '김치냉장고 보증기간'],
+      ['DB9407195F', '에어컨·공기청정기 소모품 가격'],
+      ['버즈 as', '버즈 보증기간'],
+    ];
+    const misses = questions.filter(([q, title]) =>
+      rankSuggest(SUG, q)[0]?.[0] !== title || !find(q).some(e => e.title === title));
+    if (misses.length) fail('상담 질문 첫 제안 또는 전체 검색 누락: ' + misses.map(([q]) => q).join(' / '));
+    else console.log('OK: 상담 질문 ' + questions.length + '건 첫 제안 및 전체 검색 일치');
+    if (rankSuggest(SUG, '버즈 as').some(([title]) => title === '노트북')) fail('연동 기기 설명의 AS 오탐');
+    if (find('DB9407195F').length !== find('DB94-07195F').length) fail('부품번호 구분자에 따라 결과가 다름');
     const titles = new Set(SUG.map((r) => r[0]));
     const missing = entries.filter((e) => e.title && !titles.has(e.title));
     if (missing.length) fail(`자동완성에 없는 색인 항목 ${missing.length}건 — 예: ${missing.slice(0, 3).map((e) => e.title).join(' · ')}`);
@@ -681,6 +702,29 @@ for (const [file, needle] of deepLinks) {
     if (miss.length) fail(`타사 브랜드 이름까지 사라졌다: ${miss.join(' · ')} — "하이센스 비교" 로 못 찾는다`);
     else console.log('OK: 타사 브랜드 이름은 색인에 남아 있다');
   }
+}
+
+// 통합 상세는 모델번호로만 연결한다. 모든 모델의 사양과 품목별 이동 주소 검사.
+{
+  const { productFor } = await import('../lib/productData.ts');
+  const urls = new Set(entries.map(e => e.href));
+  const models = entries.filter(e => e.m === 'finder');
+  for (const model of models) {
+    const p = productFor(model.title);
+    if (!p || p.e.title !== model.title || !p.spec.length) {
+      fail('통합 상세 사양 누락 ' + model.title);
+      continue;
+    }
+    for (const item of [...p.install, ...p.care, p.warranty]) {
+      if (item && !urls.has(item.href)) fail('통합 상세 링크 누락 ' + item.href);
+    }
+    if (p.fee && !urls.has(p.feeHref)) fail('설치비 링크 누락 ' + p.feeHref);
+    if (p.accessory && (p.warranty || p.fee || p.install.length || p.care.length)) fail('액세서리에 본체 안내가 연결됨 ' + model.title);
+  }
+  if (productFor('RM90') || productFor('unknown-model')) fail('모델 부분 일치로 다른 제품을 열면 안 됨');
+  if (productFor('rm90h91b1w')?.warranty?.title !== '냉장고 보증기간') fail('냉장고 보증 연결 오류');
+  if (!productFor('DW-C00IKR10')?.accessory) fail('필터 액세서리 구분 오류');
+  console.log('통합 상세 모델별 검사 ' + models.length + '건');
 }
 
 console.log(ok ? 'ALL PASS' : 'SOME FAILED');

@@ -1,0 +1,1 @@
+Tesseract.js 6.0.1 (Apache-2.0), tesseract.js-core 6.1.2 (Apache-2.0), @tesseract.js-data/eng 1.0.0 by Balearica (package MIT, English 4.0.0_best_int trained data from Tesseract, Apache-2.0). See LICENSE and bundled notices.

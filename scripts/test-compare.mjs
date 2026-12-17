@@ -985,7 +985,7 @@ function resetUrlTabInputs() {
       window.renderResult();
       const out = {};
       for (const tr of val('spec-table').querySelectorAll('tr')) {
-        const label = tr.querySelector('.spec-label')?.textContent.replace('참고', '').trim();
+        const label = tr.querySelector('.spec-label')?.firstChild?.textContent.trim();
         if (!label) continue;
         out[label] = [...tr.querySelectorAll('.spec-val')].map((td) => ({
           text: td.textContent.trim(),
@@ -1222,7 +1222,7 @@ function resetUrlTabInputs() {
   // [20] 제조사 공식 셀링포인트 (2026-09-04)
   //
   // 삼성닷컴 목록 API 의 `uspDescList` 를 별도 절로 보여준다. **기능 비교(`on`)에는
-  // 넣지 않는다** — 그쪽은 `scoreS += samOnly.length` 로 개수가 그대로 종합 스코어라,
+  // 넣지 않는다** — 탑재 기능과 공식 광고 문구의 출처를 구별한다.
   // 삼성 쪽만 부으면 **점수가 근거 없이 올라가고 현장에서 반박당한다**("국내 일체형
   // 최대용량" 사고와 같은 종류다). 되돌리면 조용히 점수가 부풀려진다.
   // ══════════════════════════════════════════
@@ -1301,6 +1301,564 @@ function resetUrlTabInputs() {
   // ══════════════════════════════════════════
   // 결과
   // ══════════════════════════════════════════
+  // 21. Compare candidates by fit first, not by who wins.
+  for (const [cat,d] of Object.entries(DB)) {
+    for (const sam of d.samsung) {
+      const {list}=window.rankedModels(cat,sam,'','spec');
+      assertTrue(list.length>0 && list.every(r=>!r.incompatible && Number.isFinite(r.distance)), '잘못된 추천 '+sam.name);
+      assertTrue(list.every((r,i)=>!i||list[i-1].distance<=r.distance), '추천 순서 오류 '+sam.name);
+    }
+  }
+  window.selectCat('세탁기·콤보');
+  val('sel-samsung').value='2'; window.updateCompetitors(true);
+  assertEq(DB['세탁기·콤보'].competitors.LG[+val('sel-comp').value].specs.dry,0,'세탁 전용에 콤보 추천');
+  window.selectCat('냉장고');
+  val('quotes').value='RM90H91B1W\t1000000\nM876GBB231\t2,000,000\nH876GBB031\t1010000';
+  window.importQuotes();
+  assertEq(val('sel-comp').value,'1','가장 가까운 출고가');
+  assertTrue(!val('instant-guide').textContent.includes('1010000'),'금액 노출');
+  val('quotes').value='RM90H91B1W\t1000000\nRM90H91B1W\t2000000\nH876GBB031\t1010000';
+  window.importQuotes();
+  assertTrue(val('quote-preview').textContent.includes('금액 충돌'),'가격 충돌 원본 행 표시');
+  assertEq(window.modelAmount(window.eval('DB.냉장고.samsung[0].name'),'msrp'),1000000,'충돌 시 기존 견적 보존');
+  val('quotes').value='';
+  window.importQuotes();
+  window.selectCat('스마트폰');
+  window.setMatchMode('msrp');
+  assertTrue(val('price-proof').textContent.includes('1,797,400원') && val('price-proof').textContent.includes('1,790,000원'),'국내 출시 가격 자동 비교');
+  assertEq(val('price-proof').querySelectorAll('a').length,2,'양사 가격 출처');
+  assertTrue(val('price-proof').textContent.includes('삼성이 7,400원 높음'),'가격 차이 방향과 원 단위 금액');
+  assertTrue(!val('instant-guide').textContent.includes('7,400원'),'가격 차이는 상담사용 영역에만 표시');
+  val('quotes').value='Galaxy S26 Ultra (256GB)\t1300000';
+  window.importQuotes();
+  assertEq(window.modelAmount('iPhone 17 (256GB)','msrp'),1290000,'수정 후 다른 모델 기본가 유지');
+  assertTrue(val('price-proof').textContent.includes('직접 입력가와 출고가')&&!val('price-proof').querySelector('strong'),'한쪽 입력 차액 금지');
+  assertTrue(!val('match-hint').textContent.includes('%')&&!val('instant-guide').querySelector('.budget-note'),'한쪽 입력 가격순 및 비용 안내 제외');
+  window.chooseMatch('애플',1);
+  assertTrue(val('price-proof').textContent.includes('1,290,000원')&&!val('price-proof').querySelector('strong'),'원래 가격 표시와 혼합 차액 차단');
+  val('quotes').value='Galaxy S26 Ultra (256GB)\t1300000\niPhone 17 (256GB)\t1270000';
+  window.importQuotes();
+  assertTrue(val('price-proof').textContent.includes('삼성이 30,000원 높음')&&val('price-proof').textContent.includes('직접 입력가 기준'),'동일 기준 견적 차액');
+  assertTrue(val('match-hint').textContent.includes('직접 입력가 차이')&&!val('match-hint').textContent.includes('출고가 차이'),'직접 입력가 구분');
+  console.log('[36] 직접 입력가와 기본 출고가 혼합 비교 방지');
+  window.importQuotes();
+  window.setMatchMode('msrp');
+  assertTrue(val('price-proof').textContent.includes('1,797,400원'),'기본 출고가 복원');
+  window.selectCat('냉장고');
+  window.setMatchMode('reference');
+  assertTrue(val('price-proof').textContent.includes('5,840,000원'),'제조사 참고가');
+  window.setMatchMode('msrp');
+  assertTrue(!val('price-proof').textContent.includes('5,840,000원'),'참고가와 출고가 분리');
+  window.selectCat('로봇청소기');
+  window.setMatchMode('msrp');
+  window.chooseMatch('드리미',0);
+  assertTrue(val('price-proof').textContent.includes('1,590,000원') && !val('price-proof').textContent.includes('1,290,000원'),'X60 Ultra 출시 정상가');
+  window.chooseMatch('드리미',1);
+  assertTrue(val('price-proof').textContent.includes('1,690,000원'),'X60 Master 출시 정상가');
+  window.selectCat('TV');
+  val('sel-samsung').value='1';
+  window.updateCompetitors(true);
+  assertTrue(val('price-proof').textContent.includes('KQ85QNH80AFXKR'),'TV 세부 모델 출처');
+  let pairs=0, guarded=0;
+  for(const [cat,d] of Object.entries(DB)){
+    window.selectCat(cat);
+    window.setMatchMode('msrp');
+    for(const [j,sam] of d.samsung.entries()){
+      val('sel-samsung').value=String(j);
+      const rank=window.rankedModels(cat,sam,'','msrp');
+      if(rank.priced)assertTrue(rank.list.every((r,i)=>!r.incompatible && !r.differentSize && r.common.length && r.gap!==null && (!i||rank.list[i-1].gap<=r.gap)), '가격순 규격과 정렬 '+sam.name);
+      for(const [brand,models] of Object.entries(d.competitors))for(const [i,comp] of models.entries()){
+        window.chooseMatch(brand,i);
+        pairs++;
+        const fit=window.matchDistance(cat,sam,comp);
+        const guide=val('instant-guide');
+        const speech=guide.querySelector('.speech').textContent;
+        assertTrue(speech.trim().length>0 && !/NaN|undefined|null|Infinity/.test(guide.textContent),'상담 문구 오류 '+sam.name+' '+comp.name);
+        if(fit.incompatible||fit.packageMismatch||fit.differentSize||!fit.common.length||window.needsModelCheck(sam)){
+          assertTrue(val('score-wrap').textContent.includes('판정 보류'),'유보 조합 종합 점수 노출 '+sam.name);
+          guarded++;
+          assertTrue(!guide.querySelector('.guide-label,.budget-note') && !val('price-proof').querySelector('strong'),'다른 규격에 우위 표시 '+sam.name);
+        }
+      }
+    }
+  }
+  window.selectCat('정수기');
+  val('consult-key').value='voice';
+  val('consult-key').dispatchEvent(new window.Event('change'));
+  assertTrue(val('instant-guide').querySelector('.speech').textContent.includes('Bixby'),'관심사에 따른 기능 비교');
+  console.log('[22] 전체 '+pairs+'개 조합, 비교 유보 '+guarded+'개 확인');
+  let rivals=0;
+  for(const [cat,d] of Object.entries(DB)){
+    window.selectCat(cat);
+    val('from-rival').click();
+    for(const [brand,models] of Object.entries(d.competitors)){
+      window.selectBrand(brand);
+      for(const [i,m] of models.entries()){
+        rivals++;
+        val('sel-comp').value=String(i);
+        val('sel-comp').dispatchEvent(new window.Event('change'));
+        for(const mode of ['spec','msrp','reference']){
+          window.setMatchMode(mode);
+          const {list,priced}=window.rankSamsung(cat,m,mode);
+          assertTrue(list.every((r,n)=>!r.incompatible&&!r.differentSize&&r.common.length&&(!n||(priced?list[n-1].gap<=r.gap:list[n-1].distance<=r.distance))),'삼성 후보 규격 또는 순서 '+m.name);
+          if(list.length){
+            assertEq(val('sel-samsung').value,String(list[0].i),'타사 기준 추천 '+m.name);
+            assertTrue(!!val('instant-guide').querySelector('.reply-panel'),'질문별 안내 '+m.name);
+          }else assertTrue(!val('matches').children.length,'규격 불일치 추천 '+m.name);
+          val('matches').children[1]?.click();
+          assertEq(val('sel-comp').selectedOptions[0].textContent,m.name,'선택한 경쟁 모델 유지');
+        }
+      }
+    }
+    val('from-sam').click();
+    assertEq(val('from-sam').getAttribute('aria-pressed'),'true','삼성 기준 복귀');
+  }
+  console.log('[23] 타사 기준 '+rivals+'개 모델, 3개 정렬 방식 검증');
+  window.selectCat('냉장고');
+  window.setMatchMode('msrp');
+  window.chooseMatch('LG',1);
+  const fixedPair=[val('sel-samsung').value,val('sel-comp').value].join('/');
+  val('pair-prices').click();
+  assertEq([val('sel-samsung').value,val('sel-comp').value].join('/'),fixedPair,'기준 전환 시 선택 유지');
+  assertTrue(val('price-proof').textContent.includes('5,840,000원'),'선택 유지 참고가 비교');
+  window.selectCat('노트북');
+  window.setMatchMode('msrp');
+  for(const [index,amount] of [[0,'5,830,000원'],[3,'4,040,000원']]){
+    val('sel-samsung').value=String(index);
+    window.updateCompetitors(true);
+    assertTrue(val('price-proof').textContent.includes(amount)&&val('price-proof').textContent.includes('32GB / 1TB'),'노트북 구성 포함 가격');
+  }
+  for(const [index,code,mode,amount] of [[2,'NT960QHA-KC71G','msrp','2,576,000원'],[5,'NT750XHD-KC51S','reference','1,850,000원']]){
+    val('sel-samsung').value=String(index);
+    window.setMatchMode(mode);
+    assertTrue(val('sel-samsung').selectedOptions[0].textContent.includes(code)&&val('price-proof').textContent.includes(amount),'북5 국내 구성 오류 '+code);
+  }
+  for(const m of DB['노트북'].competitors.LG){
+    assertTrue(window.rankSamsung('노트북',m,'spec').list.every(r=>!window.needsModelCheck(r.m)),'모델 코드 충돌 역추천 제외');
+  }
+  window.selectCat('에어컨');
+  window.setMatchMode('reference');
+  window.chooseMatch('LG',2);
+  assertTrue(val('price-proof').textContent.includes('4,000,000원')&&!val('price-proof').querySelector('strong'),'세트·단품 금액 차이 차단');
+  assertTrue(val('score-wrap').textContent.includes('판정 보류')&&!val('instant-guide').querySelector('.budget-note'),'세트·단품 우위 유보');
+  window.selectCat('정수기');
+  val('sel-samsung').value='1';
+  window.setMatchMode('reference');
+  assertTrue(val('price-proof').textContent.includes('1,190,000원'),'정수기 BF8M 가격');
+  console.log('[24] 출처별 가격 전환 및 모델 코드 충돌 확인');
+  const quickSearch=q=>{
+    val('match-query').value=q;
+    val('match-query').dispatchEvent(new window.Event('input'));
+  };
+  for(const code of ['NP960XGK','NP750XGK']){
+    quickSearch(code);
+    assertTrue(!val('quick-options').children.length&&val('quick-options').textContent.includes('북4'),'북4 코드 북5 연결 금지');
+  }
+  quickSearch('로보락 s9');
+  assertEq(val('quick-options').children.length,1,'브랜드와 모델명 검색');
+  val('quick-options').firstElementChild.click();
+  assertTrue(val('sel-comp').selectedOptions[0].textContent.includes('S9')&&val('from-rival').getAttribute('aria-pressed')==='true','타사 모델 바로 선택');
+  quickSearch('rm90-h91b1w');
+  val('quick-options').firstElementChild.click();
+  assertTrue(val('sel-samsung').selectedOptions[0].textContent.includes('RM90H91B1W')&&val('from-sam').getAttribute('aria-pressed')==='true','삼성 모델 바로 선택');
+  quickSearch('아이폰 17 프로');
+  assertTrue(val('quick-options').children.length>=2,'한글 별칭 검색');
+  quickSearch('찾을수없는제품000');
+  assertTrue(!val('quick-options').children.length,'미등록 모델 자동 선택 금지');
+  console.log('[25] 모델명 바로 비교 검사 완료');
+  quickSearch('DW90F79F1UAP');
+  val('quick-options').firstElementChild.click();
+  window.setMatchMode('reference');
+  assertTrue(val('price-proof').textContent.includes('1,890,000원')&&val('price-proof').textContent.includes('사업자용')&&!val('price-proof').querySelector('strong'),'사업자 기준가 차액 제외');
+  assertTrue(!val('instant-guide').querySelector('.budget-note'),'사업자 가격으로 추가 비용 설명 금지');
+  window.selectCat('스마트폰');
+  window.setMatchMode('spec');
+  const initialPair=val('sel-samsung').value+'/'+val('sel-comp').value;
+  val('keep-pair').click();
+  assertEq(val('sel-samsung').value+'/'+val('sel-comp').value,initialPair,'현재 조합 유지');
+  assertTrue(val('audit-body').querySelectorAll('tbody tr').length>0&&val('audit-body').textContent.includes('가격 차이'),'추천 근거 표시');
+  assertTrue(val('score-wrap').textContent.includes('강점 항목 수'),'수치상 강점 개수 표시');
+  console.log('[26] 가격 출처·추천 근거·강점 집계 검사 완료');
+  window.selectCat('스마트폰');
+  val('goals').children[2].click();
+  const rivalBefore=val('sel-comp').value;
+  function applyBudget(amount){
+    val('limit-input').value=String(amount);
+    val('limit-form').requestSubmit();
+  }
+  applyBudget(160);
+  assertTrue(val('matches').childElementCount>0,'예산 이내 후보');
+  const firstPrice=Number(val('matches').firstElementChild.textContent.match(/출고가 ([0-9,]+)원/)[1].replaceAll(',',''));
+  assertTrue(firstPrice<=1600000,'예산 상한 준수');
+  applyBudget(firstPrice/10000);
+  assertTrue(val('decision').textContent.includes('예산과 일치'),'상한 금액 포함');
+  applyBudget(1);
+  assertEq(val('matches').childElementCount,0,'초과 모델 추천 금지');
+  assertTrue(val('match-hint').textContent.includes('예산 내 추천 없음'),'예산 초과 안내');
+  assertEq(val('sel-comp').value,rivalBefore,'경쟁 제품 유지');
+  val('limit-clear').click();
+  assertTrue(val('matches').childElementCount>0,'예산 해제');
+  console.log('[27] 예산 상한과 초과, 해제 및 경쟁 제품 유지 확인');
+  window.selectCat('청소기');
+  window.chooseMatch('다이슨',0);
+  val('profile').value='gift';
+  val('profile').onchange();
+  assertTrue(val('goals').querySelector('[aria-pressed=true]').textContent.includes('손목'),'선물 추천');
+  val('long-talk').click();
+  assertTrue(val('script-body').textContent.includes('추가 비용 판단'),'상세 상담');
+  window.setMatchMode('reference',true);
+  assertTrue(!val('price-proof').querySelector('strong')&&val('price-proof').textContent.includes('품절'),'과거 가격 비교 제외');
+  val('short-talk').click();
+  assertTrue(!val('script-body').textContent.includes('추가 비용 판단'),'핵심 상담');
+  window.selectCat('냉장고');
+  assertEq(val('profile').value,'','품목 전환 시 상담 상황 초기화');
+  console.log('[28] 상황별 추천과 상담 전환, 품절 가격 격리 확인');
+  quickSearch('85U8Q');
+  assertEq(val('quick-options').childElementCount,1,'원본 모델 검색 결과 분리');
+  assertEq(val('quick-picks').childElementCount,3,'삼성 후보 세 개');
+  val('quick-picks').firstElementChild.click();
+  assertEq(val('quick-picks').childElementCount,0,'선택 후 검색 후보 초기화');
+  for(const key of ['price','power','plus']){
+    const tab=window.document.querySelector('[data-priority="'+key+'"]');
+    tab.click();
+    assertEq(tab.getAttribute('aria-pressed'),'true','추천 우선순위 '+key);
+    assertTrue(val('matches').childElementCount<=3,'최대 세 후보');
+  }
+  console.log('[29] 검색 후보 분리와 추천 우선순위 확인');
+  window.selectCat('TV');
+  window.chooseMatch('LG',0);
+  window.setReverse(true,false);
+  window.setMatchMode('spec',true);
+  val('sel-samsung').value='2';
+  window.renderResult(true);
+  assertTrue(!!val('value-card').querySelector('button'),'주사율 보완 대안');
+  const originalTv=val('sel-samsung').value;
+  val('value-card').querySelector('button').click();
+  assertTrue(val('sel-samsung').value!==originalTv,'삼성 모델 교체');
+  assertEq(val('sel-comp').value,'0','대안 선택 후 경쟁 모델 유지');
+  applyBudget(1);
+  assertTrue(!val('value-card').querySelector('button'),'예산 초과 대안 제외');
+  val('limit-clear').click();
+  const testValue=window.eval('valueBasis');
+  assertTrue(testValue({name:'미등록 A'},{name:'미등록 B'}).valid===false,'미확인 금액으로 비교 금지');
+  console.log('[30] 가격 근거 및 삼성 대안 선택과 예산 제한 확인');
+  const changes=window.eval('alternativeChanges');
+  const sample=changes('청소기',{specs:{weight:2,bat:40,watt:300}},{specs:{weight:2.5,bat:30,watt:400}},'watt');
+  assertTrue(sample.some(x=>x.k==='weight'&&x.lower),'교체 시 무게 증가 경고');
+  assertTrue(sample.some(x=>x.k==='bat'&&x.lower),'교체 시 사용 시간 감소 경고');
+  assertTrue(!sample.some(x=>x.k==='watt'),'보완한 항목 중복 제외');
+  assertTrue(changes('청소기',{specs:{bat:40}},{specs:{}},'watt').some(x=>x.missing),'대안의 누락 수치 표시');
+  console.log('[31] 대안 교체 시 사양 감소와 자료 누락 검증');
+  window.selectCat('TV');
+  window.chooseMatch('LG',0);
+  window.setReverse(true,false);
+  window.setMatchMode('spec',true);
+  val('goals').children[1].click();
+  applyBudget(449);
+  const selectOriginal=()=>{
+    val('sel-samsung').value='2';
+    window.renderResult(true);
+    val('consult-key').value='hz';
+    val('consult-key').onchange();
+    val('value-card').querySelector('button').click();
+  };
+  selectOriginal();
+  assertTrue(!val('previous-pair').hidden,'이전 삼성 모델 복귀 표시');
+  val('restore-samsung').click();
+  assertEq(val('sel-samsung').value,'2','삼성 원본 복원');
+  assertEq(val('sel-comp').value,'0','경쟁 모델 유지');
+  assertEq(val('consult-key').value,'hz','관심사 유지');
+  assertEq(val('limit-input').value,'449','예산 유지');
+  assertEq(val('goals').children[1].getAttribute('aria-pressed'),'true','구매 목적 유지');
+  assertTrue(val('previous-pair').hidden,'복귀 후 버튼 숨김');
+  selectOriginal();
+  applyBudget(100);
+  assertTrue(val('previous-pair').hidden,'예산 변경 시 복귀 해제');
+  val('limit-clear').click();
+  selectOriginal();
+  window.setMatchMode('reference',true);
+  assertTrue(val('previous-pair').hidden,'가격 기준 변경 시 복귀 해제');
+  console.log('[32] 대안 비교 복귀와 조건 변경 검증');
+  window.selectCat('냉장고');
+  window.setMatchMode('spec');
+  window.chooseMatch('LG',2);
+  window.setReverse(true);
+  window.document.querySelector('[data-priority="power"]').click();
+  assertEq(val('matches').childElementCount,3,'상위 세 개 유지');
+  assertTrue(!val('extra-candidates').hidden,'추가 후보 표시');
+  val('more-samsung').open=true;
+  val('more-samsung').querySelector('button').click();
+  assertTrue(!val('outside-top').hidden&&val('outside-top').textContent.includes('4번째'),'추가 선택 위치 표시');
+  assertTrue(val('more-samsung').open,'추가 후보 선택 후 펼침 유지');
+  assertEq(val('sel-comp').value,'2','경쟁 제품 유지');
+  val('matches').firstElementChild.click();
+  assertTrue(val('outside-top').hidden,'상위 후보 복귀');
+  window.document.querySelector('[data-priority="price"]').click();
+  assertTrue(!val('more-samsung').open,'정렬 변경 시 추가 목록 초기화');
+  applyBudget(1);
+  assertTrue(val('extra-candidates').hidden&&!val('more-samsung').querySelector('button'),'예산 변경 후 이전 후보 제거');
+  console.log('[33] 추가 후보 선택과 예산 변경 검증');
+  window.selectCat('TV');
+  window.chooseMatch('LG',0);
+  window.setMatchMode('spec',true);
+  val('goals').children[2].click();
+  val('sel-samsung').value='2';
+  window.renderResult(true);
+  val('consult-key').value='hz';
+  val('consult-key').onchange();
+  assertEq(val('sel-samsung').value,'2','고객 관심사 변경 시 현재 모델 유지');
+  assertTrue(val('decision').textContent.includes('주사율'),'고객 관심사로 견적 안내');
+  assertTrue(val('interest-note').textContent.includes('효율 등급'),'기존 구매 목적 구분');
+  val('long-talk').click();
+  assertTrue(val('script-body').textContent.includes('‘주사율’'),'상세 상담의 우선 질문');
+  assertTrue(val('value-card').textContent.includes('관심사 대안'),'관심사별 대안 표시');
+  val('value-card').querySelector('button').click();
+  val('restore-samsung').click();
+  assertEq(val('consult-key').value,'hz','모델 복귀 후 상담 관심사 유지');
+  assertTrue(!window.findAlternative('TV',{specs:{size:55}},{specs:{size:65}},{k:'size',rank:0},null),'크기만으로 우위 판정 금지');
+  console.log('[34] 고객 관심사와 구매 목적 분리 및 대안 검증');
+  window.selectCat('스마트폰');
+  window.setMatchMode('spec');
+  window.chooseMatch('애플',1);
+  val('sel-samsung').value='0';
+  window.renderResult(true);
+  val('consult-key').value='hz';
+  val('consult-key').onchange();
+  val('long-talk').click();
+  assertTrue(val('script-body').textContent.includes('120Hz'),'동일한 관심 항목 수치도 상세 멘트에 포함');
+  const sheet=val('pair-sheet');
+  sheet.showModal=()=>{};
+  val('show-pair').click();
+  assertTrue(val('pair-content').querySelector('table').rows[2].classList.contains('pair-interest'),'관심사 첫 행 표시');
+  assertEq(val('pair-content').querySelectorAll('.pair-interest').length,1,'강조 행 중복 방지');
+  console.log('[35] 관심 항목의 상세 멘트 및 고객용 비교표 검증');
+  val('quotes').value='RM90H91B1W\t2000000';
+  window.importQuotes();
+  window.chooseMatch('애플',1);
+  val('sel-samsung').value='0';
+  window.renderResult(true);
+  const quotePair=()=>val('sel-samsung').value+'/'+val('sel-comp').value;
+  const beforeQuote=quotePair();
+  val('quote-ours').value='1,300,000원';
+  val('quote-rival').value='12,00';
+  val('pair-quote').requestSubmit();
+  assertTrue(val('pair-quote-status').textContent.includes('정수'),'잘못된 견적 입력 보류');
+  val('quote-rival').value='1270000';
+  val('pair-quote').requestSubmit();
+  assertEq(quotePair(),beforeQuote,'견적 적용 후 조합 유지');
+  assertTrue(val('pair-quote-status').textContent.includes('30,000원'),'두 모델 견적 차액');
+  val('quotes').value='알 수 없는 품번\t1234';
+  window.importQuotes(false);
+  assertEq(window.modelAmount('iPhone 17 (256GB)','msrp'),1270000,'잘못된 일괄 입력으로 견적 삭제 방지');
+  val('clear-pair-quote').click();
+  assertEq(window.modelAmount('iPhone 17 (256GB)','msrp'),1290000,'두 모델만 기본값 복원');
+  assertEq(window.modelAmount(window.eval('DB.냉장고.samsung[0].name'),'msrp'),2000000,'다른 품목의 견적 유지');
+  console.log('[37] 두 모델 견적 적용, 검증, 부분 삭제 확인');
+  val('quotes').value='모델명\t출고가(원)\nRM90H91B1W\t1200000\nRM90H91B1W\t1450000\niPhone 17 (256GB)\t1140000\n잘못된 모델\t300000';
+  val('quotes').dispatchEvent(new window.Event('input'));
+  assertTrue(val('quote-preview').textContent.includes('2, 3행')&&val('quote-preview').textContent.includes('5행'),'오류 원본 행 표시');
+  val('replace-quotes').click();
+  assertEq(window.modelAmount('iPhone 17 (256GB)','msrp'),1290000,'오류가 있는 전체 교체 취소');
+  val('merge-quotes').click();
+  assertEq(window.modelAmount('iPhone 17 (256GB)','msrp'),1140000,'정상 행 반영');
+  assertEq(window.modelAmount(window.eval('DB.냉장고.samsung[0].name'),'msrp'),2000000,'충돌 견적 보호');
+  assertTrue(val('quotes').value.includes('잘못된 모델'),'수정할 원문 유지');
+  val('quotes').value='iPhone 17 (256GB)\t1140000';
+  val('quotes').dispatchEvent(new window.Event('input'));
+  assertTrue(val('quote-preview').textContent.includes('1개 삭제'),'전체 교체 영향 표시');
+  val('replace-quotes').click();
+  assertTrue(!window.eval('manualQuotes.has(DB.냉장고.samsung[0].name)'),'명시적인 전체 교체');
+  console.log('[38] 일괄 입력 미리보기, 정상 행 병합 및 전체 교체 검증');
+  window.selectCat('스마트폰');
+  window.chooseMatch('애플',1);
+  const editQuote=(id,raw)=>{
+    val(id).value=raw;
+    val(id).dispatchEvent(new window.Event('input',{bubbles:true}));
+  };
+  editQuote('quote-ours','1,45');
+  editQuote('quote-rival','');
+  window.chooseMatch('애플',0);
+  assertEq(val('quote-ours').value,'','다른 조합에 임시값 노출 금지');
+  window.chooseMatch('애플',1);
+  assertEq(val('quote-ours').value,'1,45','입력 중인 금액 그대로 복원');
+  assertEq(val('quote-rival').value,'','비운 임시값 복원');
+  assertEq(window.modelAmount('iPhone 17 (256GB)','msrp'),1140000,'미적용 금액은 비교에 미반영');
+  val('quotes').value='RM90H91B1W\t2200000';
+  window.importQuotes(false,true);
+  assertEq(val('quote-ours').value,'1,45','다른 품목 병합 후 보존');
+  val('quotes').value='iPhone 17 (256GB)\t1100000';
+  window.importQuotes(false,true);
+  assertEq(val('quote-rival').value,'1,100,000','병합한 모델만 갱신');
+  assertEq(val('quote-ours').value,'1,45','상대 금액만 갱신');
+  val('discard-pair-draft').click();
+  assertEq(val('quote-ours').value,'','임시값 취소');
+  assertEq(val('quote-rival').value,'1,100,000','취소 후 적용값 유지');
+  editQuote('quote-ours','900000');
+  window.importQuotes();
+  assertEq(window.eval('pendingPairs.size'),0,'초기화 시 임시 입력 삭제');
+  console.log('[39] 모델 조합별 임시 견적 및 병합 충돌 검증');
+  window.selectCat('TV');
+  val('profile').value='gift';
+  val('profile').onchange();
+  applyBudget(449);
+  editQuote('quotes','RM90H91B1W\t2000000');
+  editQuote('quote-ours','1250000');
+  assertTrue(val('quote-preview').textContent.includes('임시 입력 1쌍'),'입력 중 임시 견적 수 업데이트');
+  val('discard-pair-draft').click();
+  assertTrue(!val('quote-preview').textContent.includes('임시 입력'),'취소 시 미리보기 갱신');
+  editQuote('quote-ours','1250000');
+  val('new-customer').click();
+  val('cancel-session').click();
+  assertEq(val('quote-ours').value,'1250000','상담 계속 시 임시 견적 유지');
+  assertEq(val('limit-input').value,'449','상담 계속 시 예산 유지');
+  val('quotes').value='';
+  window.importQuotes();
+  assertEq(val('profile').value,'gift','견적만 초기화할 때 고객 상황 보존');
+  assertEq(val('limit-input').value,'449','견적만 초기화할 때 예산 보존');
+  editQuote('quotes','RM90H91B1W\t2000000');
+  window.importQuotes(false,true);
+  editQuote('quote-ours','1250000');
+  editQuote('quotes','RM90H91B1W\t2400000');
+  val('long-talk').click();
+  val('new-customer').click();
+  val('confirm-session').click();
+  assertEq(window.eval('manualQuotes.size+pendingPairs.size'),0,'이전 상담 견적 제거');
+  assertEq(val('quotes').value+val('profile').value+val('limit-input').value+val('quote-ours').value,'','이전 고객 입력 제거');
+  assertEq(val('short-talk').getAttribute('aria-pressed'),'true','상담 길이 초기화');
+  assertTrue(!val('decision').textContent.includes('부모님'),'이전 상담 멘트 제거');
+  assertEq(window.eval('currentCat'),'TV','품목 유지');
+  console.log('[40] 견적 초기화 및 새 고객 전환 범위 검증');
+  window.selectCat('TV');
+  window.chooseMatch('LG',0);
+  val('goals').children[1].click();
+  val('limit-source').value='manual';
+  applyBudget(449);
+  assertTrue(!val('budget-quote').hidden&&val('limit-status').textContent.includes('입력가 미확인'),'미입력과 예산 초과 구분');
+  val('quotes').value='KQ85QNH80\t4400000';
+  val('replace-quotes').click();
+  assertEq(val('limit-source').value,'manual','전체 교체 후 예산 기준 유지');
+  assertEq(val('limit-input').value,'449','전체 교체 후 예산 유지');
+  assertEq(val('goals').children[1].getAttribute('aria-pressed'),'true','전체 교체 후 구매 목적 유지');
+  assertEq(val('sel-comp').value,'0','경쟁 제품 유지');
+  assertEq(val('matches').childElementCount,1,'입력가 기준 적합 후보');
+  val('quotes').value='KQ85QNH80\t4500000';
+  val('replace-quotes').click();
+  assertTrue(val('match-hint').textContent.includes('초과')&&val('match-hint').textContent.includes('판단 보류'),'확인된 초과와 미확인 동시 구분');
+  window.importQuotes();
+  assertTrue(val('decision').textContent.includes('견적부터')&&!val('match-hint').textContent.includes('초과'),'가격 공백 시 견적 확인 유도');
+  val('budget-quote').click();
+  assertTrue(val('quote-panel').open,'예산에서 견적 입력으로 이동');
+  console.log('[41] 입력가 미확인과 예산 초과 구분 및 전체 교체 검증');
+  val('limit-source').value='msrp';
+  applyBudget(449);
+  const beforeEdit=val('matches').textContent;
+  editQuote('limit-input','250');
+  editQuote('limit-source','manual');
+  assertTrue(!val('limit-pending').hidden&&!val('limit-talk-note').hidden,'미적용 예산 경고');
+  assertTrue(val('limit-talk-note').textContent.includes('4,490,000원'),'상담 기준 안내');
+  assertEq(val('matches').textContent,beforeEdit,'편집만으로 후보 변경 금지');
+  val('limit-revert').click();
+  assertEq(val('limit-input').value,'449','예산 복원');
+  assertEq(val('limit-source').value,'msrp','가격 기준 복원');
+  assertTrue(val('limit-pending').hidden&&val('limit-talk-note').hidden,'변경 취소 후 안내 해제');
+  editQuote('limit-input','');
+  assertTrue(!val('limit-pending').hidden,'금액을 비워도 해제와 구분');
+  val('limit-clear').click();
+  assertTrue(val('limit-pending').hidden&&window.eval('limit===null'),'예산 해제');
+  editQuote('limit-input','0.0001');
+  val('limit-form').requestSubmit();
+  assertTrue(val('limit-talk-note').hidden&&window.eval('limit.amount===1'),'1원 단위 적용');
+  console.log('[42] 예산 편집 중 기존 추천 유지와 취소, 해제 검증');
+  for(const cat of ['세탁기·콤보','에어컨']){
+    window.selectCat(cat);
+    window.setMatchMode('spec');
+    const outputs=[val('scripts').textContent,val('sell-points').textContent,val('counter-wrap').textContent,
+      window.eval('lastResultText'),window.eval('JSON.stringify(lastComparison.d.scripts)')];
+    assertTrue(outputs.every(t=>!/실제 가격 차이가 크지|가격 차이가 있지만|세균 발생 차단|세균 번식을 막아|냉방병·두통/.test(t)),cat+' 품목 고정 주장 제외');
+  }
+  window.selectCat('스마트폰');
+  window.setMatchMode('msrp');
+  window.chooseMatch('애플',1);
+  val('consult-key').value='hz';
+  val('consult-key').onchange();
+  assertTrue(val('scripts').textContent.includes('주사율 비교')&&window.eval('lastResultText').includes('주사율 비교'),'관심사 변경 시 복사문 동기화');
+  val('quotes').value='Galaxy S26 Ultra (256GB)\t1300000';
+  window.importQuotes();
+  window.chooseMatch('애플',1);
+  assertTrue(val('scripts').textContent.includes('가격 차이를 판단하기 어렵습니다'),'혼합 가격 상세 비교 보류');
+  assertTrue(window.eval('lastResultText').includes('가격 차이를 판단하기 어렵습니다'),'혼합 가격 복사 보류');
+  console.log('[43] 상세 카드와 복사문, 퀴즈의 모델별 비교 근거 확인');
+  window.selectCat('공기청정기');
+  window.setMatchMode('spec');
+  window.goQuiz();
+  const pmOutputs=[val('quiz-prompt-output').textContent,window.eval('lastResultText'),val('result-db').textContent];
+  assertTrue(pmOutputs.every(t=>/PM\d/.test(t)&&!/\dPM\b/.test(t)),'PM 단위 위치 통일');
+  window.closeQuizModal();
+  const samples={specItems:[{key:'dry',label:'건조',unit:'kg'},{key:'ram',label:'메모리',unit:'GB'},{key:'price',label:'가격',unit:'원'},{key:'misc',label:'미확인 항목'}]};
+  const left={price:12345678,specs:{dry:0,ram:12,misc:null}},right={price:23456789,specs:{dry:20,ram:'미공개',misc:1}};
+  const guideLines=window.comparisonSpecLines(samples,left,right,'타사');
+  const quizLines=window.comparisonSpecLines(samples,left,right,'타사',true);
+  assertTrue(guideLines.includes('건조 기능 없음')&&guideLines.includes('미공개')&&!guideLines.includes('미공개GB'),'기능 부재와 미공개 구별');
+  assertTrue(!/null|12345678|23456789/.test(guideLines+quizLines)&&!quizLines.includes('메모리')&&!quizLines.includes('미확인 항목'),'퀴즈 미확인 항목 및 금액 제외');
+  console.log('[44] 비교표와 복사문 및 퀴즈의 단위와 미확인 값 검증');
+  for(const cat of ['냉장고','에어컨','김치냉장고']){
+    window.selectCat(cat);
+    const models=window.eval('DB[currentCat].samsung');
+    for(const [idx,m] of models.entries()){
+      val('sel-samsung').value=String(idx);
+      window.renderResult(true);
+      window.goQuiz();
+      for(const output of [val('spec-table').textContent,window.eval('lastResultText'),val('quiz-prompt-output').textContent]){
+        assertTrue(!/\d\s*dB(?![a-z0-9])/i.test(output),'소음 근거 미대조 수치 비교 제외 '+m.name);
+      }
+      window.closeQuizModal();
+      if(/AR60F(07D12|09D11|11D11)WT$/.test(m.name)){
+        const link=val('noise-check').querySelector('a');
+        assertTrue(link&&link.href.includes(m.name.split(' ').pop()),'무풍모드 출처 모델 일치');
+      }
+    }
+  }
+  window.selectCat('스마트폰');
+  assertTrue(val('noise-check').hidden&&!val('noise-check').textContent,'품목 변경 후 소음 출처 제거');
+  console.log('[45] 소음 수치 비교 보류 및 모델별 출처 확인');
+  for(const [category,brand,si,ci] of [['스마트폰','애플',4,1],['TV','LG',0,2],['냉장고','LG',0,2]]){
+    window.selectCat(category);
+    window.chooseMatch(brand,ci);
+    val('sel-samsung').value=String(si);
+    window.renderResult(true);
+    const table=val('spec-table');
+    const cmp=window.eval('lastComparison');
+    assertEq(table.querySelectorAll('.spec-row-win').length,cmp.scoreS,'삼성 강조와 강점 집계 일치');
+    assertEq(table.querySelectorAll('.spec-row-lose').length,cmp.scoreC,'타사 강조와 강점 집계 일치');
+    if(window.eval('deferComparison(lastComparison.sam,matchDistance(currentCat,lastComparison.sam,lastComparison.comp))')){
+      assertEq(table.querySelectorAll('.badge-grade').length,0,'판정 보류 시 등급 제외');
+    }
+  }
+  console.log('[46] 상세 비교표 강조와 강점 집계 일치 검증');
+  {
+    window.selectCat('스마트폰');
+    window.chooseMatch('애플',1);
+    val('sel-samsung').value='4';
+    window.renderResult(true);
+    const fields=val('net-grid').querySelectorAll('input');
+    const set=(el,x)=>{el.value=x;el.dispatchEvent(new window.Event('input',{bubbles:true}))};
+    set(fields[0],'3,000,000');
+    val('brief-open').click();
+    assertTrue(val('pair-content').textContent.includes('견적 확인 중'),'불완전한 견적에서 기본가로 대체 금지');
+    set(fields[1],'2500000');
+    set(fields[4],'600000');
+    set(val('net-budget'),'2500000');
+    const result=val('net-budget-result');
+    assertTrue(result.textContent.includes('500,000원 초과')&&result.textContent.includes('100,000원 여유'),'결제 시점과 조건부 부담액 구분');
+    val('brief-open').click();
+    assertTrue(!val('pair-content').textContent.includes('100,000원 여유'),'고객 요약에서 예산 제외');
+    set(fields[2],'3100000');
+    assertEq(result.textContent,'','잘못된 할인액 입력 시 이전 계산 삭제');
+    val('net-clear').click();
+    assertEq(val('net-budget').value,'','계산 초기화 시 예산 삭제');
+    console.log('[47] 예산 비교 및 고객용 견적 보호');
+  }
+  console.log('[21] 전체 추천 순서 · 제품 유형 · 출고가 처리 검사 완료');
   console.log(ok ? 'ALL PASS' : 'SOME FAILED');
   process.exit(ok ? 0 : 1);
 })();

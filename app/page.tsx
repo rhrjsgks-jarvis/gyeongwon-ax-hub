@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from 'react'
 import { HIDDEN } from '@/lib/hidden'   // 잠시 감춘 도구(시크릿쿠폰 — 2026-10-27)
+import styles from './home.module.css'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { logEvent, LogModule } from '@/lib/logEvent'
 import Icon, { IconName } from '@/components/Icon'
 import SearchTrends from '@/components/SearchTrends'
 import SearchBox from '@/components/SearchBox'
+import PersonalTools from '@/components/PersonalTools'
 import MonthBenefits from '@/components/MonthBenefits'
 import QRCode from '@/components/QRCode'
 import { APP_VERSION, versionLabel } from '@/lib/version'
@@ -58,6 +60,16 @@ const MODULE_GROUPS: { title: string; direct?: boolean; modules: ModuleCard[] }[
         color: '#1428A0',
         bg: '#EEF2FF',
         updated: '2026.08',
+        status: 'live',
+      },
+      {
+        href: '/eyewear',
+        icon: 'display',
+        title: '젠틀몬스터 인텔리전트 아이웨어',
+        desc: '모델별 가격과 호환 기기 · 젠틀몬스터 구매처와 삼성 체험 매장 안내',
+        color: '#1428A0',
+        bg: '#EEF2FF',
+        updated: '2026.12',
         status: 'live',
       },
       {
@@ -623,9 +635,27 @@ function AccordionHeader({
   )
 }
 
+const filters: Record<string, string[]> = {
+  '전체': [],
+  '제품 정보': ['제품 정보'],
+  '설치 · AS': ['설치 · AS'],
+  '부품 · 소모품': ['부품 · 소모품'],
+  '구독 · 계산기': ['구독 케어', '구독계산기', '휴대폰계산기'],
+  '교육 · 매장': ['교육', '매장운영 도구', '자유게시판', '개발 중'],
+}
+
 export default function Home() {
   const router = useRouter()
   const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState('전체')
+  function chooseFilter(label: string) {
+    // ?? ?? ????? ?? ??? hashchange? ????? ?? ??? ???.
+    if (window.location.hash) {
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+    }
+    setFilter(label)
+    setOpenSections(prev => ({ ...prev, ...Object.fromEntries(filters[label].map(key => [key, true])) }))
+  }
   const [copied, setCopied] = useState(false)
   // 모바일에서는 클릭해야 펼쳐지는 아코디언, md 이상(데스크탑)에서는 항상 펼침 — 기본은 전부 접힘
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({})
@@ -667,6 +697,7 @@ export default function Home() {
     function openFromHash() {
       const id = window.location.hash.slice(1)
       if (!id) return
+      setFilter('전체')
       const section = ANCHOR_SECTION[id]
       if (section) setOpenSections((prev) => (prev[section] ? prev : { ...prev, [section]: true }))
       // 섹션이 펼쳐져 레이아웃이 잡힌 다음 프레임에 스크롤
@@ -706,7 +737,7 @@ export default function Home() {
   const [todayStr, setTodayStr] = useState('')
   useEffect(() => {
     setTodayStr(new Date().toLocaleDateString('ko-KR', {
-      year: 'numeric', month: 'long', day: 'numeric', weekday: 'long',
+      month: 'long', day: 'numeric', weekday: 'short',
     }))
   }, [])
 
@@ -714,36 +745,32 @@ export default function Home() {
    * 단계적으로 넓히되 한 줄이 너무 길어져 읽기 어려워지지 않게 6xl 에서 멈춘다. */
   return (
     <div className="max-w-3xl xl:max-w-5xl 2xl:max-w-6xl mx-auto">
-      {/* 헤더 */}
-      <div className="mb-4">
-        <p className="text-xs text-[#9ca3af] mb-1 min-h-4">{todayStr}</p>
-        <h1 className="text-[22px] font-bold text-[#0b1220] flex items-baseline gap-2">
-          세일즈 코파일럿
-          {/*
-            버전 — 매장 기기는 서비스워커가 캐시를 들고 있어 "배포했는데 화면이 그대로"가
-            실제로 여러 번 있었다. 여기 숫자가 방금 올린 판과 같으면 반영된 것이다.
-            이름을 이겨서는 안 되므로 작고 흐리게 둔다(심플 이즈 베스트).
-          */}
-          <span
-            className="text-xs font-bold text-[#9ca3af] tracking-wide"
-            title={`화면에 뜬 판이 최신인지 확인용 — 서비스워커 캐시 ${APP_VERSION}`}
-          >
-            {versionLabel()}
-          </span>
-        </h1>
-        <p className="text-[13.5px] text-[#5b6476] mt-1">매장 상담의 모든 답을 한 곳에</p>
+      <div className={styles.brand}>
+        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#164ce1"/><path d="M23 9H13a4 4 0 000 8h6a3 3 0 010 6H8" stroke="white" strokeWidth="3.4" fill="none"/><circle cx="23" cy="9" r="3" fill="#68f4df"/></svg>
+        <h1>세일즈 코파일럿</h1>
+        <small title={APP_VERSION}>{versionLabel()}</small>
+        <time>{todayStr}</time>
       </div>
-
-      {/* 통합검색 — 제품·카테고리·기능을 한 번에 찾아 해당 모듈로 연결한다 */}
-      <div className="flex mb-6">
-        <SearchBox
-          value={query}
-          onChange={setQuery}
-          onSubmit={(v) => router.push(`/search?q=${encodeURIComponent(v)}`)}
-          placeholder="통합검색 — 제품명·모델코드·기능 (예: 무풍, 김치냉장고, RM90H91B1W)"
-          inputClassName="flex-1 min-w-0 border border-gray-200 rounded-[10px] px-4 py-3 text-[13.5px] bg-white focus:outline-none focus:border-blue-400"
-        />
-      </div>
+      <section className={styles.hero} aria-label="통합검색">
+        <svg aria-hidden="true" className={styles.art} viewBox="0 0 300 192" fill="none" stroke="#e0f2ff" strokeWidth="1.6" strokeLinejoin="round"><path d="M5 175h288M115 9v176M9 60h278M219 8v174" strokeDasharray="4 5" opacity=".44"/><g fill="#fff" fillOpacity=".14"><rect x="123" y="16" width="90" height="155" rx="5"/><rect x="52" y="82" width="84" height="90" rx="6" fill="#2452c6" fillOpacity="1"/><rect x="225" y="44" width="42" height="128" rx="10"/></g><path d="M168 16v155m-45-71h90M52 102h84M144 92h15m18 0h26M225 146h42"/><circle cx="94" cy="135" r="28"/><circle cx="94" cy="135" r="22" fill="#102d81"/><path d="M73 134q10-8 21 0t21 0" stroke="#6fffe6"/><circle cx="94" cy="92" r="6"/><path d="M63 92h12m35 0h16M232 57h28m-28 5h28m-28 5h28m-28 5h28M183 42h21v28h-21z"/><path stroke="#87ffe8" d="M33 38v24M21 50h24M65 23v14M58 30h14"/></svg>
+        <div className={styles.search}>
+          <h2>무엇을 찾으세요?</h2>
+          <SearchBox
+            value={query}
+            onChange={setQuery}
+            onSubmit={(v) => router.push(`/search?q=${encodeURIComponent(v)}`)}
+            placeholder="제품명, 모델코드, 기능 검색"
+            inputClassName="flex-1 min-w-0 bg-white text-[15px] text-[#0b1220] outline-none"
+          />
+          <div className={styles.terms}>
+            추천 검색
+            {['무풍', '식기세척기', '보증기간'].map(term => (
+              <Link key={term} href={`/search?q=${encodeURIComponent(term)}`}>{term}</Link>
+            ))}
+          </div>
+        </div>
+      </section>
+      <PersonalTools />
 
       {/* 이달 혜택 · 고객 질문 바로가기 · 자료 점검 현황(2026-12-12 v317 — 사장님 「지금 운영에 올려주세요」) */}
       <MonthBenefits />
@@ -752,8 +779,17 @@ export default function Home() {
           자료가 없거나 얇으면 스스로 안 그린다. */}
       <SearchTrends />
 
+      <h2 className={styles.heading}>전체 도구</h2>
+      <div className={styles.tabs} role="group" aria-label="도구 분류">
+        {Object.keys(filters).map(label => (
+          <button key={label} type="button" aria-pressed={filter === label} onClick={() => chooseFilter(label)}>
+            {label}
+          </button>
+        ))}
+      </div>
       {/* 모듈 그리드 (섹션별) — 모바일: 클릭해야 펼쳐지는 아코디언 / 데스크탑: 항상 펼침 */}
       {MODULE_GROUPS.map((group) => {
+        const filteredOut = filter !== '전체' && !filters[filter].includes(group.title)
         const isOpen = !!openSections[group.title]
         if (group.direct) {
           return (
@@ -762,7 +798,7 @@ export default function Home() {
               href={group.modules[0].href}
               /* 계산기 둘은 새 창으로 연다(2026-11-02 사장님 지시) */
               onClick={(e) => { if (openCalcWindow(group.modules[0].href)) e.preventDefault() }}
-              className="mb-5 w-full flex items-center justify-between px-1 no-underline"
+              className={filteredOut ? 'hidden' : styles.direct}
             >
               <h3 className="font-bold text-[13.5px] text-[#374151]">{group.title}</h3>
               <span aria-hidden="true" className="text-[15px] text-[#9ca3af]">›</span>
@@ -770,7 +806,7 @@ export default function Home() {
           )
         }
         return (
-          <div key={group.title} id={SECTION_ID[group.title]} className="mb-5 scroll-mt-20">
+          <div key={group.title} hidden={filteredOut} id={SECTION_ID[group.title]} className="mb-5 scroll-mt-20">
             <AccordionHeader title={group.title} isOpen={isOpen} onClick={() => toggleSection(group.title)} />
             <div className={`${isOpen ? 'grid' : 'hidden'} md:grid grid-cols-2 xl:grid-cols-3 gap-2.5 md:gap-3`}>
               {group.modules.map((mod) => (

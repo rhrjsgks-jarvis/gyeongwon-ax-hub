@@ -1,0 +1,33 @@
+.page{max-width:1020px;margin:0 auto 36px;word-break:keep-all;overflow-wrap:anywhere;color:#1428a0;font-size:15px;line-height:1.6;letter-spacing:-.025em}
+.page a,.page button{color:#1428a0;font-size:13.5px;font-weight:700;cursor:pointer}
+.page a:hover,.page button:hover{text-decoration:underline}
+.top,.links,.filters,.item{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top,.item{justify-content:space-between}
+.top{margin:6px 0 14px;font-size:13.5px;color:#1428a0}
+.page header{position:relative;background:linear-gradient(120deg,#101f3e,#233983);border-radius:14px;color:white;padding:28px 32px}
+.page header svg{width:32%;position:absolute;right:5%;top:50%;transform:translateY(-50%);color:#acccff}
+.page h1{font-size:clamp(25px,3.8vw,38px);line-height:1.2;letter-spacing:-.045em;font-weight:700;margin:13px 0}
+.page header small{font-size:12px;letter-spacing:.06em;color:#bddaff}
+.note,.floor{padding:14px 18px;margin:14px 0;border-radius:14px;background:#e9f1ff;color:#1428a0}
+.note strong{display:block}
+.floor{background:#f3f6fa;color:#43526b;font-size:13.5px}
+.page nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px;background:#e6ebf4;border-radius:14px}
+.page nav button,.filters button{border-radius:10px;padding:11px 5px;color:#1428a0}
+.page button[aria-pressed=true],.page .cta{background:#1748c8;color:white}
+.page section{padding:22px;background:white;border-radius:14px;margin:14px 0;border:1px solid #dce4ef}
+.page h2{font-size:22px;font-weight:700;margin-bottom:12px}
+.page h3{font-size:17px;font-weight:750;margin:4px 0}
+.page section p{margin:8px 0 14px;color:#1428a0}
+.cta{display:inline-block;border-radius:10px;padding:11px 16px}
+.page input,.page textarea{width:100%;border:1px solid #c8d3e6;border-radius:10px;padding:12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin:15px 0}
+.grid article,.item{border:1px solid #dbe4f1;border-radius:14px;padding:16px;display:flex}
+.grid article{flex-direction:column}
+.grid article small{font-weight:700;color:#1428a0}
+.links{margin-top:auto;gap:8px 16px}
+.links a,.links button{padding:8px 0}
+.links button{margin-left:auto}
+.filters{gap:6px}
+.filters button{padding:8px 12px;background:#edf2fa}
+.item strong{color:#1428a0;font-size:15px}
+@media(max-width:680px){.page header,.page section{padding:16px}.page header svg{width:24%;top:43%}.page header p{font-size:13.5px}.page nav{grid-template-columns:1fr 1fr}.page header small{font-size:12px}.page header h1{font-size:22px}.grid article{padding:13px}.page nav button{padding:9px 2px}}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-tool="finder">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -374,6 +374,12 @@ table.spec tr:last-child td{border-bottom:none}
 </style>
 <script>/* 허브 안(iframe)이면 표시 — 검색은 허브 맨 위 통합검색 하나가 맡아 이 앱의 검색칸을 감춘다(2026-10-23) */try{if(self!==top)document.documentElement.classList.add('ax-embed')}catch(e){document.documentElement.classList.add('ax-embed')}</script>
 <style>.ax-embed .shero,.ax-embed #kwBox,.ax-embed .mode{display:none!important}</style>
+<link rel="stylesheet" href="vendor/ax-service-v321.css" media="screen">
+<style media="screen">
+.rcard .product-guide{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;color:#1428a0;background:#f0f5ff;text-decoration:none;font-size:13.5px;font-weight:700;border-top:1px solid #dfe8ff}
+.rcard .product-guide:hover{background:#e3edff}
+</style>
+<style media="print">.product-guide{display:none}</style>
 </head>
 <body>
 
@@ -1637,6 +1643,7 @@ function rcard(r, i){
       <div class="rmeta">${p.dimtxt?`<span>${esc(String(p.dimtxt).replace(/\s*mm\s*$/i,""))}mm${p.dv===false?" ⚠️추정":""}</span>`:""}</div>
       ${(why||aiWhy)?`<div class="rwhy">${aiWhy}${why}</div>`:""}
     </button>
+    <a href="/product?model=${encodeURIComponent(p.model)}" target="_top" class="product-guide">제품 통합 상세 <span aria-hidden="true">›</span></a>
     ${open?rdetail(p):""}
   </div>`;
 }

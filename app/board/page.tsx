@@ -114,9 +114,9 @@ export default function BoardPage() {
   }
 
   return (
-    <div className="-m-4 lg:-m-6">
+    <div className="ax-service -m-4 lg:-m-6">
       {/* 머리 — 아홉 미니앱과 같은 꼴(남색 바 + 아이콘 배지 + 제목 + 부제) */}
-      <div style={{ background: '#1428A0' }} className="text-white px-4 py-3.5">
+      <div className="ax-mast ax-board-banner text-white px-4 py-3.5">
         <div className="max-w-[840px] mx-auto flex items-center gap-2.5">
           <div className="w-[34px] h-[34px] rounded-[10px] flex items-center justify-center shrink-0"
             style={{ background: 'rgba(255,255,255,.16)' }}>
@@ -124,7 +124,7 @@ export default function BoardPage() {
           </div>
           <div>
             <div className="text-[17px] font-bold leading-tight">자유게시판</div>
-            <div className="text-xs mt-0.5" style={{ color: '#c7d2fe' }}>
+            <div className="text-xs mt-0.5" style={{ color: '#e0ebff' }}>
               공지·정보·질문·건의 — 경원영업팀이 함께 적는 자리
             </div>
           </div>
@@ -155,8 +155,8 @@ export default function BoardPage() {
           <div className="flex gap-2 items-center">
             <input value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={20}
               placeholder="이름 (선택)"
-              className="flex-1 border border-gray-200 rounded-[10px] px-3 py-2.5 text-[13.5px] focus:outline-none focus:border-blue-400" />
-            <span className="text-xs text-[#9ca3af] shrink-0">{store.current.name || '지점 미확인'}</span>
+              className="min-w-0 flex-1 border border-gray-200 rounded-[10px] px-3 py-2.5 text-[13.5px] focus:outline-none focus:border-blue-400" />
+            <span className="text-xs text-[#1428a0] max-w-[32%] break-keep">{store.current.name || '지점 미확인'}</span>
             <button onClick={submit} disabled={sending}
               className="shrink-0 px-5 py-2.5 rounded-[10px] text-white text-[13.5px] font-bold disabled:opacity-50"
               style={{ background: '#1428A0' }}>

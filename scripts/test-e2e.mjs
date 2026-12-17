@@ -362,7 +362,8 @@ try {
       w.__blob = null;
       const orig = w.URL.createObjectURL.bind(w.URL);
       w.URL.createObjectURL = (b) => { w.__blob = b; return orig(b); };
-      if (w.navigator.share) w.navigator.share = () => Promise.reject(new Error('no share'));
+      // Capture the generated file locally on browsers with native sharing.
+      if (w.navigator.share) w.navigator.share = async ({files}) => { w.__blob = files[0]; };
     });
     await mp.evaluate(() => document.querySelector('header button[aria-label="이 화면 공유·인쇄"]').click());
     /* 공유 버튼은 「이미지로 공유 / 인쇄」를 고르게 한다(2026-10-16) — 이미지 쪽을 누른다 */
@@ -397,7 +398,8 @@ try {
       w.__blob = null;
       const orig = w.URL.createObjectURL.bind(w.URL);
       w.URL.createObjectURL = (b) => { w.__blob = b; return orig(b); };
-      if (w.navigator.share) w.navigator.share = () => Promise.reject(new Error('no share'));
+      // Capture the generated file locally on browsers with native sharing.
+      if (w.navigator.share) w.navigator.share = async ({files}) => { w.__blob = files[0]; };
     });
     await mp.waitForTimeout(900);
     await mp.evaluate(() => document.querySelector('header button[aria-label="이 화면 공유·인쇄"]').click());

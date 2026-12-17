@@ -132,7 +132,7 @@ export default function StoreGate({ children }: { children: React.ReactNode }) {
         className="fixed inset-0 z-[9999] flex items-center justify-center px-6"
         style={{ background: '#fff' }}
       >
-        <div className="w-full max-w-xs">
+        <div className="ax-entry w-full max-w-xs">
           {/*
             **앱 이름은 보여도 된다**(2026-08-20 사장님 확인). 처음에 "어떤 앱인지 모르게"로
             읽고 이름까지 지웠는데, 감춰야 했던 것은 **허브 내용**(메뉴·카드·자료)이지

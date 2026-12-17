@@ -57,7 +57,7 @@ function Form({ title, onUnlock }: { title: string; onUnlock: () => void }) {
   }
 
   return (
-    <div className="max-w-sm mx-auto mt-16 bg-white rounded-[14px] shadow-sm p-6 text-center">
+    <div className="ax-entry max-w-sm mx-auto mt-16 bg-white rounded-[14px] shadow-sm p-6 text-center">
       <p className="flex justify-center mb-3"><Icon name="lock" size={30} style={{ color: '#1428A0' }} /></p>
       <h1 className="text-[15px] font-bold text-[#0b1220] mb-1">{title}</h1>
       <p className="text-xs text-[#9ca3af] mb-5">

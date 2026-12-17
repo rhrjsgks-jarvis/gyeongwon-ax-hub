@@ -1,0 +1,132 @@
+import Link from 'next/link'
+import Icon, { type IconName } from '@/components/Icon'
+import { productFor } from '@/lib/productData'
+import { kstToday, stateOf, dot } from '@/lib/freshness'
+import ledger from '@/scripts/fixtures/freshness.json'
+import SubscriptionLink from './SubscriptionLink'
+import s from './product.module.css'
+
+export const metadata = { title: '제품 통합 상세 · 세일즈 코파일럿' }
+
+function Checked({ id }: { id: string }) {
+  const item = ledger.items.find(x => x.key === id)
+  if (!item) return null
+  const overdue = stateOf(item, kstToday()) !== 'fresh'
+  return <small className={overdue ? s.due : ''}>{dot(item.checkedAt)} 확인{overdue && ' · 재확인 필요'}</small>
+}
+
+function Heading({ icon, label, source }: { icon: IconName; label: string; source: string }) {
+  return <div className={s.heading}><Icon name={icon} size={21} /><h2>{label}</h2><Checked id={source} /></div>
+}
+
+function clean(text: string) {
+  return String(text).replace(/<br\s*\/?>/gi, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+function Rows({ rows }: { rows: string[][] }) {
+  return <dl>{rows.map(([k, ...values], i) => (
+    <div key={i}><dt>{clean(k)}</dt><dd>{values.filter(Boolean).map(clean).join(' · ')}</dd></div>
+  ))}</dl>
+}
+
+export default function ProductPage({ searchParams }: { searchParams: { model?: string | string[] } }) {
+  const model = typeof searchParams.model === 'string' ? searchParams.model.trim() : ''
+  const data = productFor(model)
+  const search = '/search?q=' + encodeURIComponent(model)
+  if (!data) return (
+    <div className={s.page}><section>
+      <h1>{model ? '등록된 모델을 찾지 못했습니다' : '모델명을 입력해 주세요'}</h1>
+      <p>통합검색에서 모델명을 확인하고 제품 옆의 ‘통합 상세’를 누르세요.</p>
+      <Link href={search}>통합검색 열기 →</Link>
+    </section></div>
+  )
+  const { e, d, spec, cat, accessory, warranty, terms, install, care, fee, notices } = data
+  const primary = spec.filter(([key]) => /용량|색상|컬러|크기|에너지|등급|W.*H.*D|화면 크기|사이즈|규격|치수/i.test(key)).slice(0, 4)
+  const summary = primary.length ? primary : spec.slice(0, 3)
+  const more = spec.filter(row => !summary.includes(row))
+  return (
+    <article className={s.page}>
+      <div className={s.crumb}><Link href={search}>‹ 모델 검색</Link><span>제품 통합 상세</span></div>
+      <header>
+        <div>{cat}{accessory && ' · 액세서리'}{e.catOk ? '  /  카탈로그 동일모델' : ''}</div>
+        <h1>{e.title}</h1>
+        <p>{clean(e.sub.split(' · ').slice(1).join(' · '))}</p>
+        <div className={s.actions}>
+          {data.ownHref && <Link prefetch={false} href={data.ownHref}>당사제품 비교</Link>}
+          {data.rivalHref && <Link prefetch={false} href={data.rivalHref}>타사비교</Link>}
+          <Link href={e.href}>모델파인더에서 열기 →</Link>
+        </div>
+      </header>
+      <nav aria-label="상세 항목">
+        {['주요 사양','설치환경','설치비','AS 보증','구독 케어'].map((label, i) =>
+          <a key={label} href={'#part' + i}>{label}</a>)}
+      </nav>
+      <section id="part0">
+        <Heading label="주요 사양" icon="finder" source="lineup" />
+        <Rows rows={summary} />
+        {!!d?.on?.length && <p><strong>지원 기능</strong>　{d.on.join(' · ')}</p>}
+        {!!d?.off?.length && <p><strong>미지원</strong>　{d.off.join(' · ')}</p>}
+        {d?.note && <p>{d.note}</p>}
+        {!!more.length && <details><summary>나머지 사양 {more.length}개 보기</summary><Rows rows={more} /></details>}
+      </section>
+      <p className={s.notice}>{accessory ? '액세서리는 본체와 적용 조건이 다릅니다. 원문에서 별도 확인하세요.' :
+        '아래는 품목별 참고 자료입니다. 설치 방식, 구매 시점, 가입 상품에 따라 달라질 수 있습니다.'}</p>
+      <div className={s.grid}>
+        <section id="part1">
+          <Heading icon="install" label="설치환경" source="install-guide" />
+          {!install.length && <p>이 제품에 연결된 설치 기준이 없습니다.</p>}
+          {install.length > 1 && <p>설치 형태를 선택해 공간 기준을 확인하세요.</p>}
+          {install.map(x => (
+            <details key={x.href} open={install.length === 1}>
+              <summary>{x.title}</summary>
+              <Rows rows={x.space.slice(0, 3)} />
+              {!!x.checks.length && <p>{x.checks[0]}</p>}
+              <Link href={x.href}>전체 설치 조건 확인 →</Link>
+            </details>
+          ))}
+          {!install.length && <Link href="/install">설치환경 가이드 →</Link>}
+        </section>
+        <section id="part2">
+          <Heading icon="ruler" label="설치비" source="cost-logitech" />
+          {fee ? <>
+            <h3>{fee.title}</h3>
+            <p>추가 작업별 참고 단가입니다. 현장 견적과 다를 수 있습니다.</p>
+            {notices?.map(n => <p key={n} className={s.due}>{n}</p>)}
+            <details>
+              <summary>작업 조건과 단가 예시 보기</summary>
+              {fee.grid.slice(fee.headRows, fee.headRows + 4).map((row, i) => (
+                <div key={i} className={s.fee}>{row.map((v, j) => v && v !== row[j - 1] ?
+                  <p key={j}><strong>{fee.grid[fee.headRows - 1][j]} </strong>{v}</p> : null)}</div>
+              ))}
+              {fee.foot && <p>{fee.foot}</p>}
+            </details>
+          </> : <p>연결된 작업 단가가 없습니다. 추가 비용은 설치 조건에 따라 확인하세요.</p>}
+          <Link href={data.feeHref}>전체 설치비용 확인 →</Link>
+        </section>
+        <section id="part3">
+          <Heading icon="warranty" label="AS 보증" source="as-warranty" />
+          {warranty ? <>
+            <h3>{warranty.sub}</h3>
+            <p>{warranty.title} 기준</p>
+            {terms?.note && <p className={s.due}>{terms.note}</p>}
+            {!!terms?.core.length && <details><summary>핵심 부품별 보증 조건</summary><Rows rows={terms.core} /></details>}
+          </> : <p>이 제품에 연결된 보증 기준이 없습니다.</p>}
+          <Link href={warranty?.href || '/as'}>보증 조건과 예외 확인 →</Link>
+        </section>
+        <section id="part4">
+          <Heading icon="care" label="구독 케어" source={data.mobileCare ? 'subs-mx' : 'care'} />
+          {care.length ? <p>품목별 케어 예시입니다. 해당 모델의 가입 가능 여부는 별도 확인하세요.</p>
+            : <p>이 제품에 연결된 구독 정보가 없습니다. 가입 가능 여부는 별도 확인하세요.</p>}
+          {care.map(x => <div key={x.href}>
+            <h3>{x.plan?.title || x.title}</h3>
+            {!x.plan && <p>{clean(x.sub)}</p>}
+            {x.plan && <><p>{x.plan.kinds.join(' · ')}</p><p>{x.plan.plans.join(' · ')}</p></>}
+            <Link href={x.href}>{x.title} 케어 조건 →</Link>
+          </div>)}
+          {!care.length && <Link href="/care">구독 안내 →</Link>}
+          {!accessory && <SubscriptionLink />}
+        </section>
+      </div>
+    </article>
+  )
+}

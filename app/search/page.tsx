@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { logEvent } from '@/lib/logEvent'
 import Icon, { IconName } from '@/components/Icon'
-import { parseQuery, hits, ignoredWords, type Condition } from '@/lib/searchTerms'
+import { parseQuery, hits, titleRelevance, ignoredWords, type Condition } from '@/lib/searchTerms'
 import SearchBox from '@/components/SearchBox'
 
 // 인덱스는 두 파일로 나뉜다(scripts/build-search-index.mjs 참고).
@@ -76,6 +76,13 @@ function SpecDetail({ e, detail }: { e: Entry; detail: Detail | null }) {
     )
   }
   return <SpecDetailBody e={e} d={detail} />
+}
+
+function ProductLink({ model }: { model: string }) {
+  return <Link prefetch={false} href={`/product?model=${encodeURIComponent(model)}`}
+    className="inline-flex items-center px-3 py-2 text-[13.5px] font-bold text-[#1428a0] rounded-[10px] bg-blue-50 hover:bg-blue-100 whitespace-nowrap">
+    통합 상세 ›
+  </Link>
 }
 
 function SpecDetailBody({ e, d }: { e: Entry; d: Detail }) {
@@ -157,10 +164,10 @@ function SpecDetailBody({ e, d }: { e: Entry; d: Detail }) {
  * (휴대폰 줄도 '화면·디스플레이' 로 '모니터' 에 걸린다). 걸리는 것은 그대로 두고 **순서만** 바꾼다.
  * 한 글자 낱말(「북」)도 센다 — 조건에서는 빠지지만 순서를 가르는 데는 쓸모가 있다.
  */
-function rankByTitle(items: Entry[], q: string): Entry[] {
+function rankByTitle(items: Entry[], q: string, conditions: Condition[]): Entry[] {
   const words = q.toLowerCase().split(/\s+/).map((w) => w.replace(/[^0-9a-z가-힣]/g, '')).filter(Boolean)
   if (!words.length) return items
-  const score = (e: Entry) => { const t = e.title.toLowerCase().replace(/\s+/g, ''); return words.filter((w) => t.includes(w)).length }
+  const score = (e: Entry) => { const t = e.title.toLowerCase().replace(/\s+/g, ''); return titleRelevance(e.title, e.m, conditions) + words.filter((w) => t.includes(w)).length }
   return items.map((e, i) => ({ e, i, s: score(e) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.e)
 }
 
@@ -264,9 +271,15 @@ function SearchResults() {
       }
     }
 
+    const active = live.filter(c => !soft.includes(c.raw))
     const groups = MODULE_ORDER
-      .map((m) => ({ m, items: rankByTitle(all.filter((e) => e.m === m), q) }))
+      .map((m) => ({ m, items: rankByTitle(all.filter((e) => e.m === m), q, active) }))
       .filter((g) => g.items.length > 0)
+    // 복합 질의만 묶음 순서를 조정한다. 동점일 때는 기존 모듈 순서 유지.
+    if (active.length > 1) {
+      const top = (g: typeof groups[number]) => titleRelevance(g.items[0].title, g.m, active)
+      groups.sort((a, b) => top(b) - top(a))
+    }
     return { conds, groups, per, dropped, soft }
   }, [index, q])
 
@@ -275,14 +288,14 @@ function SearchResults() {
 
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className="ax-service max-w-3xl mx-auto">
       <div className="flex items-center gap-2 text-xs text-[#9ca3af] mb-3">
         <Link href="/" className="hover:text-[#5b6476] no-underline inline-flex items-center gap-1"><Icon name="home" size={13} /> 허브</Link>
         <span>›</span>
         <span className="text-[#5b6476]">통합검색</span>
       </div>
 
-      <div className="flex mb-2">
+      <div className="ax-mast ax-query flex mb-3">
         <SearchBox
           value={input}
           onChange={setInput}
@@ -377,21 +390,24 @@ function SearchResults() {
                         const open = openKey === key
                         return (
                           <div key={key}>
-                            <button
-                              type="button"
-                              onClick={() => { loadDetails(); setOpenKey(open ? null : key) }}
-                              className="w-full text-left"
-                            >
-                              <div className={`flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 transition-colors ${open ? 'bg-blue-50' : 'hover:bg-gray-50'}`}>
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-[13.5px] font-bold text-[#0b1220] truncate">{e.title}</p>
-                                  <p className="text-xs text-[#9ca3af] truncate">{e.sub}</p>
+                            <div className="flex items-center gap-1 pr-1">
+                              <button
+                                type="button"
+                                onClick={() => { loadDetails(); setOpenKey(open ? null : key) }}
+                                className="min-w-0 flex-1 text-left"
+                              >
+                                <div className={`flex items-center gap-2.5 rounded-[10px] px-2.5 py-2 transition-colors ${open ? 'bg-blue-50' : 'hover:bg-gray-50'}`}>
+                                  <div className="flex-1 min-w-0">
+                                    <p className="text-[13.5px] font-bold text-[#0b1220] truncate">{e.title}</p>
+                                    <p className="text-xs text-[#9ca3af] truncate">{e.sub}</p>
+                                  </div>
+                                  <span className="text-[#9ca3af] text-xs shrink-0">
+                                    {open ? '닫기 ▲' : '상세 ▼'}
+                                  </span>
                                 </div>
-                                <span className="text-[#9ca3af] text-xs shrink-0">
-                                  {open ? '닫기 ▲' : '상세 ▼'}
-                                </span>
-                              </div>
-                            </button>
+                              </button>
+                              <ProductLink model={e.title} />
+                            </div>
                             {open && <SpecDetail e={e} detail={details ? details[e.i] || {} : null} />}
                           </div>
                         )
@@ -405,6 +421,12 @@ function SearchResults() {
                             <p className="text-xs text-[#9ca3af] truncate">{e.sub}</p>
                           </div>
                           <span className="text-[#d1d5db] text-xs shrink-0">›</span>
+                        </div>
+                      )
+                      if (e.m === 'finder' && e.t === 'product') return (
+                        <div key={key} className="flex items-center gap-1 pr-1">
+                          <Link href={e.href} className="min-w-0 flex-1 no-underline">{body}</Link>
+                          <ProductLink model={e.title} />
                         </div>
                       )
                       return e.ext ? (
