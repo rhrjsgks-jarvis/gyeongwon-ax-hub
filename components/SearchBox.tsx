@@ -50,11 +50,21 @@ export default function SearchBox({
   const [list, setList] = useState<Sug[] | null>(cache)
   const [open, setOpen] = useState(false)
   const [hi, setHi] = useState(-1)
+  const keyboard = useRef(false)
   const wrap = useRef<HTMLDivElement>(null)
 
   const items = list && open ? rankSuggest(list, value) : []
 
-  useEffect(() => { setHi(-1) }, [value])
+  useEffect(() => { setHi(-1); keyboard.current = false }, [value, open])
+  useEffect(() => {
+    if (!keyboard.current || hi < 0) return
+    const row = document.getElementById('sbx-option-' + hi)
+    const listEl = row?.parentElement
+    if (!row || !listEl) return
+    if (row.offsetTop < listEl.scrollTop) listEl.scrollTop = row.offsetTop
+    else if (row.offsetTop + row.offsetHeight > listEl.scrollTop + listEl.clientHeight)
+      listEl.scrollTop = row.offsetTop + row.offsetHeight - listEl.clientHeight
+  }, [hi])
   useEffect(() => {
     const off = (e: MouseEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false) }
     document.addEventListener('mousedown', off)
@@ -69,7 +79,6 @@ export default function SearchBox({
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          if (hi >= 0 && items[hi]) { go(items[hi]); return }
           setOpen(false)
           const v = value.trim()
           if (v) onSubmit(v)
@@ -82,17 +91,27 @@ export default function SearchBox({
           // 눌렀을 때는 받아만 둔다 — /search 는 검색어가 든 채 자동 포커스라 열면 결과를 덮는다
           onFocus={warm}
           onKeyDown={(e) => {
-            if (!items.length) return
-            if (e.key === 'ArrowDown') { e.preventDefault(); setHi((h) => (h + 1) % items.length) }
-            else if (e.key === 'ArrowUp') { e.preventDefault(); setHi((h) => (h <= 0 ? items.length - 1 : h - 1)) }
+            if (e.nativeEvent.isComposing || e.keyCode === 229 || !items.length) return
+            if (e.key === 'Enter' && keyboard.current && hi >= 0 && items[hi]) {
+              e.preventDefault()
+              go(items[hi])
+              return
+            }
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') keyboard.current = true
+            if (e.key === 'Tab') setOpen(false)
+            if (e.key === 'ArrowDown') { e.preventDefault(); setHi((h) => (h + 1) % (items.length + 1)) }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); setHi((h) => (h <= 0 ? items.length : h - 1)) }
             else if (e.key === 'Escape') { setOpen(false) }
           }}
           placeholder={placeholder}
           autoFocus={autoFocus}
           autoComplete="off"
+          aria-label="제품명, 모델 코드 또는 기능 검색"
+          enterKeyHint="search"
+          aria-activedescendant={hi >= 0 && items.length ? 'sbx-option-' + hi : undefined}
           role="combobox"
           aria-expanded={items.length > 0}
-          aria-controls="sbx-list"
+          aria-controls={items.length ? 'sbx-list' : undefined}
           aria-autocomplete="list"
           className={inputClassName}
         />
@@ -108,17 +127,18 @@ export default function SearchBox({
         <ul
           id="sbx-list"
           role="listbox"
-          className="absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-gray-200 rounded-[10px] shadow-lg overflow-hidden"
+          className="absolute left-0 right-0 top-full mt-1 z-30 bg-white border border-gray-200 rounded-[10px] shadow-lg overflow-y-auto overscroll-contain max-h-[42dvh]"
         >
           {items.map((s, i) => (
             <li
               key={s[0] + i}
+              id={'sbx-option-' + i}
               role="option"
               aria-selected={i === hi}
               onMouseDown={(e) => { e.preventDefault(); go(s) }}
               /* 마우스일 때만 강조를 옮긴다 — 아이폰은 터치 때도 mouseenter 를 보내는데, 그때 화면(강조)이
                  바뀌면 그 탭을 「미리보기」로 보고 클릭을 버려 두 번 눌러야 들어간다(2026-11-02) */
-              onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHi(i) }}
+              onPointerEnter={(e) => { if (e.pointerType === 'mouse') { keyboard.current = false; setHi(i) } }}
               className={`flex items-center gap-2 px-3.5 py-2.5 text-[13.5px] cursor-pointer ${i === hi ? 'bg-blue-50' : ''}`}
             >
               <span className="flex-1 min-w-0 truncate text-[#0b1220]">{s[0]}</span>
@@ -127,9 +147,10 @@ export default function SearchBox({
           ))}
           <li
             role="option"
-            aria-selected={false}
+            id={'sbx-option-' + items.length}
+            aria-selected={hi === items.length}
             onMouseDown={(e) => { e.preventDefault(); setOpen(false); const v = value.trim(); if (v) onSubmit(v) }}
-            className="px-3.5 py-2 text-xs text-blue-700 bg-gray-50 border-t border-gray-100 cursor-pointer"
+            className="px-3.5 py-3 text-xs text-blue-700 bg-gray-50 aria-selected:bg-blue-100 border-t border-gray-100 cursor-pointer"
           >
             「{value.trim()}」 전체 검색 결과 보기
           </li>

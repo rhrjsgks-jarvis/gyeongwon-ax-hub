@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { logEvent } from '@/lib/logEvent'
 import Icon, { IconName } from '@/components/Icon'
-import { parseQuery, hits, titleRelevance, ignoredWords, type Condition } from '@/lib/searchTerms'
+import { parseQuery, fixedSearchTerm, hits, titleRelevance, ignoredWords, type Condition } from '@/lib/searchTerms'
 import SearchBox from '@/components/SearchBox'
 
 // 인덱스는 두 파일로 나뉜다(scripts/build-search-index.mjs 참고).
@@ -246,7 +246,8 @@ function SearchResults() {
      */
     const live = per.filter((x) => x.n > 0).map((x) => x.c)
     const dropped = per.filter((x) => !x.n).map((x) => x.c.raw)
-    let all = live.length ? index.filter((e) => live.every((c) => hits(e.kw, c))) : []
+    const missingFixed = dropped.some(fixedSearchTerm)
+    let all = !missingFixed && live.length ? index.filter((e) => live.every((c) => hits(e.kw, c))) : []
 
     /*
      * **0건인 조건만 빼는 것으로는 모자란다.** 뜻 없는 조각이 **하필 한 건에 걸리면**
@@ -258,9 +259,10 @@ function SearchResults() {
      * (조용히 빼지 않는다 — 아래 안내 줄이 그 말을 적는다.)
      */
     const soft: string[] = []
-    if (!all.length && live.length > 1) {
+    if (!missingFixed && !all.length && live.length > 1) {
       let pick: null | { raw: string; rest: Condition[]; n: number } = null
       for (const c of live) {
+        if (fixedSearchTerm(c.raw)) continue
         const rest = live.filter((x) => x !== c)
         const n = index.filter((e) => rest.every((r) => hits(e.kw, r))).length
         if (n > 0 && (!pick || n > pick.n)) pick = { raw: c.raw, rest, n }
@@ -340,7 +342,7 @@ function SearchResults() {
               {p.c.raw} {p.n ? `${p.n}건` : '0건'}
             </span>
           ))}
-          <span className="text-xs text-[#9ca3af] px-1 py-1">→ 모두 만족 <b className="text-[#374151]">{total}건</b></span>
+          <span className="text-xs text-[#9ca3af] px-1 py-1">→ {found.soft.length || found.dropped.length ? '검색 결과' : '모두 만족'} <b className="text-[#374151]">{total}건</b></span>
         </div>
       )}
 
@@ -351,7 +353,11 @@ function SearchResults() {
       ) : total === 0 ? (
         <div className="text-center py-10">
           <p className="text-[13.5px] text-[#5b6476] mb-1">&ldquo;{q}&rdquo; 검색 결과가 없습니다.</p>
-          {found && found.per.every((p) => !p.n) ? (
+          {found?.dropped.some(fixedSearchTerm) ? (
+            <p className="text-[13.5px] text-[#5b6476]">
+              {found.dropped.filter(fixedSearchTerm).join(' · ')} 조건을 확인할 자료가 없습니다. 모델 코드와 단위를 확인해 주세요.
+            </p>
+          ) : found && found.per.every((p) => !p.n) ? (
             <p className="text-xs text-[#9ca3af]">
               앱 안에 없는 말입니다 —{' '}
               <b className="text-red-500">{found.per.map((p) => p.c.raw).join(' · ')}</b>

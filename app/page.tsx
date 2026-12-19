@@ -770,6 +770,17 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <nav aria-label="상담 도구 이동" className={styles.actions}>
+        <Link href="/compare"><Icon name="compare" size={18} />타사비교 · 견적</Link>
+        <button type="button" onClick={() => {
+          chooseFilter('전체')
+          requestAnimationFrame(() => {
+            const title = document.getElementById('hub-tools')
+            title?.focus({ preventScroll: true })
+            title?.scrollIntoView({ block: 'start' })
+          })
+        }}><Icon name="dashboard" size={18} />전체 도구 보기</button>
+      </nav>
       <PersonalTools />
 
       {/* 이달 혜택 · 고객 질문 바로가기 · 자료 점검 현황(2026-12-12 v317 — 사장님 「지금 운영에 올려주세요」) */}
@@ -779,7 +790,7 @@ export default function Home() {
           자료가 없거나 얇으면 스스로 안 그린다. */}
       <SearchTrends />
 
-      <h2 className={styles.heading}>전체 도구</h2>
+      <h2 id="hub-tools" tabIndex={-1} className={styles.heading}>전체 도구</h2>
       <div className={styles.tabs} role="group" aria-label="도구 분류">
         {Object.keys(filters).map(label => (
           <button key={label} type="button" aria-pressed={filter === label} onClick={() => chooseFilter(label)}>

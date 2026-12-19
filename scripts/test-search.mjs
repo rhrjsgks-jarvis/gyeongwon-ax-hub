@@ -269,12 +269,16 @@ for (const [file, needle] of deepLinks) {
 // 데이터에 적힌 말과 매장에서 부르는 말이 다르다. "식세기"로 쳤는데 0건이면 상담이 거기서 멈춘다.
 // 이 구간이 지키는 것은 **그 말로 검색하면 나온다**는 사실 하나다.
 {
-  const { parseQuery, hits, SYNONYM_GROUPS, expandToken } = await import('../lib/searchTerms.ts');
+  const { parseQuery, hits, SYNONYM_GROUPS, expandToken, fixedSearchTerm } = await import('../lib/searchTerms.ts');
   const find = (q) => {
     const cs = parseQuery(q);
     return entries.filter((e) => cs.every((c) => hits(e.kw, c)));
   };
 
+  for (const [question, target] of [['85 인치TV 찾아 주세요', '85인치 tv'], ['냉장고 609 리터 보여주세요', '냉장고 609리터'], ['세탁기 보증 기간 알려줘', '세탁기 보증기간']]) {
+    if (JSON.stringify(parseQuery(question)) !== JSON.stringify(parseQuery(target))) throw Error(question);
+  }
+  if (!fixedSearchTerm('RM90H91B1W') || !fixedSearchTerm('85인치') || !fixedSearchTerm('이하')) throw Error('수치 조건 보존');
   // 휴대폰 수리비(부품가) — 「폴드8 수리비」 로 그 시리즈 부품가가 나와야 한다(2026-10-21 사장님 지시)
   {
     const PKS = new Set(JSON.parse(fs.readFileSync(path.join(root, 'public', 'svc-parts.json'), 'utf8')).rows.map((r) => r[1].trim()));

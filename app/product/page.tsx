@@ -1,8 +1,10 @@
 import Link from 'next/link'
+import photos from '@/lib/productPhotos.json'
 import Icon, { type IconName } from '@/components/Icon'
 import { productFor } from '@/lib/productData'
 import { kstToday, stateOf, dot } from '@/lib/freshness'
 import ledger from '@/scripts/fixtures/freshness.json'
+import ConsultMenu from './ConsultMenu'
 import SubscriptionLink from './SubscriptionLink'
 import s from './product.module.css'
 
@@ -41,6 +43,7 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
     </section></div>
   )
   const { e, d, spec, cat, accessory, warranty, terms, install, care, fee, notices } = data
+  const photo = Object.prototype.hasOwnProperty.call(photos, e.title) ? photos[e.title as keyof typeof photos] : null
   const primary = spec.filter(([key]) => /용량|색상|컬러|크기|에너지|등급|W.*H.*D|화면 크기|사이즈|규격|치수/i.test(key)).slice(0, 4)
   const summary = primary.length ? primary : spec.slice(0, 3)
   const more = spec.filter(row => !summary.includes(row))
@@ -63,7 +66,18 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
       </nav>
       <section id="part0">
         <Heading label="주요 사양" icon="finder" source="lineup" />
-        <Rows rows={summary} />
+        <div className={photo ? s.visualSpecs : undefined}>
+          {photo && <figure className={s.photo}>
+            <a href={'/product-photos/' + photo.file} target="_blank" rel="noopener noreferrer" aria-label={e.title + ' 제품 사진 확대'}>
+              <img src={'/product-photos/' + photo.file} width={220} height={220} alt={photo.alt} />
+            </a>
+            <figcaption><a href={photo.source} target="_blank" rel="noopener noreferrer">삼성전자 제품 정보 ↗</a></figcaption>
+          </figure>}
+          <div className={s.keyFacts}>
+            <Rows rows={summary} />
+            {!photo && <p>이 모델의 사진은 확인 중입니다.</p>}
+          </div>
+        </div>
         {!!d?.on?.length && <p><strong>지원 기능</strong>　{d.on.join(' · ')}</p>}
         {!!d?.off?.length && <p><strong>미지원</strong>　{d.off.join(' · ')}</p>}
         {d?.note && <p>{d.note}</p>}
@@ -127,6 +141,7 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
           {!accessory && <SubscriptionLink />}
         </section>
       </div>
+      <ConsultMenu model={e.title} own={data.ownHref || undefined} rival={data.rivalHref || undefined} />
     </article>
   )
 }

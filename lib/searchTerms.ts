@@ -218,8 +218,20 @@ export function parseQuery(q: string): { raw: string; forms: string[] }[] {
  * 가 '안' 하나 때문에 **145건**으로 흩어졌고, 'a' 하나로 678건이 나왔다.
  * 조건이 아무거나 무는 것은 없느니만 못하다.
  */
+// 수량이나 모델 코드를 빼면 다른 제품이 되므로 자동 완화에서 제외한다.
+export function fixedSearchTerm(raw: string): boolean {
+  return /\d/.test(raw) || /^(이하|미만|이상|초과)$/.test(raw)
+}
+
 function tokens(q: string): string[] {
   return normalize(q)
+    .replace(/(\d)\s+(?=인치|리터|등급|킬로|키로|kg\b|mm\b|도어|만원|만 원)/g, '$1')
+    .replace(/(\d)만 원/g, '$1만원')
+    .replace(/(\d+(?:인치|리터|등급|도어|kg|mm))(?=tv|티비|냉장고|세탁기|건조기)/g, '$1 ')
+    .replace(/(에어컨|냉장고|세탁기|건조기|식세기|티비|tv)(?=\d+(?:인치|리터|등급|도어|kg|mm))/g, '$1 ')
+    .replace(/(설치|수리)\s+비용/g, '$1비용')
+    .replace(/보증\s+기간/g, '보증기간')
+    .replace(/(?:^|\s)(?:추천해\s*주세요|추천해줘|찾아\s*주세요|찾아줘|보여\s*주세요|보여줘|알려\s*주세요|알려줘|궁금해요|있나요|있을까요)[?!.~]*$/g, '')
     .split(/\s+/)
     .map((t) => t.replace(EDGE_PUNCT, ''))
     // 어미 전체를 버리기 전에 붙어 있는 검색어부터 보존한다.

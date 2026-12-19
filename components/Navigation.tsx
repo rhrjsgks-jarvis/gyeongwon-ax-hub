@@ -506,7 +506,7 @@ export default function Navigation() {
           </button>
         )}
         <NavToggle pathname={pathname} />
-        <Link href="/" className="flex items-center gap-2 text-white no-underline">
+        <Link href="/" aria-label="세일즈 코파일럿 홈" className="flex min-h-[44px] items-center gap-2 text-white no-underline">
           {/* 공식 워드마크 — 글꼴로 친 "SAMSUNG" 은 글자 모양이 달라 로고가 아니다 */}
           <SamsungWordmark height={17} />
           {/*
@@ -549,7 +549,7 @@ export default function Navigation() {
             /* 긴 이름(현대기아차연구소모바일 11자)이 320px 에서 공유 아이콘을 밀어냈다.
                **감추지 않고 줄인다** — 로그가 이 값으로 쌓이므로 사라지면 안 된다.
                눌러서 전체 이름을 볼 수 있다 */
-            className={`text-white text-xs font-bold rounded-full px-2 py-0.5 truncate ${
+            className={`text-white text-xs font-bold rounded-full px-2 min-h-[36px] truncate ${
               /* **본사 칩은 줄이지 않는다** — 그 글자 전체가 「로그 미기록」이라는 경고라,
                  잘리면 「경원영업팀…」만 남아 **경고가 통째로 사라진다**(실물에서 그랬다).
                  매장명은 눌러서 볼 수 있지만 이 경고는 볼 길이 없다. 본사는 몇 사람만
