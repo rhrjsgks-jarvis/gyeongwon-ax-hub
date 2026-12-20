@@ -1858,6 +1858,29 @@ function resetUrlTabInputs() {
     assertEq(val('net-budget').value,'','계산 초기화 시 예산 삭제');
     console.log('[47] 예산 비교 및 고객용 견적 보호');
   }
+  {
+    window.selectCat('스마트폰');
+    window.chooseMatch('애플',1);
+    val('sel-samsung').value='4';
+    window.renderResult(true);
+    val('guided-start').click();
+    const stage=window.document.querySelector('.guided-step');
+    assertTrue(!!stage,'상담 시작 시 단계 표시');
+    val('role-input').value='지연 로딩 중 연습 답변';
+    const previous=window.__USPO;
+    const name=window.eval('selectedSam().name');
+    window.__USPO={ [name]: {usp:['지연 도착 테스트 문구']} };
+    window.refreshProductIntro();
+    assertTrue(val('sales-path').textContent.includes('지연 도착 테스트 문구'),'뒤늦게 받은 공식 설명 표시');
+    assertTrue(stage===window.document.querySelector('.guided-step'),'제품 소개 갱신 시 상담 단계 유지');
+    assertEq(val('role-input').value,'지연 로딩 중 연습 답변','연습 답변 보존');
+    window.__USPO=previous;
+    window.refreshProductIntro();
+    assertTrue(!val('sales-path').textContent.includes('지연 도착 테스트 문구'),'이전 설명 삭제');
+    assertTrue(window.eval('Object.keys(DB).every(cat=>!!purchaseChecks[cat])'),'전 품목 구매 확인표');
+    assertTrue(window.eval('Object.entries(DB).every(([cat,d])=>Object.values(d.competitors).flat().every(m=>preciseModels(cat,m,null).every(r=>!r.incompatible&&!r.packageMismatch&&!r.differentSize&&r.common.length>=2)))'),'정밀 추천 후보 규격 및 공통 항목');
+    console.log('[48] 상담 상태 보존, 구매 확인표 및 정밀 추천 검증');
+  }
   console.log('[21] 전체 추천 순서 · 제품 유형 · 출고가 처리 검사 완료');
   console.log(ok ? 'ALL PASS' : 'SOME FAILED');
   process.exit(ok ? 0 : 1);
