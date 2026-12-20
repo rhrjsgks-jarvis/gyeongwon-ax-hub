@@ -1881,6 +1881,19 @@ function resetUrlTabInputs() {
     assertTrue(window.eval('Object.entries(DB).every(([cat,d])=>Object.values(d.competitors).flat().every(m=>preciseModels(cat,m,null).every(r=>!r.incompatible&&!r.packageMismatch&&!r.differentSize&&r.common.length>=2)))'),'정밀 추천 후보 규격 및 공통 항목');
     console.log('[48] 상담 상태 보존, 구매 확인표 및 정밀 추천 검증');
   }
+  {
+    const result=window.eval(`Object.entries(DB).flatMap(([cat,data])=>
+      [...data.samsung,...Object.values(data.competitors).flat()].filter(m=>!m.custom).map(m=>({
+        name:m.name, cat, audit:inspectRecord(cat,m), record:manufacturerRecords[m.name]
+      })))`);
+    assertEq(new Set(result.map(r=>r.cat+'|'+r.name)).size,result.length,'품목별 동일 모델 중복 방지');
+    assertTrue(result.filter(r=>r.record).every(r=>r.record[0].startsWith('https://')&&r.name.includes(r.record[1])),'제조사 모델 일치와 출처');
+    assertTrue(window.eval("!Object.keys(referencePrices).some(name=>name.endsWith(' WD524VC'))"),'WD524VCT 금액 혼입 방지');
+    assertTrue(window.eval("previousPhones.every(m=>!DB['스마트폰'].competitors['애플'].some(x=>x.name===m.name))"),'교체 전용 제품을 현행 가격 목록에서 분리');
+    assertTrue(window.eval("DB['스마트폰'].competitors['애플'].filter(m=>m.specs.storage===512).length>=2"),'512GB 현행 비교');
+    assertTrue(window.eval("Object.keys(reviewedListings).every(name=>!launchPrices[name]||launchPrices[name][1].indexOf('galleria.co.kr')<0)"),'판매처 표기를 출고가로 자동 사용 금지');
+    console.log('[49] 제품별 자료 출처와 가격 분리 검증');
+  }
   console.log('[21] 전체 추천 순서 · 제품 유형 · 출고가 처리 검사 완료');
   console.log(ok ? 'ALL PASS' : 'SOME FAILED');
   process.exit(ok ? 0 : 1);
