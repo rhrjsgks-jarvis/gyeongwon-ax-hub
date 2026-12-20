@@ -1894,6 +1894,63 @@ function resetUrlTabInputs() {
     assertTrue(window.eval("Object.keys(reviewedListings).every(name=>!launchPrices[name]||launchPrices[name][1].indexOf('galleria.co.kr')<0)"),'판매처 표기를 출고가로 자동 사용 금지');
     console.log('[49] 제품별 자료 출처와 가격 분리 검증');
   }
+  {
+    const form=window.document.getElementById('fit-form');
+    const out=window.document.getElementById('fit-result');
+    const set=(name,value)=>{
+      form.elements.namedItem(name).value=value;
+      form.dispatchEvent(new window.Event('input'));
+    };
+    const run=()=>form.dispatchEvent(new window.Event('submit',{cancelable:true}));
+    set('limit','1');
+    run();
+    assertEq(out.querySelectorAll('table').length,0,'예산 미달 후보 제외');
+    set('limit','');
+    set('space','1');
+    run();
+    assertEq(out.querySelectorAll('table').length,0,'공간 부족 후보 제외');
+    set('space','');
+    set('bundle','입주');
+    set('total','1');
+    set('reply','타사 선호');
+    for(const kind of ['냉장고','세탁기·콤보','식기세척기']){
+      set('kind',kind);
+      assertEq(out.textContent,'','조건 변경 후 이전 요약 제거');
+      run();
+      const choices=out.querySelectorAll('table button');
+      assertTrue(choices.length>0&&choices.length<=3,kind+' 참고가 후보 수');
+      if(!choices.length)continue;
+      const selected=choices[choices.length-1];
+      selected.click();
+      const summary=out.querySelector('textarea').value;
+      assertTrue(summary.includes(selected.textContent)&&summary.includes('예산 초과'),kind+' 선택 제품과 총예산 반영');
+      assertTrue(!summary.includes('타사 선호')&&!summary.includes('출고가'),kind+' 상담 메모 및 가격 기준 분리');
+    }
+    form.reset();
+    assertEq(out.textContent,'','새 상담 초기화');
+    const kinds=Array.from(form.elements.namedItem('kind').options,o=>o.value);
+    assertEq(kinds.length,12,'상담 품목');
+    for(const kind of kinds){
+      set('kind',kind);
+      run();
+      const choices=out.querySelectorAll('table button');
+      assertTrue(choices.length>0&&choices.length<=3,kind+' 가격 근거 포함 추천');
+      for(const choice of choices){
+        choice.click();
+        assertTrue(!/undefined|NaN|Infinity/.test(out.textContent+out.querySelector('textarea').value),kind+' 누락 수치 표시 방지');
+      }
+    }
+    set('kind','냉장고');
+    set('rival','M876GBB231');
+    run();
+    assertTrue(out.textContent.includes('M876GBB231')&&!!out.querySelector('textarea'),'경쟁 모델 고정');
+    set('rival','없는모델1234567');
+    run();
+    assertEq(out.querySelectorAll('table').length,0,'잘못된 모델로 추천하지 않음');
+    form.reset();
+    assertTrue(window.eval("DB['스마트폰'].samsung.some(m=>m.name==='Galaxy S26 (256GB)'&&m.specs.bat===4300&&m.specs.size===6.3)"),'S26 기본형 공식 사양');
+    console.log('[50] 고객 맞춤 추천 및 요약 검증');
+  }
   console.log('[21] 전체 추천 순서 · 제품 유형 · 출고가 처리 검사 완료');
   console.log(ok ? 'ALL PASS' : 'SOME FAILED');
   process.exit(ok ? 0 : 1);

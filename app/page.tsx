@@ -783,6 +783,7 @@ export default function Home() {
           })
         }}><Icon name="dashboard" size={18} />전체 도구 보기</button>
       </nav>
+      <Link href="/compare?desk=1" prefetch={false} className={styles.fitStart}>고객 맞춤 상담 시작 <span>예산 · 공간별 추천 →</span></Link>
       <Journey />
       <ConsultTray />
       <PersonalTools />
