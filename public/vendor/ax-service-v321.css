@@ -117,3 +117,18 @@ html[data-tool]:not([data-tool="poster"]):not([data-tool="place"]) body {
 }
 .ax-service :is([class~="text-[#9ca3af]"],[class~="text-[#d1d5db]"]) {color:var(--ax-muted)}
 .ax-service :is(input,textarea)::placeholder,.ax-entry input::placeholder {color:#687994}
+
+/* 공통 키보드 이동과 모바일 조작 */
+:is(.ax-service,[data-tool]) :is(a,button,summary,select,input,textarea):focus-visible {
+  outline: 3px solid var(--ax-action);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+}
+@media (max-width:600px) {
+  .ax-query form button,.ax-gside a,.ax-service .ax-query input {min-height:44px}
+  [data-tool] :is(input[type="search"],input[type="url"],textarea):focus {font-size:16px}
+  :is(.ax-service,[data-tool]) :is(button,a,summary) {touch-action:manipulation}
+}
+@media (prefers-reduced-motion:reduce) {
+  :is(.ax-service,[data-tool]) :is(.ax-gside,.module-card,button,a) {transition:none}
+}

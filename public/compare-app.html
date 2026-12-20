@@ -644,6 +644,88 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
 #quote-paper small{display:block;font-size:12px;line-height:1.6}
 @media print{#quote-paper section:first-child{color:#1428a0;background:white}}
 </style>
+<style id="consult-layout">
+@media screen{
+#model-section :is(button,select,summary,input,textarea):focus-visible,.model-search :focus-visible{outline:3px solid #1428a0;outline-offset:2px}
+#model-section :is(section,details,select,summary,button),#model-pair,#result-db{scroll-margin-top:82px}
+#brand-chips button,.smart .modes button,#model-pair select{min-height:44px}
+}
+</style>
+<style>
+@media screen{
+.consult-list{margin:12px 0;border-block:1px solid #bbd2ef}
+.smart .consult-list>details{margin:0;padding:0 4px;border:0;border-radius:0;background:white}
+.smart .consult-list>details+details{border-top:1px solid #dde7f4}
+.consult-list>details>summary{padding:12px 0;min-height:44px;cursor:pointer}
+.consult-list>details[open]{padding-bottom:12px}
+#client-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:14px 0}
+#client-actions button{margin:0;width:100%;min-height:44px;white-space:normal}
+#client-actions #present-open{grid-column:1/-1;grid-row:1}
+}
+</style>
+<style>
+#pair-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}
+#pair-tools button{min-height:44px;border:1px solid #bbd2ef;color:#1428a0;background:white;font:inherit;font-size:13.5px;font-weight:700;border-radius:10px;padding:4px;cursor:pointer}
+#pair-tools button:first-child{color:white;background:#1428a0;border-color:#1428a0}
+@media print{#pair-tools{display:none!important}}
+</style>
+<style>
+#flash{width:min(94vw,690px);max-height:92dvh;margin:auto;border:0;border-radius:14px;background:white;padding:0;color:#0b1220;overflow-wrap:anywhere;line-height:1.5;font-size:15px}
+#flash::backdrop{background:#102445}
+#flash form{position:sticky;top:0;z-index:2;background:#1428a0;color:white;padding:8px 16px;display:flex;align-items:center;justify-content:space-between}
+#flash button,#flash select{min-height:44px;padding:8px 12px;font:inherit;background:white;color:#1428a0;border:1px solid #bbd2ef;border-radius:10px;cursor:pointer}
+#flash-main{padding:16px}
+.pair-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;min-width:0}
+.pair-row>*{min-width:0;overflow-wrap:anywhere}
+.pair-row b{display:block;color:#1428a0;margin-bottom:4px}
+#flash-price{margin-top:12px;padding:12px;background:#edf4ff;white-space:pre-line;border-radius:10px}
+#flash-facts p{padding:10px 0;border-bottom:1px solid #dde7f4;margin:0}
+#flash-facts p strong{display:block;color:#1428a0}
+</style>
+<style>
+#flash-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#flash-actions button{flex:1;padding:6px;font-size:13.5px;white-space:nowrap}
+#flash-actions button:last-child{background:#1428a0;color:white}
+#flash-topic{width:100%;margin-top:10px}
+#flash-talk{padding:10px 0;margin:0;color:#1428a0;font-weight:700}
+</style>
+<style>
+.photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.photo-pair figure{margin:0;overflow-wrap:anywhere;min-width:0;font-size:13.5px}
+.photo-pair img,.photo-pair .no-photo{display:grid;place-items:center;width:100%;height:clamp(112px,24vw,230px);object-fit:contain;background:white}
+.photo-pair .no-photo{background:#f4f7fc;color:#0b1220}
+.photo-pair figcaption{margin:8px 0}
+.photo-pair a{color:#1428a0;text-decoration:underline}
+</style>
+<style>
+.metric-chart{margin:10px 0 14px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.metric-chart>strong{display:block;margin-bottom:6px;color:#0b1220}
+.metric-chart .rail{height:8px;background:#edf4ff;overflow:hidden;border-radius:10px}
+.metric-chart .rail i{display:block;background:#1428a0;height:100%}
+.metric-chart .peer i{background:#0d817e}
+.metric-chart .numbers{display:flex;justify-content:space-between;gap:8px;margin:6px 0 3px}
+.metric-chart small{display:block;margin-top:8px}
+</style>
+<style>
+#present form{position:sticky;top:-20px;z-index:2;background:white;border-bottom:1px solid #bbd2ef;padding:10px 0}
+#present .pair-row{margin:16px 0;font-weight:700;line-height:1.45}
+#present .pair-row b{font-size:13.5px}
+#present .pair-row div:last-child b{color:#0b1220}
+#present .photo-pair figcaption{display:none}
+#present-body>p{background:white;border-top:1px solid #dde7f4;border-radius:0;margin:0;padding:12px 0}
+#present .metric-chart{padding:12px 0;font-size:15px}
+#present .metric-chart .rail{height:10px}
+#present details{border-top:1px solid #bbd2ef}
+#present summary{font-weight:700;min-height:44px}
+</style>
+<style>
+#tool-prefs{margin:0 0 10px;font-size:13.5px}
+#tool-prefs summary{cursor:pointer;text-align:right;color:#1428a0;padding:6px}
+#tool-prefs select,#tool-prefs button{min-height:44px;font:inherit;border:1px solid #bbd2ef;border-radius:10px;background:white;color:#1428a0;padding:6px 10px}
+#tool-prefs label{display:flex;align-items:center;gap:12px;margin:6px 0}
+#tool-prefs select{flex:1}
+@media print{#tool-prefs{display:none!important}}
+</style>
 </head>
 <body>
 <dialog id="bundle-dialog" aria-label="가전 패키지 비교 견적서">
@@ -668,6 +750,11 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
 <small>현재 비교 자료에서 질문의 핵심어를 찾아 답합니다.</small>
 <button id="ask-close" type="button">닫기</button>
 </form></dialog>
+<dialog id="flash" aria-labelledby="flash-title">
+ <form method="dialog"><strong id="flash-title">상담 핵심 요약</strong><button>닫기</button></form>
+ <div id="flash-main"><div id="flash-names" class="pair-row"></div><select id="flash-topic" aria-label="빠른 상담 주제">
+<option value="spec">사양 차이 설명</option><option value="price">가격 부담 상담</option><option value="change">브랜드 전환 상담</option></select><p id="flash-talk"></p><div id="flash-facts"></div><div id="flash-price"></div><div id="flash-actions"></div></div>
+</dialog>
 <dialog id="present" aria-labelledby="present-title">
   <form method="dialog"><strong id="present-title">두 모델의 차이</strong><button>닫기</button></form>
   <div id="present-body"></div>
@@ -817,15 +904,20 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
     </form>
     <div class="model-row" id="model-pair">
       <div class="model-group">
-        <label>삼성 제품 <span>자사</span></label>
+        <label for="sel-samsung">삼성 제품 <span>자사</span></label>
         <select id="sel-samsung" onchange="reverseMatch?renderResult(true):updateCompetitors(true)"></select>
       </div>
       <div class="model-group">
-        <label>경쟁사 브랜드</label>
-        <div class="comp-brand-row" id="brand-chips"></div>
+        <label for="sel-comp">경쟁사 제품</label>
+        <div class="comp-brand-row" id="brand-chips" role="group" aria-label="경쟁사 브랜드"></div>
         <select id="sel-comp" onchange="reverseMatch?recommendSamsung():renderResult()"></select>
       </div>
     </div>
+    <nav id="pair-tools" aria-label="선택 제품 바로가기"></nav>
+    <details id="tool-prefs"><summary>바로가기 편집</summary>
+      <div id="tool-slots"></div><button type="button" id="slot-save">이 기기에 저장</button>
+      <button type="button" id="slot-reset">기본값 복원</button><p id="slot-note" role="status"></p>
+    </details>
     <div class="smart">
       <div class="match-head"><b id="candidate-title">비슷한 경쟁 제품</b><button type="button" id="all-brands" onclick="updateCompetitors(true)" hidden>전체 브랜드</button></div>
       <div class="modes">
@@ -875,11 +967,13 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
         <div role="status" id="previous-name"></div>
         <button type="button" id="restore-samsung">이전 모델로 돌아가기</button>
       </section>
+      <section id="sales-path" tabindex="-1" aria-label="상담 핵심 요약"></section>
       <button id="star-save" type="button" aria-pressed="false">☆ 비교 조합 저장</button>
       <span id="star-note" role="status"></span>
       <label id="rookie-label"><input type="checkbox" id="rookie"> 신입 상담사 단계별 안내 켜기</label>
       <button id="guided-start" type="button">통합 상담 시작 · 고객 유형부터 제안서까지</button>
       <button id="guided-resume" type="button" hidden></button>
+      <div class="consult-list">
       <details class="consult-extra" id="pitch"><summary>삼성 제품 핵심 설명 3가지</summary><div id="pitch-body"></div></details>
       <details class="consult-extra" id="precision"><summary>경쟁 모델과 가까운 삼성 제품 찾기</summary><label>후보 정렬<select id="price-band"><option value="0">가까운 사양 순</option><option value="5">가격 차이 5% 이내</option><option value="10">가격 차이 10% 이내</option><option value="20">가격 차이 20% 이내</option></select></label><div id="precision-body"></div></details>
       <details class="consult-extra" id="data-quality"><summary>비교 자료 확인</summary><p id="quality-summary"></p><div id="review-tools">
@@ -890,7 +984,7 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
  <p>등록 모델과 항목 이름만 현재 화면에 보관합니다. 새로고침하면 지워집니다.</p>
  <div id="review-list" role="status"></div>
 </div><div id="data-notes"></div></details>
-      <section id="sales-path" tabindex="-1" aria-label="상담 핵심 요약"></section>
+      </div>
       <section id="value-card" hidden></section>
       <details id="net-panel">
         <summary>실구매가 계산 · 결제액과 혜택 구분</summary>
@@ -920,6 +1014,7 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
         <details id="shortlist"><summary>추천 모델 TOP 3</summary><div id="short-body"></div></details>
         <div id="buyer-advice" role="status"></div>
       </section>
+      <div class="consult-list">
       <details class="consult-extra" id="upgrade-panel">
         <summary>상위 사양과 추가 비용 확인</summary>
         <div id="upgrade-body"></div>
@@ -934,6 +1029,7 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
         <p id="demo-progress" role="status"></p>
         <button type="button" id="demo-reset">시연 다시 시작</button>
       </details>
+      <details id="photo-review" class="consult-extra"><summary>두 제품 사진 비교</summary><div id="photo-body" class="photo-pair"></div><small>제품별 촬영 비율이 다릅니다. 실제 크기는 사양표를 확인하세요.</small></details>
       <details id="proof-panel">
         <summary id="proof-title">비교 근거</summary>
         <p id="proof-models"></p>
@@ -984,11 +1080,14 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
         <details id="role-review"><summary>연습 자체 점검</summary><div id="role-report"></div></details>
         <p id="role-feedback" role="status"></p>
       </details>
+      </div>
+      <div id="client-actions">
       <button type="button" id="ask-open">고객 질문에 답하기</button>
       <button type="button" id="present-open">고객에게 비교 화면 보여주기</button>
       <button type="button" id="proposal-open">고객 제안서 미리보기</button>
       <button type="button" id="brief-open">고객용 1분 요약</button>
       <button type="button" id="show-pair">고객용 비교표 열기</button>
+      </div>
       <div id="limit-talk-note" hidden>
         <span></span>
         <button type="button" id="limit-review">예산 확인하기</button>
@@ -1089,7 +1188,7 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
     </div>
     <div class="preset-divider"><span>또는 직접 입력</span></div>
     <label>자사 제품 URL <span>삼성닷컴 제품 페이지</span></label>
-    <input type="url" id="own-url" placeholder="https://www.samsung.com/sec/..."/>
+    <input type="url" id="own-url" aria-label="삼성 제품 주소" placeholder="https://www.samsung.com/sec/..."/>
     <label>경쟁사 제품 URL <span>최대 4개</span></label>
     <div id="competitor-list">
       <div class="competitor-row">
@@ -5047,6 +5146,23 @@ function evidenceLevel(model,k){
   (k==='hz'&&rec[2].some(v=>v.startsWith(value+'Hz')||v.startsWith('최대 '+value+'Hz')));
  return confirmed?'제조사 해당 수치 대조':'모델 일치 · 해당 수치 별도 확인';
 }
+function metricChart(host,f,sam,comp){
+ const it=DB[currentCat].specItems.find(x=>x.key===f.k);
+ if(!it||!['storage','hz','ram','cap','wash','dry','power','area','weight','bat','fridgeCap','freezeCap','charge'].includes(f.k))return;
+ const a=sam.specs[f.k],b=comp.specs[f.k];
+ if(![a,b].every(n=>Number.isFinite(n)&&n>0))return;
+ const block=document.createElement('div');block.className='metric-chart';
+ const heading=document.createElement('strong');heading.textContent=f.label;block.append(heading);
+ for(const [name,value,peer] of [['삼성',a,false],[currentBrand,b,true]]){
+  const row=document.createElement('div'),num=document.createElement('b'),rail=document.createElement('div'),fill=document.createElement('i');
+  row.className='numbers';num.textContent=specDisplay(it,value);row.append(name,num);
+  rail.className=peer?'rail peer':'rail';rail.setAttribute('aria-hidden','true');
+  fill.style.width=(value/Math.max(a,b)*100)+'%';rail.append(fill);block.append(row,rail);
+ }
+ const note=document.createElement('small');
+ note.textContent=(a===b?'동일 수치':'차이 '+specDisplay(it,Math.round(Math.abs(a-b)*1000)/1000))+' · 막대 길이는 수치의 크기입니다.';
+ block.append(note);host.append(block);
+}
 function bindProof({sam,comp,facts,warning,chosen,strength,benefit,question}){
  bindReplacement(sam,comp);
  bindDemo(sam,comp,warning);
@@ -5075,6 +5191,7 @@ function bindProof({sam,comp,facts,warning,chosen,strength,benefit,question}){
    box.append(note);
   };
   if(plainSpecs[f.k])add('쉽게 말하면 · '+plainSpecs[f.k]);
+  metricChart(box,f,sam,comp);
   describe(f);
   const opposite=facts.find(item=>item.rank===(f.rank===1?-1:1));
   if(opposite)describe(opposite);
@@ -5966,15 +6083,38 @@ function bindReview(sam,comp){
  };
  draw();
 }
+const photoFiles={"RM90H91B1W": "RM90H91B1W.png", "RM70F90M1GD": "RM70F90M1GD.png", "RF85DB90F1AP": "RF85DB90F1AP.png", "RS84DB5002CW": "RS84DB5002CW.png", "H876GBB031": "H876GBB031.webp", "S834MEE111": "S834MEE111.webp", "T873MEE111": "T873MEE111.webp", "H876GBB011": "H876GBB011.webp", "WD90H25BHY": "WD90H25BHY.png", "WF21CB6650BW": "WF21CB6650BW.png", "FC2521SX6C": "FC2521SX6C.webp", "FC2521SX6CX": "FC2521SX6CX.webp", "FX24ENER": "FX24ENER.webp", "FH25ESE": "FH25ESE.webp", "FH25ESEFX": "FH25ESEFX.webp", "AR60F11D11WT": "AR60F11D11WT.png", "AR60F09D11WT": "AR60F09D11WT.png", "AR60F07D12WT": "AR60F07D12WT.png", "FQ25GN9BE1": "FQ25GN9BE1.webp", "FQ22GN9BE1": "FQ22GN9BE1.webp", "FQ18GN9BE1": "FQ18GN9BE1.webp", "SQ09GJ1WAS": "SQ09GJ1WAS.webp", "SQ10GJ1WAS": "SQ10GJ1WAS.webp", "86QNED86BKA": "86QNED86BKA.webp", "AI958WB": "AI958WB.webp", "AI927BA": "AI927BA.webp", "A730WC": "A730WC.webp", "R585WKA1": "R585WKA1.webp", "B95AWBTH": "B95AWBTH.webp", "N95THO": "N95THO.webp", "DW80F73Y1UEWS": "DW80F73Y1UEWS.png", "DW90F79F1UAP": "DW90F79F1UAP.png", "DEE6BGE": "DEE6BGE.webp", "DUE6BGE": "DUE6BGE.webp", "NT750XHD-KC51S": "NT750XHD-KC51S.png", "17Z90TR-ED7HK": "17Z90TR-ED7HK.webp", "RQ49DB94H2AP": "RQ49DB94H2AP.png", "Z495GBB271": "Z495GBB271.webp", "Z490MEEF11": "Z490MEEF11.webp", "DF90H24R5C": "DF90H24R5C.png", "DF24CB9900CR": "DF24CB9900CR.png", "DF80H24R1D": "DF80H24R1D.png", "SC5MBR80S": "SC5MBR80S.webp", "SC5GMR60S": "SC5GMR60S.webp", "SC5MSR40S": "SC5MSR40S.webp", "SC3GME50": "SC3GME50.webp", "BEF3ANHLE": "BEF3ANHLE.webp", "BEF3AMB4": "BEF3AMB4.webp", "BEI3QEBLOE": "BEI3QEBLOE.webp", "AP90H10198UDD": "AP90H10198UDD.png", "AP90F08163UDD": "AP90F08163UDD.png", "AP90H03163UGD": "AP90H03163UGD.png", "AS356NSMA": "AS356NSMA.webp", "AS206NSHA": "AS206NSHA.webp", "AS305DWWA": "AS305DWWA.webp", "RWP70F15ANW": "RWP70F15ANW.png", "RWP54421BF8M": "RWP54421BF8M.png", "WD722RK": "WD722RK.webp"};
+function drawProductPhotos(box,sam,comp,links){
+ box.replaceChildren();
+ for(const [brand,m] of [['삼성',sam],[currentBrand,comp]]){
+  const rec=!m.custom&&manufacturerRecords[m.name],file=rec&&photoFiles[rec[1]];
+  const fig=document.createElement('figure'),caption=document.createElement('figcaption');
+  caption.textContent=brand+' · '+(rec?rec[1]:m.name);
+  const empty=document.createElement('span');empty.className='no-photo';empty.textContent='사진 미등록';
+  if(file){
+   const img=document.createElement('img');img.alt=m.name;img.decoding='async';
+   img.onerror=()=>img.replaceWith(empty);img.src='./compare-photos/'+file;fig.append(img);
+   if(links)sourceLink(caption,rec[0],'제조사 원문');
+  }else fig.append(empty);
+  fig.append(caption);box.append(fig);
+ }
+}
+function bindProductPhotos(sam,comp){
+ const panel=document.getElementById('photo-review'),box=document.getElementById('photo-body');
+ box.replaceChildren();
+ panel.ontoggle=()=>{if(panel.open)drawProductPhotos(box,sam,comp,true)};
+ if(panel.open)panel.ontoggle();
+}
 function showQuality(sam,comp){
  const pair=[sam,comp];
  const known=pair.filter(m=>!m.custom&&manufacturerRecords[m.name]).length;
- const prices=pair.filter(m=>!m.custom&&inspectRecord(currentCat,m).priceOK).length;
+ const inspected=pair.map(m=>inspectRecord(currentCat,m));
+ const prices=inspected.filter((r,i)=>!pair[i].custom&&r.priceOK).length;
  document.getElementById('quality-summary').textContent='제조사 모델 대조 '+known+'/2 · 출고가 출처 등록 '+prices+'/2 · 현재 판매가는 상담 시 확인하세요.';
  bindReview(sam,comp);
  const box=document.getElementById('data-notes');box.replaceChildren();
- for(const model of [sam,comp]){
-  const r=inspectRecord(currentCat,model),p=document.createElement('p');
+ for(const [i,model] of pair.entries()){
+  const r=inspected[i],p=document.createElement('p');
   p.textContent=r.name+' · '+(r.verify?'세부 모델 확인 필요 · ':'')+(r.priceOK?'출고가 출처 등록':'출고가 출처 확인 필요')+' / '+([['추가 확인',r.missing],['시험 조건 확인',r.conditional],['미공개',r.unpublished],['없음·비대상',r.excluded]].filter(([,v])=>v.length).map(([k,v])=>k+' · '+v.join(', ')).join(' / ')||'등록 사양 공란 없음');
   if(!model.custom)provenance(p,model);
   const record=manufacturerRecords[model.name];
@@ -5991,7 +6131,11 @@ function refreshProductIntro(){
  updatePitch();
 }
 function showSalesPath({models,sam,comp,warning,strength,concern,benefit}){
- showPrecision(sam,comp);
+ const precision=document.getElementById('precision');
+ precision.ontoggle=()=>{if(precision.open)showPrecision(sam,comp)};
+ if(precision.open)showPrecision(sam,comp);
+ else document.getElementById('precision-body').replaceChildren();
+ bindProductPhotos(sam,comp);
  showQuality(sam,comp);
  bindGuided(warning,sam,comp);
  refreshOfficialCard=()=>{};
@@ -6209,6 +6353,60 @@ function bindPitch(sam,facts,chosen,warning){
  };
  updatePitch();
 }
+const pairShortcuts=[['핵심 요약','flash'],['상세 비교','show-pair'],['고객 화면','present-open']];
+function openConsultTool(id){
+ const el=document.getElementById(id);
+ if(!el||el.hidden||el.disabled)return;
+ if(id==='flash'){openFlash();return}
+ if(el.tagName==='BUTTON'){el.click();return}
+ if(el.tagName==='DETAILS')el.open=true;
+ const focus=el.querySelector('summary,select')||el;
+ if(focus===el&&!el.hasAttribute('tabindex'))el.tabIndex=-1;
+ focus.focus({preventScroll:true});el.scrollIntoView({behavior:'instant',block:'start'});
+}
+function renderPairTools(items){
+ const nav=document.getElementById('pair-tools');nav.replaceChildren();
+ for(const [label,id] of items){
+  const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-controls',id);
+  b.onclick=()=>openConsultTool(id);nav.append(b);
+ }
+}
+const shortcutOptions=[...pairShortcuts,['고객 질문','ask-open'],['고객 요약','brief-open'],['사진 비교','photo-review'],['자료 확인','data-quality'],['정밀 비교','precision'],['교체 효과','replacement-panel'],['구매 점검','preflight']];
+function setupToolPrefs(){
+ const prefsKey='sales.compare.shortcuts.v1';
+ const note=document.getElementById('slot-note');
+ const defaults=pairShortcuts.map(x=>x[1]);
+ const find=id=>shortcutOptions.find(x=>x[1]===id);
+ const valid=ids=>Array.isArray(ids)&&ids.length===3&&new Set(ids).size===3&&ids.every(find);
+ let active=defaults;
+ try{const ids=JSON.parse(localStorage.getItem(prefsKey));if(valid(ids))active=ids}catch{}
+ const slots=active.map((id,i)=>{
+  const label=document.createElement('label'),sel=document.createElement('select');
+  for(const [name,target] of shortcutOptions)sel.add(new Option(name,target));
+  sel.value=id;label.append('자리 '+(i+1),sel);document.getElementById('tool-slots').append(label);return sel;
+ });
+ function save(ids){
+  if(!valid(ids)){note.textContent='서로 다른 바로가기 세 개를 선택해 주세요.';return}
+  active=ids;renderPairTools(active.map(find));slots.forEach((s,i)=>s.value=active[i]);
+  try{
+   if(ids===defaults)localStorage.removeItem(prefsKey);
+   else localStorage.setItem(prefsKey,JSON.stringify(active));
+   note.textContent=ids===defaults?'기본값으로 복원했습니다.':'이 브라우저에 바로가기를 저장했습니다.';
+  }catch{note.textContent='브라우저 저장 제한으로 이번 화면에서만 변경됩니다.'}
+ }
+ document.getElementById('slot-save').onclick=()=>save(slots.map(s=>s.value));
+ document.getElementById('slot-reset').onclick=()=>save(defaults);
+ renderPairTools(active.map(find));
+}
+setupToolPrefs();
+let openFlash=()=>{};
+function paintPairNames(box,sam,comp){
+ box.replaceChildren();
+ for(const [label,model] of [['삼성',sam],[currentBrand,comp]]){
+  const col=document.createElement('div'),brand=document.createElement('b');
+  brand.textContent=label;col.append(brand,model.name);box.append(col);
+ }
+}
 function bindConsultation({sam,comp,facts,warning,strength,concern,chosen,benefit,question}){
  const el=id=>document.getElementById(id);
  const box=el('ask-box'), input=el('ask-input'), answer=el('ask-answer');
@@ -6230,6 +6428,37 @@ function bindConsultation({sam,comp,facts,warning,strength,concern,chosen,benefi
  };
  const add=(target,text)=>{
    const p=document.createElement('p');p.textContent=text;target.append(p);
+ };
+ openFlash=()=>{
+  const dlg=el('flash'),body=el('flash-facts');
+  paintPairNames(el('flash-names'),sam,comp);
+  body.replaceChildren();
+  const interest=facts.find(f=>f.k===el('proof-key').value)||chosen;
+  if(warning)add(body,warning);
+  else{
+   for(const f of new Set([interest,strength,concern].filter(Boolean))){
+    const p=document.createElement('p'),label=document.createElement('strong');
+    label.textContent=f.rank===1?'삼성 강점':f.rank===-1?currentBrand+' 강점':'공통 비교';
+    p.append(label,f.line);body.append(p);
+   }
+   if(!body.children.length)add(body,question);
+  }
+  el('flash-price').hidden=!!warning;
+  el('flash-price').textContent=warning?'':price();
+  const topic=el('flash-topic'),talk=el('flash-talk'),actions=el('flash-actions');
+  actions.replaceChildren();topic.hidden=talk.hidden=!!warning;
+  topic.value='spec';
+  topic.onchange=()=>{
+   talk.textContent=warning?'':topic.value==='price'?'오늘 결제할 금액과 조건이 붙는 혜택을 나눠 볼까요?':
+    topic.value==='change'?(keepCheck.value==='stop'?'필수 기능 유지가 어려워 교체를 보류합니다.':objectionScene(currentCat,currentBrand)?.[1]||'계속 쓰고 싶은 기능이 있나요?'):benefit[interest?.k]||question;
+  };
+  topic.onchange();
+  for(const [name,id] of [['견적','net-panel'],['질문','ask-open'],['고객 화면','present-open']]){
+   if(warning&&id==='net-panel')continue;
+   const b=document.createElement('button');b.type='button';b.textContent=name;
+   b.onclick=()=>{dlg.close();openConsultTool(id)};actions.append(b);
+  }
+  dlg.showModal();dlg.scrollTop=0;
  };
  const aliases={bat:/배터리|사용시간|충전없이/,charge:/충전속도|충전시간|유선충전/,weight:/무게|가벼|가볍|무겁/,cam:/카메라|화소|사진/,storage:/저장|용량부족/,hz:/주사율|화면전환/,wash:/세탁용량/,dry:/건조용량/,freezeCap:/냉동실/,fridgeCap:/냉장실/,area:/평수|면적/,eGrade:/효율|전기료|전기요금/};
  function reply(){
@@ -6300,11 +6529,19 @@ function bindConsultation({sam,comp,facts,warning,strength,concern,chosen,benefi
   body.replaceChildren();dialog.querySelector('details').open=false;
   dialog.querySelector('details').hidden=!!warning;
   amount.textContent='';
-  add(body,models);
+  const titles=document.createElement('div');titles.className='pair-row';paintPairNames(titles,sam,comp);body.append(titles);
   if(warning)add(body,warning);
   else{
+   if([sam,comp].some(m=>!m.custom&&photoFiles[manufacturerRecords[m.name]?.[1]])){
+    const photos=document.createElement('div');photos.className='photo-pair';drawProductPhotos(photos,sam,comp,false);body.append(photos);
+    const caption=document.createElement('small');caption.textContent='사진 비율은 실제 크기와 다를 수 있습니다.';body.append(caption);
+   }
    const priority=facts.find(f=>f.k===el('proof-key').value);
-   for(const f of new Set([priority,strength,concern]))if(f)add(body,f.say);
+   if(priority)metricChart(body,priority,sam,comp);
+   for(const f of new Set([priority,strength,concern]))if(f){
+    if(f===priority&&body.querySelector('.metric-chart')&&f.rank===0&&!['bat','charge','watt','pa','cam','eGrade'].includes(f.k))continue;
+    add(body,f.say);
+   }
    if(keepCheck.value==='stop')add(body,'필수 기능을 유지하기 어려워 교체를 보류합니다.');
    else add(body,'구매 전 모델 코드와 구성품, 사용 환경을 함께 확인해 주세요.');
    dialog.querySelector('details').ontoggle=e=>{amount.textContent=e.target.open&&!warning?price():''};
@@ -6926,7 +7163,7 @@ document.getElementById('cancel-session').onclick=()=>{
 document.getElementById('confirm-session').onclick=()=>{
   clearNet();
   priceBand.value='0';
-  for(const id of ['pitch','precision','data-quality','plain-help'])document.getElementById(id).open=false;
+  for(const id of ['pitch','precision','data-quality','plain-help','photo-review'])document.getElementById(id).open=false;
   document.getElementById('rookie').checked=false;
   guidedIndex=0;guidedPair='';document.getElementById('guided-resume').hidden=true;
   oldModel.value='';document.getElementById('replace-result').replaceChildren();document.getElementById('replacement-panel').open=false;

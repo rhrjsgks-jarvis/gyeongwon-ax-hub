@@ -322,12 +322,12 @@
     <div class="card-title">📌 제품 URL 입력</div>
 
     <label>자사 제품 URL <span>삼성닷컴 제품 페이지</span></label>
-    <input type="url" id="own-url" placeholder="https://www.samsung.com/sec/..." />
+    <input type="url" id="own-url" aria-label="삼성 제품 주소" placeholder="https://www.samsung.com/sec/..." />
 
     <label>경쟁사 제품 URL <span>최대 4개</span></label>
     <div id="competitor-list">
       <div class="competitor-row">
-        <input type="url" placeholder="https://www.lge.co.kr/..." />
+        <input type="url" aria-label="비교 제품 주소" placeholder="https://www.lge.co.kr/..." />
       </div>
     </div>
     <button class="add-btn" onclick="addCompetitor()">+ 경쟁사 추가</button>

@@ -147,14 +147,14 @@ export default function BoardPage() {
             ))}
           </div>
           <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80}
-            placeholder="제목"
+            aria-label="게시글 제목" placeholder="제목"
             className="w-full border border-gray-200 rounded-[10px] px-3 py-2.5 text-[13.5px] mb-2 focus:outline-none focus:border-blue-400" />
           <textarea value={body} onChange={(e) => setBody(e.target.value)} maxLength={2000} rows={4}
-            placeholder="내용 — 매장에서 있었던 일, 공유하고 싶은 정보, 궁금한 것, 무엇이든 적어주세요"
+            aria-label="게시글 내용" placeholder="내용 — 매장에서 있었던 일, 공유하고 싶은 정보, 궁금한 것, 무엇이든 적어주세요"
             className="w-full border border-gray-200 rounded-[10px] px-3 py-2.5 text-[13.5px] mb-2 focus:outline-none focus:border-blue-400 resize-y" />
           <div className="flex gap-2 items-center">
             <input value={author} onChange={(e) => setAuthor(e.target.value)} maxLength={20}
-              placeholder="이름 (선택)"
+              aria-label="작성자 이름 (선택)" placeholder="이름 (선택)"
               className="min-w-0 flex-1 border border-gray-200 rounded-[10px] px-3 py-2.5 text-[13.5px] focus:outline-none focus:border-blue-400" />
             <span className="text-xs text-[#1428a0] max-w-[32%] break-keep">{store.current.name || '지점 미확인'}</span>
             <button onClick={submit} disabled={sending}
