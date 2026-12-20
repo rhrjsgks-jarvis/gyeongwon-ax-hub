@@ -8464,7 +8464,15 @@ renderHistory();
       const at = DB[cat].samsung.findIndex(item => !item.custom &&
         item.name.toUpperCase().split(/[^A-Z0-9*-]+/).includes(code));
       const select = document.getElementById('sel-samsung');
-      if (at >= 0) { select.value = String(at); updateCompetitors(); }
+      if (at >= 0) {
+        select.value = String(at);
+        updateCompetitors();
+        if (new URLSearchParams(location.search).get('quote') === '1') {
+          const panel = document.getElementById('quote-panel');
+          panel.open = true;
+          requestAnimationFrame(() => panel.scrollIntoView({block:'center'}));
+        }
+      }
       else {
         const hint = document.createElement('p');
         hint.className = 'card-title';

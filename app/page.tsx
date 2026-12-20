@@ -3,12 +3,14 @@
 import { useEffect, useState } from 'react'
 import { HIDDEN } from '@/lib/hidden'   // 잠시 감춘 도구(시크릿쿠폰 — 2026-10-27)
 import styles from './home.module.css'
+import ConsultTray from '@/components/ConsultTray'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { logEvent, LogModule } from '@/lib/logEvent'
 import Icon, { IconName } from '@/components/Icon'
 import SearchTrends from '@/components/SearchTrends'
 import SearchBox from '@/components/SearchBox'
+import TodayDesk from '@/components/TodayDesk'
 import PersonalTools from '@/components/PersonalTools'
 import MonthBenefits from '@/components/MonthBenefits'
 import QRCode from '@/components/QRCode'
@@ -484,7 +486,7 @@ function ModuleTile({ mod }: { mod: ModuleCard }) {
   }
 
   return (
-    <Link href={mod.href} className="no-underline">
+    <Link prefetch={false} href={mod.href} className="no-underline">
       {cardBody}
     </Link>
   )
@@ -765,7 +767,7 @@ export default function Home() {
           <div className={styles.terms}>
             추천 검색
             {['무풍', '식기세척기', '보증기간'].map(term => (
-              <Link key={term} href={`/search?q=${encodeURIComponent(term)}`}>{term}</Link>
+              <Link prefetch={false} key={term} href={`/search?q=${encodeURIComponent(term)}`}>{term}</Link>
             ))}
           </div>
         </div>
@@ -781,7 +783,10 @@ export default function Home() {
           })
         }}><Icon name="dashboard" size={18} />전체 도구 보기</button>
       </nav>
+      <Journey />
+      <ConsultTray />
       <PersonalTools />
+      <TodayDesk />
 
       {/* 이달 혜택 · 고객 질문 바로가기 · 자료 점검 현황(2026-12-12 v317 — 사장님 「지금 운영에 올려주세요」) */}
       <MonthBenefits />
@@ -872,7 +877,7 @@ export default function Home() {
         />
         <div className={`${openSections['tips'] ? 'flex' : 'hidden'} md:flex flex-col gap-1`}>
           {TIPS.map((tip, i) => (
-            <Link key={i} href={tip.href} className="no-underline">
+            <Link prefetch={false} key={i} href={tip.href} className="no-underline">
               <div className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 hover:bg-gray-50 transition-colors">
                 <Icon name={tip.icon} size={16} className="flex-shrink-0" style={{ color: '#1428A0' }} />
                 <div className="flex-1 min-w-0">
@@ -934,4 +939,38 @@ export default function Home() {
       </div>
     </div>
   )
+}
+
+const shortcuts = [['/finder','finder','제품 찾기'],['/own-compare','compare','당사 비교'],['/install','install','설치환경'],['/install-cost','ruler','설치비'],['/as','warranty','AS 보증'],['/care','care','구독 케어']] as const
+function Journey(){
+  const key='axhub.home.shortcuts'
+  const [hidden,set]=useState<string[]>([])
+  const [failed,warn]=useState(false)
+  useEffect(()=>{
+    try{
+      const saved=JSON.parse(localStorage.getItem(key)||'[]')
+      if(Array.isArray(saved)&&shortcuts.some(([url])=>!saved.includes(url)))set(saved)
+    }catch{warn(true)}
+  },[])
+  function update(next:string[]){
+    set(next)
+    try{localStorage.setItem(key,JSON.stringify(next));warn(false)}catch{warn(true)}
+  }
+  const visible=shortcuts.filter(([url])=>!hidden.includes(url))
+  return <>
+    <nav className={styles.journey} aria-label="상담 단계별 이동">
+      {visible.map(([href,icon,label])=>
+        <Link key={href} href={href} prefetch={false}><Icon name={icon} size={21}/>{label}</Link>)}
+    </nav>
+    <details className={styles.customize}>
+      <summary>바로가기 편집</summary>
+      <p>이 브라우저에서 표시할 도구를 하나 이상 선택하세요.</p>
+      {shortcuts.map(([url,,label])=><label key={url}>
+        <input type="checkbox" checked={!hidden.includes(url)} disabled={visible.length===1&&!hidden.includes(url)}
+          onChange={e=>update(e.target.checked?hidden.filter(x=>x!==url):[...hidden,url])}/> {label}
+      </label>)}
+      <button onClick={()=>update([])}>기본 구성 복원</button>
+      {failed&&<p role="alert">설정을 저장하지 못했습니다.</p>}
+    </details>
+  </>
 }

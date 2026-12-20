@@ -270,6 +270,9 @@ for (const [file, needle] of deepLinks) {
 // 이 구간이 지키는 것은 **그 말로 검색하면 나온다**는 사실 하나다.
 {
   const { parseQuery, hits, SYNONYM_GROUPS, expandToken, fixedSearchTerm } = await import('../lib/searchTerms.ts');
+  for (const [typed, canonical] of [['ＲＭ９０ H91B1W','RM90H91B1W'],['NT750XHD – KC51S','NT750XHD-KC51S'],['무풍에어컨','무풍 에어컨']]) {
+    if (JSON.stringify(parseQuery(typed)) !== JSON.stringify(parseQuery(canonical))) throw Error(typed);
+  }
   const find = (q) => {
     const cs = parseQuery(q);
     return entries.filter((e) => cs.every((c) => hits(e.kw, c)));

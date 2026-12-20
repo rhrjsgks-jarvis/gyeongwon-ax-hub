@@ -124,6 +124,7 @@ const PARTICLES = ['은', '는', '이', '가', '을', '를', '의', '에', '도'
  */
 export function normalize(s: string): string {
   return String(s || '')
+    .replace(/[\uFF01-\uFF5E]+/g, part => part.normalize('NFKC'))
     .toLowerCase()
     .replace(/(\d),(?=\d)/g, '$1')
     .replace(/[×✕х]/g, 'x')
@@ -225,6 +226,10 @@ export function fixedSearchTerm(raw: string): boolean {
 
 function tokens(q: string): string[] {
   return normalize(q)
+    .replace(/[‐‑‒–—−]/g, '-')
+    .replace(/\b([a-z]{2,4}\d{2,4})\s+(?=[a-z]\d[a-z0-9]{3,}\b)/g, '$1')
+    .replace(/\b([a-z]{2,}[a-z0-9]*)\s*-\s*(?=[a-z0-9]*\d)/g, '$1-')
+    .replace(/(무풍|인버터|비스포크)(?=에어컨|냉장고|세탁기|건조기)/g, '$1 ')
     .replace(/(\d)\s+(?=인치|리터|등급|킬로|키로|kg\b|mm\b|도어|만원|만 원)/g, '$1')
     .replace(/(\d)만 원/g, '$1만원')
     .replace(/(\d+(?:인치|리터|등급|도어|kg|mm))(?=tv|티비|냉장고|세탁기|건조기)/g, '$1 ')

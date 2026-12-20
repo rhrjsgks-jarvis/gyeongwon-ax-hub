@@ -68,3 +68,11 @@
   .shortcuts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
   .shortcuts button,.consult .shortcuts a {background:#edf4ff;color:#1428a0;padding:12px 4px}
 }
+
+.guide{margin:12px 0;display:grid;gap:8px;font-size:13.5px;min-width:0;overflow-wrap:anywhere}
+.guide input,.guide button,.guide select{font:inherit;border:1px solid #bacbe4;border-radius:10px;background:white;color:#1428a0;padding:10px;min-width:0;max-width:100%}
+.guide button,.guide select{cursor:pointer}
+.guide button[aria-pressed=true]{background:#1548ba;color:white}
+
+.guide :focus-visible{outline:3px solid #2164d8;outline-offset:2px}
+.guide input{font-size:15px}

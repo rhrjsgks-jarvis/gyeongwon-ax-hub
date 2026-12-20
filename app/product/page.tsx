@@ -1,4 +1,8 @@
+import ConsultTray from '@/components/ConsultTray'
 import Link from 'next/link'
+import extra from '@/public/compare-photos/sources.json'
+import InstallCheck from './InstallCheck'
+import SpecFinder from './SpecFinder'
 import photos from '@/lib/productPhotos.json'
 import Icon, { type IconName } from '@/components/Icon'
 import { productFor } from '@/lib/productData'
@@ -43,7 +47,10 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
     </section></div>
   )
   const { e, d, spec, cat, accessory, warranty, terms, install, care, fee, notices } = data
-  const photo = Object.prototype.hasOwnProperty.call(photos, e.title) ? photos[e.title as keyof typeof photos] : null
+  const original = Object.prototype.hasOwnProperty.call(photos, e.title) ? photos[e.title as keyof typeof photos] : null
+  const other = Object.prototype.hasOwnProperty.call(extra,e.title) ? extra[e.title as keyof typeof extra] : null
+  const photo = original || (other?.source.startsWith('https://www.samsung.com/sec/') ? {...other,alt:e.title} : null)
+  const directory = original ? '/product-photos/' : '/compare-photos/'
   const primary = spec.filter(([key]) => /용량|색상|컬러|크기|에너지|등급|W.*H.*D|화면 크기|사이즈|규격|치수/i.test(key)).slice(0, 4)
   const summary = primary.length ? primary : spec.slice(0, 3)
   const more = spec.filter(row => !summary.includes(row))
@@ -57,9 +64,12 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
         <div className={s.actions}>
           {data.ownHref && <Link prefetch={false} href={data.ownHref}>당사제품 비교</Link>}
           {data.rivalHref && <Link prefetch={false} href={data.rivalHref}>타사비교</Link>}
+          {data.rivalHref && <Link prefetch={false} href={data.rivalHref+'&quote=1'}>비교 견적 입력</Link>}
+          {!!install.length && <a href="#part1">설치 조건 확인</a>}
           <Link href={e.href}>모델파인더에서 열기 →</Link>
         </div>
       </header>
+      <ConsultTray model={e.title} />
       <nav aria-label="상세 항목">
         {['주요 사양','설치환경','설치비','AS 보증','구독 케어'].map((label, i) =>
           <a key={label} href={'#part' + i}>{label}</a>)}
@@ -68,8 +78,8 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
         <Heading label="주요 사양" icon="finder" source="lineup" />
         <div className={photo ? s.visualSpecs : undefined}>
           {photo && <figure className={s.photo}>
-            <a href={'/product-photos/' + photo.file} target="_blank" rel="noopener noreferrer" aria-label={e.title + ' 제품 사진 확대'}>
-              <img src={'/product-photos/' + photo.file} width={220} height={220} alt={photo.alt} />
+            <a href={directory + photo.file} target="_blank" rel="noopener noreferrer" aria-label={e.title + ' 제품 사진 확대'}>
+              <img src={directory + photo.file} width={220} height={220} alt={photo.alt} />
             </a>
             <figcaption><a href={photo.source} target="_blank" rel="noopener noreferrer">삼성전자 제품 정보 ↗</a></figcaption>
           </figure>}
@@ -81,7 +91,7 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
         {!!d?.on?.length && <p><strong>지원 기능</strong>　{d.on.join(' · ')}</p>}
         {!!d?.off?.length && <p><strong>미지원</strong>　{d.off.join(' · ')}</p>}
         {d?.note && <p>{d.note}</p>}
-        {!!more.length && <details><summary>나머지 사양 {more.length}개 보기</summary><Rows rows={more} /></details>}
+        {!!more.length && <details><summary>나머지 사양 {more.length}개 보기</summary><SpecFinder key={e.title} rows={more.map(row=>row.map(clean))} /></details>}
       </section>
       <p className={s.notice}>{accessory ? '액세서리는 본체와 적용 조건이 다릅니다. 원문에서 별도 확인하세요.' :
         '아래는 품목별 참고 자료입니다. 설치 방식, 구매 시점, 가입 상품에 따라 달라질 수 있습니다.'}</p>
@@ -94,7 +104,7 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
             <details key={x.href} open={install.length === 1}>
               <summary>{x.title}</summary>
               <Rows rows={x.space.slice(0, 3)} />
-              {!!x.checks.length && <p>{x.checks[0]}</p>}
+              {!!x.checks.length && <InstallCheck key={e.title+x.href} checks={x.checks} />}
               <Link href={x.href}>전체 설치 조건 확인 →</Link>
             </details>
           ))}
@@ -119,6 +129,16 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
         </section>
         <section id="part3">
           <Heading icon="warranty" label="AS 보증" source="as-warranty" />
+          <details>
+            <summary>삼성케어플러스 · 서비스 상담</summary>
+            <p>어떤 도움이 필요하신가요? 모델명과 구매일, 가입한 서비스명을 먼저 확인하세요.</p>
+            <div className={s.guide}>
+              <Link href={warranty?.href || '/as'}>고장·수리 → 보증기간과 제외 조건</Link>
+              <Link href="/as?fs=careplus">가전·TV 케어플러스 → 유료 서비스와 이전설치</Link>
+              <a href="#part4">구독 관리 → 품목별 케어 범위</a>
+            </div>
+            <p>가전·TV 기준은 모바일에 적용하지 마세요. 가입 가능 여부와 본인 부담금은 해당 모델의 계약 조건을 확인한 뒤 안내하세요.</p>
+          </details>
           {warranty ? <>
             <h3>{warranty.sub}</h3>
             <p>{warranty.title} 기준</p>
