@@ -97,13 +97,13 @@
   .choices button {scroll-margin-bottom:140px}
 }
 
-.actions {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 18px}
+.actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 18px}
 .actions a,.actions button {min-height:46px;display:flex;gap:6px;justify-content:center;align-items:center;font-weight:700;font-size:15px;border:1px solid #dbe4f4;border-radius:10px;color:#1428a0;background:white}
 .actions a {background:#e7efff;border-color:#d0e0ff}
 .actions a:hover,.actions button:hover {border-color:#1428a0}
 .heading {scroll-margin-top:76px}
 .terms a {display:inline-flex;align-items:center;min-height:36px}
-@media(max-width:420px){.actions a,.actions button {font-size:13.5px}}
+@media(max-width:450px){.actions a,.actions button {font-size:12px;gap:3px;flex-direction:column;padding:6px 0}}
 @media(max-width:350px){.actions a,.actions button {font-size:12px;gap:4px}}
 
 .fitStart{display:flex;margin-top:12px;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:12px 14px;background:#1428a0;color:white;font-weight:700;font-size:13.5px;border-radius:10px;margin-bottom:10px}

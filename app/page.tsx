@@ -778,6 +778,7 @@ export default function Home() {
       </Link>
       <nav aria-label="상담 도구 이동" className={styles.actions}>
         <Link href="/compare"><Icon name="compare" size={18} />타사비교 · 견적</Link>
+        <Link href="/quote" prefetch={false}><Icon name="ruler" size={18} />실구매가 계산</Link>
         <button type="button" onClick={() => {
           chooseFilter('전체')
           requestAnimationFrame(() => {

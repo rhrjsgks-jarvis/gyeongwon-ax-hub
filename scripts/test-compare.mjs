@@ -1992,6 +1992,39 @@ function resetUrlTabInputs() {
     form.reset();
     console.log('[52] 상담 시작 유형, 오타 후보 및 상담 연습 검증');
   }
+  {
+    const win = new JSDOM(testHtml, { runScripts: 'dangerously', url: 'https://example.com/?checkout=1',
+      beforeParse(w) { w.scrollTo = () => {}; w.confirm = () => true; w.Element.prototype.scrollIntoView = () => {}; }
+    }).window;
+    const root = win.document.getElementById('deal');
+    const set = (name, value, index = 0) => {
+      const f = root.querySelectorAll('[data-deal="' + name + '"]')[index];
+      f.value = value;
+      f.dispatchEvent(new win.Event(f.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+    };
+    const quote = () => root.querySelector('#deal-export textarea')?.value || '';
+    assertTrue(!root.hidden, '실구매가 전용 화면');
+    set('sale', '2,000,000'); set('discount', 100000); set('used', 50000);
+    set('fee', 30000); set('card', 80000); set('earned', 40000);
+    assertTrue(quote().includes('예상 결제액 1,880,000원') && quote().includes('부담액 1,800,000원') && quote().includes('40,000P'), '결제액과 카드, 적립 분리');
+    for (const bad of ['-1', '1,23', '3000000']) {
+      set('discount', bad);
+      assertEq(quote(), '', '잘못된 할인 견적 방지');
+    }
+    set('discount', 100000);
+    root.querySelector('#deal-add').click();
+    assertEq(quote(), '', '추가 제품 가격 누락');
+    set('sale', 1000000, 1); set('bundle', 100000);
+    assertTrue(quote().includes('예상 결제액 2,780,000원') && quote().includes('부담액 2,700,000원'), '패키지 할인 한 번 적용');
+    set('rival', root.querySelector('[data-deal="rival"]').options[1].value);
+    assertTrue(!!quote(), '경쟁사 가격 보류');
+    set('other-sale', 3000000);
+    assertTrue(root.textContent.includes('220,000원') && !quote().includes('경쟁사'), '경쟁사 차액은 상담에만 표시');
+    set('plan-monthly', 250000); set('plan-months', 12);
+    assertTrue(quote().includes('3,000,000원'), '할부 총액');
+    win.close();
+    console.log('[53] 실구매가, 패키지, 비교 및 견적 검증');
+  }
   console.log('[21] 전체 추천 순서 · 제품 유형 · 출고가 처리 검사 완료');
   console.log(ok ? 'ALL PASS' : 'SOME FAILED');
   process.exit(ok ? 0 : 1);
