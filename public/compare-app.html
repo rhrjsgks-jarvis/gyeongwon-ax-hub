@@ -541,6 +541,23 @@ footer{text-align:center;padding:22px 20px;font-size:12px;color:#9ca3af;}
 #ask-coach{border-top:1px solid #cbd8ec;padding-top:10px}
 #ask-coach p{margin:6px 0}
 #fit-form{margin-block:12px}
+#fit-result .fit-coach{border-bottom:1px solid #d4e0ef;padding:6px 0}
+#fit-result .fit-coach summary{padding:10px 0}
+#fit-result .fit-coach canvas{display:block;width:100%;max-width:620px;margin:10px auto;border:1px solid #d4e0ef}
+#fit-result .fit-brief{scroll-margin-top:18px}
+#fit-result .fit-brief p{font-size:15px;line-height:1.7}
+#fit-result button{margin-right:5px}
+#fit-result table button{margin-right:0}
+#fit-form input,#fit-form select{min-height:42px}
+@media(max-width:540px){#fit-form input,#fit-form select{font-size:15px}}
+
+.fit-query{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;margin-bottom:10px}
+.fit-query label,.fit-query p{grid-column:1/-1}
+#fit-parsed:empty{display:none}
+#fit-result .fit-brief{background:#edf4ff;border-radius:14px;padding:14px;color:#1428a0}
+.fit-brief strong{display:block}
+#fit-result .fit-brief button,#fit-apply{background:#1428a0;color:white}
+#fit-result button:focus-visible,#fit-form :focus-visible{outline:3px solid #2462db;outline-offset:2px}
 .fit-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr));gap:6px 12px}
 #fit-desk :is(input,select,textarea){box-sizing:border-box;background:white;color:#1428a0}
 #fit-form button[type=submit],#fit-result button[aria-pressed=true]{background:#1428a0;color:white}
@@ -794,6 +811,12 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
 <details id="fit-desk" class="consult-extra">
  <summary>고객 맞춤 상담 시작</summary>
  <form id="fit-form" autocomplete="off">
+  <div class="fit-query">
+   <label for="fit-ask">고객의 말씀으로 조건 찾기</label>
+   <input type="search" id="fit-ask" maxlength="160" placeholder="예) 4인 가족 냉장고 300만원 이하 폭 95cm">
+   <button type="button" id="fit-apply">조건 적용</button>
+   <p role="status" id="fit-parsed"></p>
+  </div>
   <div class="fit-fields">
    <label>품목<select name="kind"><option>냉장고</option><option>스마트폰</option><option>노트북</option><option>청소기</option><option>로봇청소기</option><option>공기청정기</option><option>에어드레서</option><option>TV</option><option>에어컨</option><option>김치냉장고</option><option>세탁기·콤보</option><option>식기세척기</option></select></label>
    <label>경쟁사 모델 (선택)<input name="rival" type="search" autocapitalize="off" placeholder="예) M876GBB231" maxlength="100"></label>
@@ -3499,18 +3522,18 @@ const referencePrices = {
  ],
  "BESPOKE AI 콤보 프리히트 7인치 LCD (세탁25+건조20kg) WD90H25AHS": [
   4299000,
-  "https://www.samsung.com/sec/search/searchMain/?searchvalue=WD90H25AHS",
-  "삼성 기준가 · 2026.08"
+  "https://www.samsung.com/sec/laundry-combo/combo-wd90h25ahs-d2c/WD90H25AHS/",
+  "삼성 기준가 · 2026.12"
  ],
  "BESPOKE AI 콤보 프리히트 기본형 (세탁25+건조20kg) WD90H25BHY": [
   4099000,
-  "https://www.samsung.com/sec/search/searchMain/?searchvalue=WD90H25BHY",
-  "삼성 기준가 · 2026.08"
+  "https://www.samsung.com/sec/laundry-combo/combo-wd90h25bhy-d2c/WD90H25BHY/",
+  "삼성 기준가 · 2026.12"
  ],
  "BESPOKE 그랑데 AI 세탁기 (21kg) WF21CB6650BW": [
   1319000,
-  "https://www.samsung.com/sec/search/searchMain/?searchvalue=WF21CB6650BW",
-  "삼성 기준가 · 2026.08"
+  "https://www.samsung.com/sec/washing-machines/wf21cb6650bw-d2c/WF21CB6650BW/",
+  "삼성 기준가 · 2026.12"
  ],
  "트롬 AI 오브제컬렉션 워시콤보 (세탁25+건조21kg) FC2521SX6C": [
   5191000,
@@ -3614,13 +3637,13 @@ const referencePrices = {
  ],
  "BESPOKE AI 콤보 프리히트 7인치 LCD (일체형, 세탁25+건조20kg) WD90H25AHS": [
   4299000,
-  "https://www.samsung.com/sec/search/searchMain/?searchvalue=WD90H25AHS",
-  "삼성 기준가 · 2026.08"
+  "https://www.samsung.com/sec/laundry-combo/combo-wd90h25ahs-d2c/WD90H25AHS/",
+  "삼성 기준가 · 2026.12"
  ],
  "BESPOKE AI 콤보 프리히트 기본형 (일체형, 세탁25+건조20kg) WD90H25BHY": [
   4099000,
-  "https://www.samsung.com/sec/search/searchMain/?searchvalue=WD90H25BHY",
-  "삼성 기준가 · 2026.08"
+  "https://www.samsung.com/sec/laundry-combo/combo-wd90h25bhy-d2c/WD90H25BHY/",
+  "삼성 기준가 · 2026.12"
  ],
  "LG 트롬 AI 오브제컬렉션 워시콤보 (일체형, 세탁25+건조21kg) FC2521SX6C": [
   5191000,
@@ -3699,8 +3722,8 @@ const referencePrices = {
  ],
  "블루스카이 5500 (60㎡) AP70F06103RVD": [
   579000,
-  "https://www.samsung.com/sec/search/searchMain/?searchvalue=AP70F06103RVD",
-  "삼성 기준가 · 2026.08"
+  "https://www.samsung.com/sec/air-cleaner/air-purifier-ap70f06103rd-d2c/AP70F06103RVD/",
+  "삼성 기준가 · 2026.12"
  ],
  "블루스카이 3100 (33㎡) AP70F03102RVD": [
   319000,
@@ -6137,6 +6160,21 @@ function bindProductPhotos(sam,comp){
  panel.ontoggle=()=>{if(panel.open)drawProductPhotos(box,sam,comp,true)};
  if(panel.open)panel.ontoggle();
 }
+const reviewedFields={
+ WD90H25AHS:'세탁 25kg · 건조 20kg · 기준가',WD90H25BHY:'세탁 25kg · 건조 20kg · 기준가',
+ WF21CB6650BW:'세탁 21kg · 기준가',AP70F06103RVD:'60㎡ · 기준가',
+ RM90H91B1W:'864L · 기준가',RM70F90M1GD:'902L · 기준가',RS84DB5002CW:'852L · 기준가',
+ DF90H24R5C:'5~9벌 · 기준가',AP90H10198UDD:'100㎡ · 기준가',RK70F49F1DD:'490L · 기준가',
+ AR60F11D11WT:'34.1㎡ · 기준가',AF90H17D38EN:'56.9㎡ · 단품 가격 미확인',
+ 'Galaxy S26':'6.3형 · 4300mAh',S834MEE111:'832L'
+};
+function reviewLabel(m){
+ const rec=!m.custom&&manufacturerRecords[m.name];
+ const checked=rec&&reviewedFields[rec[1]];
+ if(checked)return '공식 대조 2026.12.21 · '+checked;
+ if(rec)return '제조사 링크 등록 · 최종 확인일 미기록';
+ return '제조사 원문 재확인 필요 · 확인일 미기록';
+}
 function showQuality(sam,comp){
  const pair=[sam,comp];
  const known=pair.filter(m=>!m.custom&&manufacturerRecords[m.name]).length;
@@ -6147,7 +6185,7 @@ function showQuality(sam,comp){
  const box=document.getElementById('data-notes');box.replaceChildren();
  for(const [i,model] of pair.entries()){
   const r=inspected[i],p=document.createElement('p');
-  p.textContent=r.name+' · '+(r.verify?'세부 모델 확인 필요 · ':'')+(r.priceOK?'출고가 출처 등록':'출고가 출처 확인 필요')+' / '+([['추가 확인',r.missing],['시험 조건 확인',r.conditional],['미공개',r.unpublished],['없음·비대상',r.excluded]].filter(([,v])=>v.length).map(([k,v])=>k+' · '+v.join(', ')).join(' / ')||'등록 사양 공란 없음');
+  p.textContent=r.name+' · '+reviewLabel(model)+' · '+(r.verify?'세부 모델 확인 필요 · ':'')+(r.priceOK?'출고가 출처 등록':'출고가 출처 확인 필요')+' / '+([['추가 확인',r.missing],['시험 조건 확인',r.conditional],['미공개',r.unpublished],['없음·비대상',r.excluded]].filter(([,v])=>v.length).map(([k,v])=>k+' · '+v.join(', ')).join(' / ')||'등록 사양 공란 없음');
   if(!model.custom)provenance(p,model);
   const record=manufacturerRecords[model.name];
   if(record&&!model.custom){
@@ -8242,6 +8280,7 @@ function showModels(k,rows,choose,labels){
      return v==null?'미확인':v===0?'해당 없음':v+it.unit;
    })]);
  }
+ add(['대조 범위',...rows.map(reviewLabel)]);
  add(['가격 기준',...rows.map(m=>price(m)[2])]);
  if(rows.some(m=>launchPrices[m.name]&&referencePrices[m.name]))add(['출고가',...rows.map(m=>launchPrices[m.name]?money(launchPrices[m.name][0]):'미확인')]);
  add(['근거',...rows.map(m=>{
@@ -8250,7 +8289,7 @@ function showModels(k,rows,choose,labels){
  })]);
  out.append(table);
 }
-function evidence(k,m,rival){
+function closest(k,m,rival){
  const matches=[];
  for(const [brand,models] of Object.entries(DB[k].competitors)){
    for(const c of models){
@@ -8260,6 +8299,9 @@ function evidence(k,m,rival){
    }
  }
  const best=rival?matches.find(x=>x.c===rival.model):matches.sort((a,b)=>a.fit.distance-b.fit.distance)[0];
+ return best;
+}
+function evidence(k,m,best){
  if(!best)return '비교 조건이 맞는 타사 모델이 없어 우위 판단을 보류합니다.';
  const {brand,c}=best;
  const facts=[];
@@ -8298,6 +8340,63 @@ function conversation(p,m){
  '구매 희망':'설치 공간과 추가 비용을 확인한 뒤 최종 견적을 같이 보실까요?'
  })[p.reply];
 }
+const demos={
+ 냉장고:'문을 열어 자주 꺼내는 식품의 높이에 손을 뻗어 보세요. 큰 용기가 들어갈 선반과 서랍을 확인합니다.',
+ 김치냉장고:'빈 김치통을 꺼냈다가 넣어 보세요. 손잡이를 잡을 공간과 서랍이 열리는 깊이를 확인합니다.',
+ TV:'같은 영상과 화면 모드를 맞춘 뒤 평소 시청 거리에서 자막과 빠른 장면을 번갈아 확인합니다.',
+ 스마트폰:'전시용 샘플 사진으로 확대와 편집을 해 보세요. 한 손으로 자주 쓰는 버튼에 닿는지 확인합니다.',
+ 노트북:'전시용 문서에 한 줄을 입력하고 두 창을 나란히 띄워 글자 크기와 키 간격을 확인합니다.',
+ 청소기:'전시용 브러시를 장착한 상태에서 손목 부담과 방향 전환을 직접 확인합니다.',
+ 로봇청소기:'도크의 물통과 먼지통 위치를 보여드리고 가구 아래 높이와 도크 앞 공간을 확인합니다.',
+ 에어컨:'전시용 리모컨에서 온도와 바람 조절 위치를 찾아보세요. 실내기와 배관 위치도 확인합니다.',
+ 에어드레서:'빈 옷걸이에 외투를 걸어 길이와 간격을 확인하고 자주 쓸 코스를 찾아봅니다.',
+ 공기청정기:'전시 제품의 표시창과 필터 점검 위치를 살펴보고 흡입구 주변 공간을 확인합니다.',
+ '세탁기·콤보':'도어를 열어 세탁물을 꺼낼 때의 깊이를 확인하고 세탁과 건조 코스의 용량을 구분해 안내합니다.',
+ 식기세척기:'빈 바구니를 당겨 큰 접시와 냄비를 놓을 위치를 확인하고 문을 열 때 필요한 공간을 안내합니다.'
+};
+function related(p,m){
+ const k=p.kind;
+ const choices={냉장고:'김치냉장고',김치냉장고:'냉장고',식기세척기:'냉장고','세탁기·콤보':'에어드레서',에어드레서:'세탁기·콤보',TV:'공기청정기',청소기:'로봇청소기',로봇청소기:'청소기',에어컨:'공기청정기',공기청정기:'에어컨',스마트폰:'노트북',노트북:'스마트폰'};
+ const kind=choices[k];
+ if(p.bundle!=='단품')return '선택한 묶음 구성을 먼저 확인하세요. 중복 구매 방지를 위해 단품 상담에서만 별도 후보를 안내합니다.';
+ const alt=available(kind)[0];
+ if(!alt)return '현재 참고 금액이 확인된 후보가 없습니다.';
+ return kind+'도 필요하신가요? '+benefit(kind,alt)+'\n'+alt.name+' · '+money(amount(alt))+' · '+price(alt)[2]+'\n두 제품 참고 합계 '+money(amount(m)+amount(alt))+' · 별도 선택 항목입니다. 예산과 설치 조건을 따로 확인하세요.';
+}
+function upgrade(p,m,rows){
+ const k=p.kind;
+ const score=x=>({B:1,S:2,P:3})[x.grade]||0;
+ const candidates=rows.filter(x=>score(m)>0&&score(x)>score(m)&&amount(x)>amount(m)&&
+   modelType(k,x)===modelType(k,m)&&!matchDistance(k,m,x,'spec').packageMismatch&&
+   (!p.total||p.bundle==='단품'||bundle(p,x,true)));
+ for(const alt of candidates.sort((a,b)=>amount(a)-amount(b))){
+   const gain=DB[k].specItems.find(t=>[mainKey(k),'dry','eGrade','weight','hz','storage','ram','bat'].includes(t.key)&&
+     Number.isFinite(m.specs[t.key])&&Number.isFinite(alt.specs[t.key])&&m.specs[t.key]>0&&alt.specs[t.key]>0&&
+     (t.better==='high'?alt.specs[t.key]>m.specs[t.key]:t.better==='low'&&alt.specs[t.key]<m.specs[t.key]));
+   if(!gain)continue;
+   return alt.name+' · '+money(amount(alt))+' · '+price(alt)[2]+'\n등록 금액 차이 '+money(amount(alt)-amount(m))+' · '+gain.label+' '+m.specs[gain.key]+gain.unit+' → '+alt.specs[gain.key]+gain.unit+'\n이 차이가 평소 사용에 도움이 될까요? 가격 기준과 실제 구매 조건도 함께 확인해 드릴게요.';
+ }
+ return '입력 조건에서 더 높은 등급과 사양 개선을 함께 확인한 후보가 없습니다. 현재 모델의 필요 기능부터 확인하세요.';
+}
+function rivalTalk(pair,proof){
+ if(!pair)return '같은 규격의 제품인지 먼저 확인하고, 확인 전에는 우위 표현을 보류하세요.';
+ const questions={
+ LG:'기존 LG 제품과 함께 쓰던 기능 중 꼭 유지할 기능이 있나요? 연동 범위를 먼저 확인할게요.',
+ 애플:'아이폰에서 옮길 때 꼭 필요한 앱과 시계가 있나요? 호환 여부와 데이터 이전 범위를 확인할게요.',
+ 다이슨:'주로 쓰는 브러시와 청소 시간을 알려주세요. 같은 바닥에서 무게와 조작감을 비교해 보시죠.',
+ TCL:'시청 거리와 게임기 연결이 중요하신가요? 같은 영상 모드에서 움직임을 보시죠.',
+ 하이센스:'밝은 거실에서 많이 보시나요? 같은 장면에서 빛 반사와 자막 가독성을 확인해 보시죠.',
+ 로보락:'직배수와 물통 관리 중 어느 쪽을 원하세요? 도크 설치 조건부터 맞춰 보겠습니다.',
+ 드리미:'가구 아래 높이와 문턱이 어느 정도인가요? 통과 가능한 조건을 먼저 볼게요.',
+ 에코백스:'물걸레 관리가 중요하신가요? 도크 청소와 소모품 교체 방법을 함께 살펴보시죠.'
+ };
+ return pair.brand+' 선호 고객 · '+(questions[pair.brand]||'계속 쓰고 싶은 기능을 알려주세요.')+' '+(proof.includes('타사 우위')?'경쟁 제품이 앞서는 항목도 함께 안내하세요.':'확인된 사양 범위에서만 차이를 설명하세요.');
+}
+function coaching(title,text){
+ const details=document.createElement('details'),head=document.createElement('summary'),body=document.createElement('p');
+ details.className='fit-coach';head.textContent=title;body.textContent=text;details.append(head,body);out.append(details);
+ return details;
+}
 function respond(p,m,rows,proof){
  if(p.reply==='가격 부담'){
    const alt=rows.filter(x=>amount(x)<amount(m)).sort((a,b)=>amount(a)-amount(b))[0];
@@ -8331,6 +8430,87 @@ function bundle(p,m,checkOnly=false){
  if(best.sum>cheapest.sum)lines.push('절약 대안 · '+money(best.sum-cheapest.sum)+' 절감',...describe(cheapest),'대안 합계 '+money(cheapest.sum));
  lines.push('추가 품목별 설치 공간과 조합 가능 여부는 따로 확인하세요.');
  return lines.join('\n');
+}
+function proposal(p,m,pair){
+ const host=coaching('사진 비교 제안서 만들기','선택한 제품과 비교 가능한 타사 모델을 한 장으로 정리합니다. 등록된 사진만 표시합니다.');
+ let built=false;
+ host.ontoggle=async()=>{
+   if(!host.open||built)return;
+   built=true;
+   const pairs=[['삼성',m],...(pair?[[pair.brand,pair.c]]:[])];
+   const canvas=document.createElement('canvas');
+   canvas.width=1080;canvas.height=1420;
+   const ctx=canvas.getContext('2d');
+   if(!ctx){host.append('이 환경에서는 요약 저장을 이용하세요.');return}
+   const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+   function text(value,x,y,size,bold=false,color='#142643',max=940){
+     ctx.font=(bold?'700 ':'400 ')+size+'px "Malgun Gothic", sans-serif';
+     ctx.fillStyle=color;ctx.fillText(value,x,y,max);
+   }
+   rect(0,0,1080,1420,'#fff');
+   rect(0,0,1080,174,'#102e86');
+   text('제품 상담 제안서',58,62,29,false,'#dbe8ff');
+   text(p.kind+'  /  '+(pair?'주요 사양 비교':'제품 요약'),58,130,48,true,'white');
+   text(new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}),785,64,27,false,'white',238);
+   const cell=pair?480:960;
+   await Promise.all(pairs.map(async([brand,item],i)=>{
+     const x=60+i*cell,rec=manufacturerRecords[item.name];
+     const file=rec&&photoFiles[rec[1]];
+     text(brand,x,234,33,true,'#1428a0',cell-26);
+     let loaded=false;
+     if(file){
+       const img=new Image();img.src='./compare-photos/'+file;
+       try{
+         await img.decode();
+         const r=Math.min((cell-44)/img.naturalWidth,290/img.naturalHeight);
+         const w=img.naturalWidth*r,h=img.naturalHeight*r;
+         ctx.drawImage(img,x+(cell-w)/2,402-h/2,w,h);loaded=true;
+       }catch{}
+     }
+     if(!loaded){
+       rect(x,277,cell-26,245,'#f1f5fb');
+       const main=metric(p.kind),value=specValue(item,main.key);
+       text(main.label,x+22,336,26,false,'#38516e',cell-72);
+       text(knownSpec(value)?value+main.unit:'미확인',x+22,417,60,true,'#1428a0',cell-72);
+       text('등록 사진 없음',x+22,487,23,false,'#586a85');
+     }
+     const code=rec?.[1]||item.name.match(/[A-Z][A-Z0-9-]{5,}(?=[), ]|$)/)?.[0]||item.name;
+     text(code,x,603,32,true,'#112749',cell-24);
+     text(item.name===code?brand+' '+p.kind:item.name.replace(code,'').replace('()','').trim(),x,651,23,false,'#375577',cell-18);
+   }));
+   const specs=DB[p.kind].specItems.filter(t=>t.key!=='price'&&t.key!=='noise'&&t.key!=='as'&&pairs.some(([,v])=>knownSpec(specValue(v,t.key)))).slice(0,6);
+   specs.forEach((it,i)=>{
+     const y=704+i*69;
+     rect(56,y,968,67,i%2?'#fff':'#eff4fc');
+     text(it.label+(it.unit==='mm'?' mm':''),76,y+44,24,true,'#354e75',237);
+     pairs.forEach(([,item],j)=>{
+       const v=specValue(item,it.key);
+       text(knownSpec(v)?String(v)+(typeof v==='number'?it.unit:''):'미확인',338+344*j,y+44,26,true,'#162f62',pair?310:645);
+     });
+   });
+   rect(56,1144,968,2,'#cad8ef');
+   text('삼성 참고 금액   '+money(amount(m)),60,1204,36,true,'#1428a0');
+   text(price(m)[2],60,1251,25);
+   text('등록 자료 기준입니다. 판매가·설치 조건·혜택은 구매 전에 확인하세요.',60,1321,25);
+   text('모델 구성과 측정 조건에 따라 수치가 달라질 수 있습니다.',60,1365,23,false,'#536683');
+   if(!host.isConnected)return;
+   canvas.setAttribute('role','img');canvas.setAttribute('aria-label',pairs.map(x=>x[1].name).join(' 및 ')+' 상담 제안서');
+   host.append(canvas);
+   canvas.toBlob(blob=>{
+     if(!blob||!host.isConnected){host.append('이미지를 만들 수 없습니다. 요약 저장을 이용하세요.');return}
+     const name='삼성-'+p.kind+'-제안서.png';
+     host.append(button('제안서 이미지 저장',()=>{
+       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+       setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+     }));
+     if(typeof File==='undefined')return;
+     const file=new File([blob],name,{type:'image/png'});
+     if(navigator.canShare?.({files:[file]}))host.append(button('제안서 공유',async()=>{
+       try{await navigator.share({files:[file]})}
+       catch(err){if(err.name!=='AbortError')host.append('이미지를 저장한 뒤 공유하세요.')}
+     }));
+   },'image/png');
+ };
 }
 function summary(p,m,plan){
  const sheet=document.createElement('textarea');
@@ -8381,12 +8561,58 @@ function updateKind(){
  purpose.options[3].disabled=!canMeasure;
  if(!canMeasure&&purpose.selectedIndex===3)purpose.selectedIndex=0;
 }
-form.oninput=clear;
+const ask=document.getElementById('fit-ask'),parsed=document.getElementById('fit-parsed');
+const aliases=[
+ ['김치냉장고',/김치냉장고|김치플러스/],['로봇청소기',/로봇청소기|로청/],
+ ['세탁기·콤보',/세탁기|콤보/],['스마트폰',/스마트폰|휴대폰|갤럭시s|아이폰/],
+ ['노트북',/노트북|갤럭시북/],['TV',/티비|텔레비전|tv/],
+ ['에어드레서',/에어드레서|의류관리기/],['식기세척기',/식기세척기|식세기/],
+ ['에어컨',/에어컨|무풍/],['공기청정기',/공기청정기|공청기/],
+ ['냉장고',/냉장고/],['청소기',/청소기/]
+];
+function applyQuery(){
+ const q=ask.value.normalize('NFKC').toLowerCase().replace(/[\s,]/g,'');
+ const family=q.match(/(\d+)(?:인가족|인가구|명가족|명가구|식구|인이상|인(?!치|용))/);
+ const amounts=[...q.matchAll(/(\d+(?:\.\d+)?)(만원?|원)/g)];
+ const size=q.match(/(?:폭|너비|가로)(\d+(?:\.\d+)?)(cm|mm|센티|밀리)/);
+ const plan=q.match(/신혼|입주|이사/)?.[0]||'단품';
+ const kind=aliases.find(([,re])=>re.test(q))?.[0];
+ const fields=form.elements;
+ const reject=text=>{parsed.textContent=text;clear();return false};
+ if(kind&&aliases.some(([other,re])=>other!==kind&&re.test(q.replace(/김치냉장고|로봇청소기/g,'')))){
+   return reject('품목을 하나만 입력하고 함께 구매할 구성은 아래에서 선택하세요.');
+ }
+ if(!kind)return reject('품목을 함께 말씀해 주세요. 예시로 냉장고, TV, 노트북이 있습니다.');
+ if(/(?:폭|너비|가로)/.test(q)&&!size)return reject('설치 폭은 95cm 또는 950mm처럼 단위까지 입력하세요.');
+ if(amounts.length>1||/이상|부터|초과|미만|[~～]/.test(q.replace(/\d+인이상/g,'')))return reject('가격 범위는 단품 또는 묶음 예산에 상한을 직접 입력하세요.');
+ const value=amounts[0];
+ if(!value&&/예산|이하|만[원]|원대/.test(q)||/만원?대|이상가격/.test(q))return reject('예산 상한을 300만원처럼 입력하세요.');
+ const limit=value?Number(value[1])/(value[2]==='원'?10000:1):0;
+ if(value&&(!Number.isInteger(limit)||limit<1||limit>99999)||/천만|백만|억/.test(q))return reject('예산은 300만원처럼 만원 단위의 숫자로 적어 주세요.');
+ const space=size?Number(size[1])*(/cm|센티/.test(size[2])?10:1):0;
+ if(size&&(!Number.isInteger(space)||space<1||space>99999||!available(kind).some(width)))return reject('폭을 비교할 수 없습니다. 제품 상세에서 규격을 확인하세요.');
+ const group=family?(+family[1]>=3?'3인 이상':'1~2인'):'미정';
+ const purpose=/저렴|저가|가성비|싼|저가형/.test(q)?'낮은 참고가':/대용량|큰용량|큰화면/.test(q)?'큰 용량':'가구 구성 참고';
+ clear();fields.kind.value=kind;updateKind();
+ fields.rival.value='';fields.family.value=group;fields.purpose.value=purpose;
+ fields.bundle.value=plan;fields.space.value=space||'';
+ fields.limit.value=plan==='단품'?limit||'':'';
+ fields.total.value=plan!=='단품'?limit||'':'';
+ fields.reply.value=/비싸|가격부담/.test(q)?'가격 부담':'결정 보류';
+ pending=false;parsed.textContent='적용한 조건 · '+[kind,group==='미정'?'':group,plan,limit?limit+'만원 이하':'예산 제한 없음',space?'폭 '+space+'mm':'',fields.purpose.selectedOptions[0].textContent].filter(Boolean).join(' · ')+' — 아래 입력값을 확인하세요.';
+ return true;
+}
+document.getElementById('fit-apply').onclick=applyQuery;
+ask.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(applyQuery())form.requestSubmit()}};
+let pending=false;
+ask.addEventListener('input',()=>{pending=true});
+form.oninput=()=>{parsed.textContent='';clear()};
 form.elements.kind.onchange=()=>{clear();form.elements.rival.value='';updateKind()};
 updateKind();
-form.onreset=()=>{clear();setTimeout(updateKind,0)};
+form.onreset=()=>{pending=false;parsed.textContent='';clear();setTimeout(updateKind,0)};
 form.onsubmit=e=>{
  e.preventDefault();clear();
+ if(pending&&ask.value.trim()&&!applyQuery())return;
  const p=Object.fromEntries(new FormData(form)),k=p.kind;
  let rows=eligible(k,p.limit*10000,Number(p.space));
  let rival=null;
@@ -8410,9 +8636,27 @@ form.onsubmit=e=>{
  const order=rival&&p.purpose==='가구 구성 참고'?'타사 사양 유사도':ranking(k,rows,p);
  const packageBudget=p.bundle!=='단품'&&Number(p.total)*10000;
  const {result,labels}=tiers(rows,packageBudget?m=>bundle(p,m,true):null,k);
- function draw(index){
+ function draw(index,quick=false){
    clear();
-   const m=result[index],proof=evidence(k,m,rival),plan=bundle(p,m);
+   const m=result[index],pair=closest(k,m,rival),proof=evidence(k,m,pair),plan=bundle(p,m);
+   const brief=document.createElement('section');
+   brief.className='fit-brief';
+   const title=document.createElement('strong');
+   title.textContent='30초 상담 · '+m.name;
+   const pitch=document.createElement('p');
+   pitch.textContent=money(amount(m))+' · '+price(m)[2]+'\n'+benefit(k,m)+'\n'+proof.split('\n').filter((t,i,all)=>i===0||i===all.findIndex(x=>x.startsWith('삼성 우위'))||i===all.findIndex(x=>x.startsWith('타사 우위'))).join('\n')+'\n'+conversation(p,m);
+   const toggle=button(quick?'전체 비교 보기':'30초 상담만 보기',()=>{draw(index,!quick);out.querySelector('button').focus()});
+   toggle.setAttribute('aria-pressed',String(quick));
+   brief.append(title,toggle);
+   if(quick)brief.append(pitch);
+   out.append(brief);
+   if(index>0||quick)brief.scrollIntoView?.({block:'nearest'});
+   if(quick){
+     line(reviewLabel(m));
+     line('실제 견적과 설치 조건을 확인하세요.');
+     out.append(button('이 모델로 타사비교',()=>openPackageModel(k,m,rival)));
+     return;
+   }
    line((packageBudget?(bundle(p,m,true)?'묶음 예산 이내 · ':'예산 내 구성 없음 · '):'')+order+' 우선 · 참고가 확인 제품 '+rows.length+'개 중 최대 3개 표시. 모델명을 눌러 기준 제품을 바꾸세요.');
    line('기준가·판매처 가격을 우선하고 없으면 출고가를 표시합니다. 실제 견적과 다를 수 있습니다.'+(rows.some(width)?' 본체 폭만 비교하며 설치 여유 공간은 별도 확인하세요.':''));
    line('가성비는 후보 중 '+metric(k).label+' 1'+metric(k).unit+'당 참고 금액이 가장 낮은 제품입니다. 프리미엄은 등록된 제품 등급을 따릅니다.');
@@ -8421,9 +8665,15 @@ form.onsubmit=e=>{
    line('선택 · '+m.name);
    line(proof);
    line(benefit(k,m));
+   const objection=coaching('브랜드별 반론 대응',rivalTalk(pair,proof));
+   objection.open=p.reply==='타사 선호';
+   coaching('매장 체험 순서',demos[k]);
+   coaching('상위 모델과 추가 금액',upgrade(p,m,rows));
+   coaching('함께 살펴볼 제품',related(p,m));
    line('상담 예시 · '+conversation(p,m));
    line(respond(p,m,packageBudget?rows.filter(x=>bundle(p,x,true)):rows,proof));
    line(plan);
+   proposal(p,m,pair);
    summary(p,m,plan);
    out.append(button('이 모델로 타사비교',()=>openPackageModel(k,m,rival)));
  }
