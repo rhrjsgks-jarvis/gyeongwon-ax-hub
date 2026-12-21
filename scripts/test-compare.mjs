@@ -1950,6 +1950,38 @@ function resetUrlTabInputs() {
     form.reset();
     assertTrue(window.eval("DB['스마트폰'].samsung.some(m=>m.name==='Galaxy S26 (256GB)'&&m.specs.bat===4300&&m.specs.size===6.3)"),'S26 기본형 공식 사양');
     console.log('[50] 고객 맞춤 추천 및 요약 검증');
+    const rule=(id,v)=>{
+      const field=window.document.getElementById(id);
+      field.value=v; field.dispatchEvent(new window.Event('change',{bubbles:true}));
+    };
+    const models=()=>Array.from(out.querySelectorAll('table button'),b=>b.textContent);
+    set('limit','300');set('minimum','900');set('space','950');set('roomHeight','1900');set('roomDepth','950');
+    set('routine','extra');
+    rule('fit-must','푸드쇼케이스 홈바');
+    run();
+    assertTrue(models().length===1&&models()[0].includes('RM70F90M1GD'),'예산, 설치 규격, 사양과 기능 동시 적용');
+    assertTrue(out.querySelector('.fit-why').textContent.includes('냉동실 용량')&&out.textContent.includes('38mm'),'추천 사유와 설치 폭 여유');
+    set('roomHeight','1830');run();
+    assertEq(models().length,0,'공간과 본체 높이 동일 시 제외');
+    set('roomHeight','1900');rule('fit-avoid','푸드쇼케이스 홈바');run();
+    assertTrue(!models().length&&out.textContent.includes('제외 푸드쇼케이스'),'제외 기능과 탈락 단계');
+    form.reset();set('routine','save');run();
+    assertTrue(out.textContent.includes('상위 모델 제안을 보류')&&models().length>1,'절약형 상담 과잉 제안 방지');
+    form.reset();set('rival','M876GBB231');run();
+    assertTrue(out.textContent.includes('경쟁사 구매 가치 비교')&&out.textContent.includes('공통 사양'),'경쟁 제품 근거 확인');
+    form.reset();
+    for(const k of kinds){
+      const field=form.elements.namedItem('kind');
+      field.value=k;field.dispatchEvent(new window.Event('change',{bubbles:true}));
+      for(const opt of form.elements.namedItem('routine').options){
+        set('routine',opt.value);run();
+        assertTrue(!!out.querySelector('.fit-why')&&!/NaN|undefined|Infinity/.test(out.textContent),k+' 사용 방식 '+opt.textContent);
+      }
+    }
+    form.reset();
+    form.elements.namedItem('kind').dispatchEvent(new window.Event('change',{bubbles:true}));
+    console.log('[57] 생활 패턴, 기능, 예산, 공간, 추천 근거와 경쟁사 비교');
+
     const ask=window.document.getElementById('fit-ask');
     const apply=()=>window.document.getElementById('fit-apply').click();
     ask.value='4인 가족 냉장고 300만원 이하 폭 95cm';

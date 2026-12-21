@@ -685,6 +685,20 @@ html:has(#showcase[open]){overflow:hidden}
 #fit-result .desk-section summary,#fit-result .fit-coach summary{padding:10px 0}
 #fit-result .desk-section canvas,#fit-result .fit-coach canvas{display:block;width:100%;max-width:620px;margin:10px auto;border:1px solid #d4e0ef}
 #fit-result .fit-brief{scroll-margin-top:18px}
+#fit-precision{padding:10px 12px;background:#f4f7ff;border-radius:10px;margin:10px 0}
+#fit-precision summary{cursor:pointer;font-weight:700;color:#1428a0;padding:5px 0}
+#fit-precision p,#fit-result .fit-why small{font-size:12px;color:#5b6476;display:block}
+#fit-precision .fit-fields:first-of-type{grid-template-columns:repeat(2,minmax(0,1fr))}
+#fit-precision .fit-fields:first-of-type label:nth-child(-n+2){grid-column:1/-1}
+#fit-precision #fit-rules button{max-width:100%;overflow-wrap:anywhere}
+#fit-result .fit-why{word-break:keep-all}
+#fit-precision select,#fit-precision label{min-width:0;max-width:100%}
+#fit-rules button{white-space:normal;overflow-wrap:anywhere;text-align:left;min-height:44px}
+#fit-result .fit-why{border-left:3px solid #1428a0;margin:14px 0;padding:6px 12px;overflow-wrap:anywhere}
+#fit-result .fit-why strong{color:#1428a0;font-size:15px}
+#fit-result .fit-why summary{padding:10px 0;color:#1428a0;font-weight:700;cursor:pointer}
+#fit-result .fit-why details{border-top:1px solid #d7e2f4;margin-top:8px}
+#fit-result .fit-why progress{display:block;width:100%;height:9px;accent-color:#1428a0;margin:8px 0}
 #fit-result .fit-brief p{font-size:15px;line-height:1.7}
 #fit-result button{margin-right:5px}
 #fit-result table button{margin-right:0}
@@ -997,6 +1011,24 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
    <label>함께 구매<select name="bundle"><option>단품</option><option>신혼</option><option>이사</option><option>입주</option></select></label>
    <label>묶음 총예산 (만원)<input type="number" min="1" max="99999" name="total" placeholder="묶음 선택 시 적용"></label>
   </div>
+  <details id="fit-precision">
+   <summary>생활 패턴과 필수 조건</summary>
+   <p>선택한 주제품에만 적용됩니다. 추가 구매 품목은 별도로 확인하세요.</p>
+   <div class="fit-fields">
+    <label>평소 사용 방식<select name="routine"></select></label>
+    <label><span id="fit-min-title">최소 사양</span><input name="minimum" type="number" min="0.01" step="any" max="999999" placeholder="제한 없음"></label>
+    <label>설치 공간 높이 (mm)<input name="roomHeight" type="number" min="1" max="99999" placeholder="실측 전"></label>
+    <label>설치 공간 깊이 (mm)<input name="roomDepth" type="number" min="1" max="99999" placeholder="실측 전"></label>
+   </div>
+   <p>설치 공간은 본체보다 커야 하며 여유 공간과 반입 경로는 별도 확인이 필요합니다.</p>
+   <div class="fit-fields">
+    <label>필수 기능<select id="fit-must"></select></label>
+    <label>제외 기능<select id="fit-avoid"></select></label>
+   </div>
+   <div id="fit-rules" aria-live="polite"></div>
+   <p>여러 개를 선택할 수 있습니다. 등록된 기능명으로만 구분하므로 목록에 없는 기능은 제조사에 확인하세요.</p>
+
+  </details>
   <div id="desk-options" aria-live="polite"></div>
   <button type="submit">추천 보기</button> <button type="reset">새 상담</button>
  </form>
@@ -8471,26 +8503,47 @@ const width=m=>{
 const mainKey=k=>({에어드레서:'cap',청소기:'watt',로봇청소기:'bat',스마트폰:'bat'})[k]||fitKeys[k]||matchProfiles[k][0];
 const capacity=(k,m)=>m.specs[mainKey(k)];
 const metric=k=>DB[k].specItems.find(t=>t.key===mainKey(k));
-function eligible(k,limit,space){
- return available(k).filter(m=>(!limit||amount(m)<=limit)&&(!space||(width(m)&&width(m)<space)));
+function dimensions(m){
+ const raw=String(m.specs.dim||m.specs.size||'').replace(/,/g,'');
+ const values=raw.split(/\s*[×xX]\s*/).map(Number);
+ return values.length===3&&values.every(v=>Number.isFinite(v)&&v>0)?values:[];
 }
+function refine(k,p){
+ let rows=available(k);
+ const history=[['등록 후보',rows.length]];
+ function narrow(label,fn){
+   rows=rows.filter(fn);
+   history.push([label,rows.length]);
+ }
+ if(p.limit)narrow('단품 예산',m=>amount(m)<=p.limit*10000);
+ if(p.space)narrow('설치 폭',m=>width(m)&&width(m)<Number(p.space));
+ if(p.roomHeight)narrow('높이',m=>dimensions(m)[1]<Number(p.roomHeight));
+ if(p.roomDepth)narrow('깊이',m=>dimensions(m)[2]<Number(p.roomDepth));
+ if(p.minimum)narrow('최소 '+metric(k).label,m=>Number.isFinite(capacity(k,m))&&capacity(k,m)>=Number(p.minimum));
+ for(const [name,mode] of p.rules||[])narrow((mode==='must'?'필수 ':'제외 ')+name,m=>fitTags(m).includes(name)===(mode==='must'));
+ return {rows,history};
+}
+
 function ranking(k,rows,profile){
  const purpose=profile.purpose==='가구 구성 참고'?(profile.family==='3인 이상'?'큰 용량':profile.family==='1~2인'&&rows.some(m=>width(m))?'좁은 공간':'낮은 참고가'):profile.purpose;
- const score=m=>purpose==='큰 용량'?-(capacity(k,m)||0):purpose==='좁은 공간'?width(m)||Infinity:amount(m);
- rows.sort((a,b)=>score(a)-score(b)||amount(a)-amount(b));
+ const score=m=>purpose==='큰 용량'?(capacity(k,m)>0?-capacity(k,m):Infinity):purpose==='좁은 공간'?width(m)||Infinity:amount(m);
+ rows.sort((a,b)=>score(a)-score(b)||amount(a)-amount(b)||a.name.localeCompare(b.name,'ko'));
  return purpose==='큰 용량'?metric(k).label+' 큰 순':purpose;
 }
-function tiers(rows,within,k){
+function economical(p){
+ return p.routine==='save'||p.reply==='가격 부담'||(!p.routine&&p.purpose==='낮은 참고가');
+}
+function tiers(rows,within,k,p){
  const pool=within&&rows.some(within)?rows.filter(within):rows;
  const result=[],labels=[];
  function take(m,label){
    if(m&&!result.includes(m)){result.push(m);labels.push(label)}
  }
- take(pool[0],'조건 추천');
- const value=[...pool].filter(m=>capacity(k,m)>0).sort((a,b)=>amount(a)/capacity(k,a)-amount(b)/capacity(k,b))[0];
+ take(pool[0],within&&!rows.some(within)?'예산 초과 예시':'조건 추천');
+ const value=pool.length>1&&[...pool].filter(m=>capacity(k,m)>0).sort((a,b)=>amount(a)/capacity(k,a)-amount(b)/capacity(k,b))[0];
  take(value,'가성비');
  if(result[0]===value)labels[0]+=' · 가성비';
- take(pool.find(m=>m.grade==='P'&&!result.includes(m)),'프리미엄');
+ if(!economical(p))take(pool.find(m=>m.grade==='P'&&!result.includes(m)),'프리미엄');
  for(const m of pool)if(result.length<3)take(m,'비교 후보');
  return {result,labels};
 }
@@ -8605,16 +8658,18 @@ function related(p,m){
  return kind+'도 필요하신가요? '+benefit(kind,alt)+'\n'+alt.name+' · '+money(amount(alt))+' · '+price(alt)[2]+'\n두 제품 참고 합계 '+money(amount(m)+amount(alt))+' · 별도 선택 항목입니다. 예산과 설치 조건을 따로 확인하세요.';
 }
 function upgrade(p,m,rows){
+ if(economical(p))return '비용을 우선해 상위 모델 제안을 보류합니다. 현재 조건을 충족하는 저렴한 대안부터 확인하세요.';
  const k=p.kind;
  const score=x=>({B:1,S:2,P:3})[x.grade]||0;
  const candidates=rows.filter(x=>score(m)>0&&score(x)>score(m)&&amount(x)>amount(m)&&
    modelType(k,x)===modelType(k,m)&&!matchDistance(k,m,x,'spec').packageMismatch&&
    (!p.total||p.bundle==='단품'||bundle(p,x,true)));
  for(const alt of candidates.sort((a,b)=>amount(a)-amount(b))){
-   const gain=DB[k].specItems.find(t=>[mainKey(k),'dry','eGrade','weight','hz','storage','ram','bat'].includes(t.key)&&
+   const gain=DB[k].specItems.find(t=>(routineKey(k,p)?t.key===routineKey(k,p):[mainKey(k),'dry','eGrade','weight','hz','storage','ram','bat'].includes(t.key))&&
      Number.isFinite(m.specs[t.key])&&Number.isFinite(alt.specs[t.key])&&m.specs[t.key]>0&&alt.specs[t.key]>0&&
      (t.better==='high'?alt.specs[t.key]>m.specs[t.key]:t.better==='low'&&alt.specs[t.key]<m.specs[t.key]));
-   if(!gain)continue;
+   if(!gain||gain.score===false)continue;
+
    return alt.name+' · '+money(amount(alt))+' · '+price(alt)[2]+'\n등록 금액 차이 '+money(amount(alt)-amount(m))+' · '+gain.label+' '+m.specs[gain.key]+gain.unit+' → '+alt.specs[gain.key]+gain.unit+'\n이 차이가 평소 사용에 도움이 될까요? 가격 기준과 실제 구매 조건도 함께 확인해 드릴게요.';
  }
  return '입력 조건에서 더 높은 등급과 사양 개선을 함께 확인한 후보가 없습니다. 현재 모델의 필요 기능부터 확인하세요.';
@@ -8664,11 +8719,11 @@ function bundle(p,m,checkOnly=false,quote=null){
  sets.sort((a,b)=>a.sum-b.sum);
  const cheapest=sets[0];
  if(checkOnly)return cheapest.sum<=budget;
- const best=budget?sets.filter(x=>x.sum<=budget).sort((a,b)=>b.score-a.score||a.sum-b.sum)[0]||cheapest:cheapest;
+ const best=budget&&!economical(p)?sets.filter(x=>x.sum<=budget).sort((a,b)=>b.score-a.score||a.sum-b.sum)[0]||cheapest:cheapest;
  const describe=set=>set.items.map(({k,v})=>k+' · '+v.name+' · '+money(amount(v))+' · '+price(v)[2]);
  if(quote)Object.assign(quote,{items:[{k:p.kind,v:m},...best.items],sum:best.sum,budget});
  const diff=budget-best.sum;
- const lines=[p.bundle+' 구성 예시 · 선택 제품 포함',budget?'추가 품목은 예산 안에서 품목별 최대 용량 대비 비율의 합을 우선합니다. 초과 시 최저 합계를 표시합니다.':'추가 품목은 가장 낮은 참고 금액으로 구성했습니다.',...describe(best),'합계 '+money(best.sum)+(budget?' · '+(diff<0?'예산 초과 ':'잔여 예산 ')+money(Math.abs(diff)):'')];
+ const lines=[p.bundle+' 구성 예시 · 선택 제품 포함',budget&&!economical(p)?'추가 품목은 예산 안에서 품목별 최대 용량 대비 비율의 합을 우선합니다. 초과 시 최저 합계를 표시합니다.':'추가 품목은 가장 낮은 참고 금액으로 구성했습니다.',...describe(best),'합계 '+money(best.sum)+(budget?' · '+(diff<0?'예산 초과 ':'잔여 예산 ')+money(Math.abs(diff)):'')];
  if(best.sum>cheapest.sum)lines.push('절약 대안 · '+money(best.sum-cheapest.sum)+' 절감',...describe(cheapest),'대안 합계 '+money(cheapest.sum));
  lines.push('추가 품목별 설치 공간과 조합 가능 여부는 따로 확인하세요.');
  return lines.join('\n');
@@ -8997,9 +9052,135 @@ for(const [label,kind,family,bundleType,purpose,reply] of presets){
  });
  presetBar.append(action);
 }
+const rules=new Map();
+const ruleBox=document.getElementById('fit-rules');
+const ruleSelectors=['fit-must','fit-avoid'].map(id=>document.getElementById(id));
+function fitTags(m){
+ return Array.from(new Set((m.on||[]).filter(x=>typeof x==='string'&&knownSpec(x)&&!/[<>]|소음|dB|만원|우위|유일|최초|최고|미확인|추정|미지원|미탑재|확인 필요|잠정|상담사|반론/i.test(x))));
+}
+function drawRules(){
+ clear();ruleBox.replaceChildren();
+ for(const [name,mode] of rules){
+   const remove=button((mode==='must'?'필수':'제외')+' · '+name+' ×',()=>{rules.delete(name);drawRules()});
+   remove.setAttribute('aria-label',name+' 조건 해제');ruleBox.append(remove);
+ }
+}
+ruleSelectors.forEach((select,i)=>select.onchange=()=>{
+ if(select.value)rules.set(select.value,i?'avoid':'must');
+ select.value='';drawRules();
+});
+const habits={
+ '냉장고':['한 번에 많이 장보기','냉동식품을 자주 보관','freezeCap'],
+ '김치냉장고':['김장량이 많음','여러 종류를 나눠 보관','bins'],
+ '세탁기·콤보':['이불과 대량 세탁','건조까지 한 번에','dry'],
+ '청소기':['강한 흡입력 중시','가볍게 자주 청소','weight'],
+ '스마트폰':['외출이 잦음','사진·영상 보관','storage'],
+ '노트북':['큰 화면으로 작업','매일 휴대','weight'],
+ 'TV':['큰 화면으로 감상','스포츠·게임 시청','hz'],
+ '에어드레서':['여러 벌을 함께 관리','바지 관리가 잦음','pants'],
+ '에어컨':['넓은 공간 냉방'], '식기세척기':['많은 식기를 한 번에'],
+ '공기청정기':['넓은 공간 청정'], '로봇청소기':['긴 시간 연속 청소']
+};
+function routineKey(k,p){
+ return p.routine==='extra'?habits[k][2]:p.routine==='main'?mainKey(k):null;
+}
+function valueDelta(k,base,m){
+ const changes=[];
+ for(const t of DB[k].specItems){
+   if(t.score===false||![mainKey(k),'dry','weight','eGrade','hz','storage','ram','bat','freezeCap','fridgeCap','bins','pants'].includes(t.key))continue;
+   const a=base.specs[t.key],b=m.specs[t.key];
+   if(!Number.isFinite(a)||!Number.isFinite(b)||a<=0||b<=0||a===b)continue;
+   changes.push(t.label+' '+a+t.unit+' → '+b+t.unit);
+ }
+ return changes.slice(0,3).join(' / ')||'비교 가능한 주요 수치에서 추가 이점이 확인되지 않습니다.';
+}
+function rivalValue(k,m,pair){
+ const c=pair.c;
+ const lines=[pair.brand+' '+c.name+' · 공통 사양 '+pair.fit.common.length+'개'];
+ const sam=price(m),other=price(c);
+ lines.push('삼성 '+money(sam[0])+' · '+sam[2]);
+ if(other)lines.push(pair.brand+' '+money(other[0])+' · '+other[2]);
+ const month=x=>String(x?.[2]).match(/20\d\d[.\/-]\d\d/)?.[0];
+ const same=other&&month(sam)&&month(sam)===month(other)&&
+   ((sam[2].startsWith('출고가')&&other[2].startsWith('출고가'))||
+     [sam,other].every(x=>/기준가|정가/.test(x[2])))&&!historicalPrice(c,'reference');
+ if(same&&pair.fit.common.length>=2){
+   lines.push('동일 기준월 등록 금액 비교 · 삼성 '+difference(sam[0]-other[0]));
+ }else lines.push('가격 기준·시점 또는 공통 사양이 충분히 일치하지 않아 금액 차이 안내를 보류합니다.');
+ lines.push('삼성 → '+pair.brand+' 사양 변화 · '+valueDelta(k,m,c));
+ lines.push('실구매가 계산에서 같은 구성과 설치비, 카드 조건으로 결제액을 비교하세요.');
+ return lines.join('\n');
+}
+function peerValue(k,m,pool){
+ const peers=pool.filter(x=>x!==m&&modelType(k,x)===modelType(k,m)&&!matchDistance(k,x,m,'spec').packageMismatch);
+ if(!peers.length)return '같은 유형의 다른 적합 모델이 없어 추가 비용 비교를 보류합니다.';
+ const other=peers.sort((a,b)=>amount(a)-amount(b))[0];
+ const [base,next]=amount(m)>amount(other)?[other,m]:[m,other];
+ const cost=amount(next)-amount(base);
+ return base.name+' → '+next.name+'\n'+(cost?'등록 금액 차이 '+money(cost):'등록 금액 동일')+' · '+price(base)[2]+' / '+price(next)[2]+'\n'+valueDelta(k,base,next)+'\n실제 판매가와 혜택은 견적 단계에서 확인하세요.';
+}
+function explainFit(k,m,p,history,order,tag,pool,pair){
+ const box=make('section','','fit-why');
+ const bar=make('progress');bar.max=history[0][1];bar.value=history[history.length-1][1];
+ bar.setAttribute('aria-label','조건에 맞는 제품 수');
+ box.append(make('strong',bar.value?tag+' · '+pool.length+'개 후보 중 선택':'묶음 예산 내 후보 없음 · 구성 예시'),bar,
+   make('small',history.map(([label,n])=>label+' '+n+'개').join(' → ')));
+ const key=routineKey(k,p)||mainKey(k),spec=DB[k].specItems.find(t=>t.key===key);
+ const evidence=spec&&m.specs[key]>0?spec.label+' '+m.specs[key]+spec.unit:'해당 사양 미확인';
+ box.append(make('p',(p.family!=='미정'?p.family+' · ':'')+order+' / '+evidence));
+ if(p.limit)box.append(make('p','단품 예산 내 · 참고가 기준 '+money(p.limit*10000-amount(m))+' 남음'));
+ const gaps=[['폭',p.space],['높이',p.roomHeight],['깊이',p.roomDepth]].flatMap(([label,value],i)=>
+   value?[label+' '+Number((value-dimensions(m)[i]).toFixed(2))+'mm']:[]);
+ if(gaps.length)box.append(make('p','본체를 뺀 전체 여유 · '+gaps.join(' / ')),make('small','문 열림, 배관, 환기 및 반입 공간을 포함한 설치 가능 여부는 별도로 확인하세요.'));
+ if(p.minimum)box.append(make('p',metric(k).label+' '+capacity(k,m)+metric(k).unit+' / 요청 최소 '+p.minimum+metric(k).unit));
+ const highlights=fitTags(m).sort((a,b)=>Number(p.rules.has(b))-Number(p.rules.has(a))).slice(0,2);
+ if(highlights.length)box.append(make('p','제품 특징 · '+highlights.join(' / ')));
+ box.append(make('small','근거 · '+evidenceLevel(m,key)+' / '+price(m)[2]));
+ if([...p.rules.values()].includes('avoid'))box.append(make('small','제외 기능이 등록 목록에 없습니다. 실제 미지원 여부는 제품별로 확인하세요.'));
+ const compare=make('details');
+ compare.append(make('summary','삼성 모델 간 가격과 사양 차이'),make('p',peerValue(k,m,pool)));
+ box.append(compare);
+ if(pair){
+   const other=make('details');
+   other.append(make('summary','경쟁사 구매 가치 비교'),make('p',rivalValue(k,m,pair)));
+   other.open=p.reply==='타사 선호';
+   box.append(other);
+ }
+ out.append(box);
+}
+function orderFit(k,rows,p,rival){
+ const key=routineKey(k,p);
+ const spec=DB[k].specItems.find(t=>t.key===key);
+ if(spec&&rows.some(m=>m.specs[key]>0)){
+   const score=m=>m.specs[key]>0?m.specs[key]*(key==='weight'?1:-1):Infinity;
+   rows.sort((a,b)=>score(a)-score(b)||amount(a)-amount(b));
+   return habits[k][p.routine==='main'?0:1]+' · '+spec.label+(key==='weight'?' 낮은 순':' 높은 순');
+ }
+ const base=rival&&p.purpose==='가구 구성 참고'?'타사 사양 유사도':ranking(k,rows,p);
+ return key?'선택 사양 미확인 · '+base:base;
+}
 function updateKind(){
  const k=form.elements.kind.value;
  const canMeasure=available(k).some(m=>width(m));
+ const routine=form.elements.routine;
+ if(routine.dataset.kind!==k){
+   routine.dataset.kind=k;
+   routine.replaceChildren(new Option('가구 구성·우선순위 따르기',''),new Option(habits[k][0],'main'));
+   if(habits[k][2])routine.add(new Option(habits[k][1],'extra'));
+   routine.add(new Option('필요 조건만 충족하고 비용 절약','save'));
+   for(const field of ['minimum','roomHeight','roomDepth'])form.elements[field].value='';
+   rules.clear();ruleBox.replaceChildren();
+   const names=Array.from(new Set(available(k).flatMap(fitTags))).sort((a,b)=>a.localeCompare(b,'ko'));
+   for(const select of ruleSelectors){
+     select.replaceChildren(new Option('기능 추가',''),...names.map(name=>new Option(name,name)));
+     select.disabled=!names.length;
+   }
+ }
+ document.getElementById('fit-min-title').textContent='최소 '+metric(k).label+' ('+metric(k).unit+')';
+ for(const name of ['roomHeight','roomDepth']){
+   const field=form.elements[name];field.disabled=!canMeasure;
+   field.closest('label').style.display=canMeasure?'':'none';
+ }
  const space=form.elements.space;
  space.disabled=!canMeasure;
  space.closest('label').hidden=!canMeasure;
@@ -9058,12 +9239,20 @@ ask.addEventListener('input',()=>{pending=true});
 form.oninput=e=>{parsed.textContent='';clear();if(e.target===rivalField&&!e.isComposing)suggest()};
 form.elements.kind.onchange=()=>{clear();form.elements.rival.value='';updateKind()};
 updateKind();
-form.onreset=()=>{draft.value='';noteStatus.textContent='';pending=false;parsed.textContent='';clear();setTimeout(updateKind,0)};
+form.onreset=()=>{rules.clear();ruleBox.replaceChildren();form.querySelector('#fit-precision').open=false;draft.value='';noteStatus.textContent='';pending=false;parsed.textContent='';clear();setTimeout(updateKind,0)};
 form.onsubmit=e=>{
  e.preventDefault();clear();
  if(pending&&ask.value.trim()&&!applyQuery())return;
  const p=Object.fromEntries(new FormData(form)),k=p.kind;
- let rows=eligible(k,p.limit*10000,Number(p.space));
+ p.rules=new Map(rules);
+ let {rows,history}=refine(k,p);
+ if(!rows.length){
+   const stop=history.find(x=>!x[1]);
+   line('조건을 충족하는 등록 제품이 없습니다. '+stop[0]+' 조건과 미확인 사양을 점검하세요.');
+   line(history.map(([label,n])=>label+' '+n+'개').join(' → '));
+   out.append(button('상세 조건 수정',()=>{form.querySelector('#fit-precision').open=true;form.scrollIntoView?.()}));
+   moveToResults();return;
+ }
  let rival=null;
  if(p.rival.trim()){
    const hits=findComparisons(p.rival).filter(x=>!x.samsung&&!x.model.custom&&!discontinuedModels.has(x.model.name)&&x.cat===k);
@@ -9079,13 +9268,14 @@ form.onsubmit=e=>{
    }
    rival=list[0];
    const candidates=preciseModels(k,rival.model,null);
-   rows=candidates.map(x=>x.m).filter(m=>rows.includes(m));
+   rows=candidates.map(x=>x.m).filter(m=>rows.includes(m));history.push(['타사 유사도',rows.length]);
    if(!rows.length){line('예산·공간·제품 유형을 충족하고 공통 사양이 충분한 삼성 대안이 없습니다.');return}
  }
  if(!rows.length){line('조건에 맞는 참고가 확인 제품이 없습니다. 예산과 공간 폭을 다시 확인하세요.');moveToResults();return}
- const order=rival&&p.purpose==='가구 구성 참고'?'타사 사양 유사도':ranking(k,rows,p);
+ const order=(economical(p)&&!p.routine&&p.purpose==='가구 구성 참고')||p.routine==='save'
+   ?ranking(k,rows,{...p,purpose:'낮은 참고가'}):orderFit(k,rows,p,rival);
  const packageBudget=p.bundle!=='단품'&&Number(p.total)*10000;
- const {result,labels}=tiers(rows,packageBudget?m=>bundle(p,m,true):null,k);
+ const {result,labels}=tiers(rows,packageBudget?m=>bundle(p,m,true):null,k,p);
  function draw(index,quick=false){
    clear();
    const quote={},m=result[index],pair=closest(k,m,rival),proof=evidence(k,m,pair),plan=bundle(p,m,false,quote);
@@ -9100,6 +9290,7 @@ form.onsubmit=e=>{
    toggle.setAttribute('aria-pressed',String(quick));
    const toDeal=button(quote.items?'패키지 실구매가 계산':'실구매가 계산',()=>{
      if(!startDeal(quote.items||[{k,v:m}],toDeal))return;
+     items[0].fitGuard={kind:k,allowed:new Set(rows),save:economical(p),priority:routineKey(k,p)};
      if(!quote.items&&pair)selectDealRival(pair.brand,pair.c);
      occasion.value=p.bundle==='신혼'?'혼수':p.bundle==='단품'?'':p.bundle;
      if(p.purpose==='낮은 참고가')stylePick.value='price';
@@ -9110,7 +9301,8 @@ form.onsubmit=e=>{
      if(budget){capField.value=(Number(budget)*10000).toLocaleString('ko-KR');refreshDeal()}
    });
    brief.append(title,toggle,toDeal);
-   brief.append(button('고객용 제품 보기',()=>showOffer(result.map((v,i)=>({k,m:v,preferred:i===0})),null,index)));
+   if(quick)brief.append(make('small',order+' 우선 · '+rows.length+'개 후보 / '+price(m)[2]));
+   brief.append(button('고객용 제품 보기',()=>showOffer(result.map((v,i)=>({k,m:v,preferred:i===0&&(!packageBudget||bundle(p,v,true))})),null,index)));
    brief.append(make('small',quote.items?'다음 단계 · 구성별 판매가와 묶음 할인 확인':pair?'다음 단계 · 비교 모델의 설치비와 할인 확인':'다음 단계 · 판매가 입력 후 예산 확인'));
    if(quick)brief.append(pitch);
    out.append(brief);
@@ -9124,6 +9316,9 @@ form.onsubmit=e=>{
    line((packageBudget?(bundle(p,m,true)?'묶음 예산 이내 · ':'예산 내 구성 없음 · '):'')+order+' 우선 · 참고가 확인 제품 '+rows.length+'개 중 최대 3개 표시. 모델명을 눌러 기준 제품을 바꾸세요.');
    line('기준가·판매처 가격을 우선하고 없으면 출고가를 표시합니다. 실제 견적과 다를 수 있습니다.'+(rows.some(width)?' 본체 폭만 비교하며 설치 여유 공간은 별도 확인하세요.':''));
    line('가성비는 후보 중 '+metric(k).label+' 1'+metric(k).unit+'당 참고 금액이 가장 낮은 제품입니다. 프리미엄은 등록된 제품 등급을 따릅니다.');
+   const valid=packageBudget?rows.filter(x=>bundle(p,x,true)):rows;
+   const pool=valid.length?valid:rows;
+   explainFit(k,m,p,packageBudget?[...history,[valid.length?'묶음 예산':'묶음 예산 초과 · 예시만 표시',valid.length]]:history,order,labels[index],pool,pair);
    showModels(k,result,draw,labels);
    out.querySelectorAll('table button').forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)));
    line('선택 · '+m.name);
@@ -9288,6 +9483,7 @@ function refreshDeal(){
 // deal-package
    dealTotal.append(make('strong',money(totals.pay)));
    balanceRow(dealTotal,'판매가 합계',money(totals.sale));
+   if(items.some(r=>r.fitGuard&&(r.kind.value!==r.fitGuard.kind||!r.fitGuard.allowed.has(r.v))))dealTotal.append(make('small','직접 변경한 제품은 원래 추천 후보에 없습니다. 필수 조건과 설치 사양을 다시 확인하세요.'));
    balanceRow(dealTotal,'즉시 할인 · 사용 포인트','− '+money(totals.discount+totals.used));
    if(reduction)balanceRow(dealTotal,'패키지 추가 할인','− '+money(reduction));
    balanceRow(dealTotal,'설치·추가 비용','＋ '+money(totals.fee));
@@ -9462,11 +9658,16 @@ function compareReplacement(host,lineIndex,sales,totals,k,candidate,reason,budge
 }
 function alternatives(sales,totals,budget){
  const over=budget&&totals.pay>budget;
+ const constrained=items.some(r=>r.fitGuard?.kind===r.kind.value);
+ if(!over&&items.some(r=>r.fitGuard?.save))return;
  const panel=sectionResult(over?'예산 초과 · 교체 후보':'상위 모델 상담');
+ if(constrained)panel.append(make('small','맞춤 상담 주제품의 교체 후보는 처음 적용한 조건을 충족한 제품 안에서만 찾습니다.'));
  const picks=[];
  items.forEach((row,i)=>{
    const k=row.kind.value,old=row.v;
-   const pool=available(k).filter(v=>v!==old&&modelType(k,v)===modelType(k,old)&&!matchDistance(k,v,old,'spec').packageMismatch);
+   const guard=row.fitGuard?.kind===k?row.fitGuard:null;
+   if(guard?.save&&!over)return;
+   const pool=available(k).filter(v=>(!guard||guard.allowed.has(v))&&v!==old&&modelType(k,v)===modelType(k,old)&&!matchDistance(k,v,old,'spec').packageMismatch);
    const base=totals.pay+totals.reduction-sales[i].pay;
    if(over){
      const lower=pool.filter(v=>amount(v)+base<totals.pay);
@@ -9477,9 +9678,9 @@ function alternatives(sales,totals,budget){
    const grade=x=>({B:1,S:2,P:3})[x.grade]||0;
    for(const v of pool){
      if(!grade(old)||grade(v)<=grade(old)||base+amount(v)<=totals.pay||budget&&base+amount(v)>budget)continue;
-     const gain=DB[k].specItems.find(t=>[mainKey(k),'dry','weight','hz','eGrade','ram','storage','bat'].includes(t.key)&&v.specs[t.key]>0&&old.specs[t.key]>0&&
+     const gain=DB[k].specItems.find(t=>(guard?.priority?t.key===guard.priority:[mainKey(k),'dry','weight','hz','eGrade','ram','storage','bat'].includes(t.key))&&v.specs[t.key]>0&&old.specs[t.key]>0&&
        (t.better==='high'?v.specs[t.key]>old.specs[t.key]:t.better==='low'&&v.specs[t.key]<old.specs[t.key]));
-     if(!gain)continue;
+     if(!gain||gain.score===false)continue;
      picks.push({i,k,next:v,estimate:base+amount(v),why:old.name+' 대비 '+gain.label+' '+old.specs[gain.key]+gain.unit+' → '+v.specs[gain.key]+gain.unit+' · 예상 추가 금액 '+money(base+amount(v)-totals.pay)+'입니다. 이 차이가 평소 사용에 도움이 될까요?'});
      break;
    }
@@ -9871,7 +10072,7 @@ function showOffer(products,invoice=null,focus=0){
  screen.onclose=()=>screen.remove();
 }
 function showFeatures(m){
- return Array.from(new Set((m.on||[]).filter(x=>typeof x==='string'&&knownSpec(x)&&!/[<>]|소음|dB|만원|우위|유일|최초|최고|미확인|추정|미지원|미탑재|확인 필요|잠정|상담사|반론/i.test(x)))).slice(0,3);
+ return fitTags(m).slice(0,3);
 }
 function explainGap(k,base,m){
  const gap=amount(m)-amount(base);
