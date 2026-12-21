@@ -2145,6 +2145,17 @@ function resetUrlTabInputs() {
     assertTrue(!val('health-list').querySelector('details'),'검토 완료');
     console.log('[58] 제품 자료 점검, 공식 사양 및 제보 처리 검증');
   }
+  {
+    const rows=window.eval('catalogRows()');
+    const row=code=>rows.find(x=>x.name.includes(code));
+    assertEq(row('Galaxy A36').m.specs.ram,6,'A36 국내 메모리');
+    assertTrue(!row('86MRGB96BKA').m.specs.eGrade&&row('86MRGB96BKA').check.excluded.some(x=>x.includes('비대상')),'TV 등급 비대상');
+    assertTrue(window.eval("Object.values(verifiedModels).every(rec=>!rec[0].includes('/support/model/')||rec[0].includes('/'+rec[1]+'/'))"),'사진 모델 코드 연결');
+    assertTrue(row('VR80F01ADG').rec[2].join().includes('150분'),'물걸레 병행 시간');
+    assertTrue(rows.every(x=>x.tags.includes('trust'+x.trust.rank)&&(x.rec||!x.trust.rank)),'자료 신뢰도 분류');
+    assertTrue(rows.filter(x=>x.name.startsWith('iPhone 17 (')).every(x=>!x.tags.includes('photo')),'동일 모델 용량별 사진');
+    console.log('[59] 국내 사양, 시험 조건, 자료 등급과 사진 검증');
+  }
   console.log('[21] 전체 추천 순서 · 제품 유형 · 출고가 처리 검사 완료');
   console.log(ok ? 'ALL PASS' : 'SOME FAILED');
   process.exit(ok ? 0 : 1);

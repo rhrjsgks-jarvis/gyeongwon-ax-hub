@@ -1110,6 +1110,7 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
       <div class="health-grid">
        <label>자료 상태<select id="health-filter">
         <option value="all">전체</option><option value="missing">사양 추가 확인</option>
+        <option value="trust2">자료 A · 대조 기록</option><option value="trust1">자료 B · 추가 확인</option><option value="trust0">자료 C · 원문·모델·판매 확인</option>
         <option value="origin">제조사 링크 없음</option><option value="photo">사진 없음</option>
         <option value="date">가격 시점 점검</option><option value="status">판매 상태 점검</option>
         <option value="change">기준 대비 변경</option><option value="issue">검토할 제보</option>
@@ -1578,7 +1579,7 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
       <div class="reg-sec">
         <h4>🔵 자사(삼성) 모델</h4>
         <input type="text" id="reg-sam-name" placeholder="모델명 (예: 비스포크 AI … VR90F01SAG)"/>
-        <textarea id="reg-sam-on" placeholder="핵심 기능 — 한 줄에 하나씩&#10;예)&#10;22,000W 흡입력&#10;자동급배수 스테이션"></textarea>
+        <textarea id="reg-sam-on" placeholder="핵심 기능 — 한 줄에 하나씩&#10;예)&#10;최대 진공도 22,000 Pa&#10;자동급배수 스테이션"></textarea>
       </div>
 
       <div class="reg-sec">
@@ -2026,7 +2027,7 @@ const DB = {
       'LG':[
         { name:'LG Micro RGB 86인치 (86MRGB96BKA)',
           on:['Micro RGB 패널','알파11 Gen3 AI 프로세서','AI 화질 프로 / AI 사운드 프로','40W 2.2ch 돌비 애트모스','3면 시네마 스크린(갤러리 스타일)','AI 매직 리모컨','원거리 음성인식'],
-          specs:{ size:86, res:'4K', panel:'Micro RGB', hz:120, as:2, eGrade:3, dim:'1,925 × 1,105 × 46.1' } },
+          specs:{ size:86, res:'4K', panel:'Micro RGB', hz:120, as:2, dim:'1,925 × 1,105 × 46.1' } },
         { name:'LG Micro RGB 75인치 (75MRGB96BKA)',
           on:['Micro RGB 패널','알파11 Gen3 AI 프로세서','AI 화질 프로 / AI 사운드 프로','40W 2.2ch 돌비 애트모스','3면 시네마 스크린(갤러리 스타일)'],
           specs:{ size:75, res:'4K', panel:'Micro RGB', hz:120, as:2, eGrade:3, dim:'1,673 × 963 × 44.9' } },
@@ -2441,7 +2442,7 @@ const DB = {
         specs:{ size:6.7, hz:120, cam:50, bat:5000, as:2, charge:45 , storage:128} },
       { name:'Galaxy A36 5G (128GB)', grade:'B',
         on:['120Hz 디스플레이','5000mAh 대용량 배터리','45W 초고속충전','IP67 방수방진','OIS 손떨림보정'],
-        specs:{ size:6.7, hz:120, cam:50, bat:5000, as:2, charge:45 , ap:'SD6 Gen3', ram:8, storage:128, gbSingle:842, gbMulti:2791} }
+        specs:{ size:6.7, hz:120, cam:50, bat:5000, as:2, charge:45 , ap:'SD6 Gen3', ram:6, storage:128, gbSingle:842, gbMulti:2791} }
     ],
     competitors:{
       '애플':[
@@ -3501,54 +3502,54 @@ const launchPrices = {
   "다나와 출시가"
  ],
  "Galaxy S26 Ultra (256GB)": [
-  1797400,
-  "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-3%EC%84%B8%EB%8C%80-ai%ED%8F%B0-%EA%B0%A4%EB%9F%AD%EC%8B%9C-s26-%EC%8B%9C%EB%A6%AC%EC%A6%88-%EA%B3%B5%EA%B0%9C",
-  "삼성전자 발표"
+   1797400,
+   "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-3%EC%84%B8%EB%8C%80-ai%ED%8F%B0-%EA%B0%A4%EB%9F%AD%EC%8B%9C-s26-%EC%8B%9C%EB%A6%AC%EC%A6%88-%EA%B3%B5%EA%B0%9C",
+   "삼성전자 발표 · 2026.02"
  ],
  "Galaxy S26+ (256GB)": [
-  1452000,
-  "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-3%EC%84%B8%EB%8C%80-ai%ED%8F%B0-%EA%B0%A4%EB%9F%AD%EC%8B%9C-s26-%EC%8B%9C%EB%A6%AC%EC%A6%88-%EA%B3%B5%EA%B0%9C",
-  "삼성전자 발표"
+   1452000,
+   "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-3%EC%84%B8%EB%8C%80-ai%ED%8F%B0-%EA%B0%A4%EB%9F%AD%EC%8B%9C-s26-%EC%8B%9C%EB%A6%AC%EC%A6%88-%EA%B3%B5%EA%B0%9C",
+   "삼성전자 발표 · 2026.02"
  ],
  "Galaxy S26 (256GB)": [
-  1254000,
-  "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-3%EC%84%B8%EB%8C%80-ai%ED%8F%B0-%EA%B0%A4%EB%9F%AD%EC%8B%9C-s26-%EC%8B%9C%EB%A6%AC%EC%A6%88-%EA%B3%B5%EA%B0%9C",
-  "삼성전자 발표"
+   1254000,
+   "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-3%EC%84%B8%EB%8C%80-ai%ED%8F%B0-%EA%B0%A4%EB%9F%AD%EC%8B%9C-s26-%EC%8B%9C%EB%A6%AC%EC%A6%88-%EA%B3%B5%EA%B0%9C",
+   "삼성전자 발표 · 2026.02"
  ],
  "Galaxy 퀀텀6 (128GB)": [
-  618200,
-  "https://shop.tworld.co.kr/buyproc/prod-detail?categoryId=20010014&productGrpId=000006932&stepSeq=1",
-  "SKT 출고가"
+   618200,
+   "https://news.sktelecom.com/214156",
+   "SKT 출고가 · 2025.08 출시"
  ],
  "Galaxy A36 5G (128GB)": [
-  499400,
-  "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EA%B0%A4%EB%9F%AD%EC%8B%9C-a36-5g-%EA%B5%AD%EB%82%B4-%EC%B6%9C%EC%8B%9C",
-  "삼성전자 발표"
+   499400,
+   "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EA%B0%A4%EB%9F%AD%EC%8B%9C-a36-5g-%EA%B5%AD%EB%82%B4-%EC%B6%9C%EC%8B%9C",
+   "삼성전자 발표 · 2025.06"
  ],
  "iPhone 17e (256GB)": [
-  990000,
-  "https://www.apple.com/kr/newsroom/2026/03/apple-introduces-iphone-17e/",
-  "Apple 발표"
+   990000,
+   "https://www.apple.com/kr/newsroom/2026/03/apple-introduces-iphone-17e/",
+   "Apple 발표 · 2026.03"
  ],
  "iPhone 17 (256GB)": [
-  1290000,
-  "https://www.apple.com/kr/newsroom/2025/09/apple-introduces-iphone-17/",
-  "Apple 발표"
+   1290000,
+   "https://www.apple.com/kr/newsroom/2025/09/apple-introduces-iphone-17/",
+   "Apple 발표 · 2025.09"
  ],
  "iPhone Air (256GB)": [
-  1590000,
-  "https://www.apple.com/kr/newsroom/2025/09/introducing-iphone-air-a-powerful-new-iphone-with-a-breakthrough-design/",
-  "Apple 발표"
+   1590000,
+   "https://www.apple.com/kr/newsroom/2025/09/introducing-iphone-air-a-powerful-new-iphone-with-a-breakthrough-design/",
+   "Apple 발표 · 2025.09"
  ],
  "iPhone 17 Pro (256GB)": [
-  1790000,
-  "https://www.apple.com/kr/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max-the-most-powerful-and-advanced-pro-models-ever//",
-  "Apple 발표"
+   1790000,
+   "https://www.apple.com/kr/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max-the-most-powerful-and-advanced-pro-models-ever/",
+   "Apple 발표 · 2025.09"
  ],
  "iPhone 17 Pro Max (256GB)": [
-  1990000,
-  "https://www.apple.com/kr/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max-the-most-powerful-and-advanced-pro-models-ever//",
-  "Apple 발표"
+   1990000,
+   "https://www.apple.com/kr/newsroom/2025/09/apple-unveils-iphone-17-pro-and-iphone-17-pro-max-the-most-powerful-and-advanced-pro-models-ever/",
+   "Apple 발표 · 2025.09"
  ],
  "LG 디오스 오브제컬렉션 식기세척기 (14인용, 프리스탠딩 겸용) DFE6BGE": [
   2431000,
@@ -3752,6 +3753,27 @@ const launchPrices = {
  ]
 };
 const referencePrices = {
+  "디오스 AI 오브제컬렉션 (870L, 매직스페이스) T876MEE1H1": [
+    3100000,
+    "https://www.lge.co.kr/product/refrigerators/t876mee1h1",
+    "LG전자 할인 전 기준가 · 2026.12 확인"
+  ],
+  "LG 올레드 evo G6 97인치 (OLED97G6KNA)": [
+    44800000,
+    "https://www.lge.co.kr/product/tvs/oled97g6kna-stand",
+    "LG전자 할인 전 기준가 · 2026.12 확인"
+  ],
+  "LG 디오스 오브제컬렉션 식기세척기 (14인용, 프리스탠딩 겸용) DFE6BGE": [
+    2290000,
+    "https://www.lge.co.kr/product/dishwashers/dfe6bge",
+    "LG전자 할인 전 기준가 · 2026.12 확인"
+  ],
+  "LG 스타일러 오브제컬렉션 (2026 NEW) SC5GMR52CS": [
+    1990000,
+    "https://www.lge.co.kr/product/lg-styler/sc5gmr52cs",
+    "LG전자 할인 전 기준가 · 2026.12 확인"
+  ]
+,
  "디오스 AI 오브제컬렉션 4도어 (870L, 베이직) H876GBB031": [
   3670000,
   "https://www.lge.co.kr/refrigerators/h876gbb031",
@@ -3798,14 +3820,14 @@ const referencePrices = {
   "LG 정가 · 2026.08"
  ],
  "트롬 오브제컬렉션 세탁기 (24kg) FX24ENER": [
-  1850000,
-  "https://www.lge.co.kr/washing-machines/fx24ener",
-  "LG 정가 · 2026.08"
+   1850000,
+   "https://www.lge.co.kr/product/washing-machines/fx24ener",
+   "LG전자 할인 전 기준가 · 2026.12 확인"
  ],
  "트롬 오브제컬렉션 워시콤보 (세탁25+건조15kg) FH25ESE": [
-  4540000,
-  "https://www.lge.co.kr/wash-combo/fh25ese",
-  "LG 정가 · 2026.08"
+   4540000,
+   "https://www.lge.co.kr/product/all-in-one-laundry/fh25ese",
+   "LG전자 할인 전 기준가 · 2026.12 확인"
  ],
  "트롬 오브제컬렉션 워시콤보+미니워시 (세탁25+건조15kg) FH25ESEFX": [
   5190000,
@@ -6330,6 +6352,7 @@ function inspectRecord(cat,m){
  for(const it of DB[cat].specItems){
   const v=m.specs[it.key];
   if(it.key==='price'||it.custom&&!m.custom)continue;
+  if(it.key==='eGrade'&&!m.custom&&/\((86MRGB96BKA|OLED97G6KNA)\)$/.test(m.name)){excluded.push(it.label+' 비대상');continue}
   if(v==='없음'||v==='비대상'){excluded.push(it.label+' '+v);continue}
   if(v==='미공개'){unpublished.push(it.label);continue}
   if(!knownSpec(v)||!String(v).trim()||typeof v==='number'&&(!Number.isFinite(v)||v<0)){
@@ -6415,6 +6438,25 @@ function bindReview(sam,comp){
 const photoFiles={"RM90H91B1W": "RM90H91B1W.png", "RM70F90M1GD": "RM70F90M1GD.png", "RF85DB90F1AP": "RF85DB90F1AP.png", "RS84DB5002CW": "RS84DB5002CW.png", "H876GBB031": "H876GBB031.webp", "S834MEE111": "S834MEE111.webp", "T873MEE111": "T873MEE111.webp", "H876GBB011": "H876GBB011.webp", "WD90H25BHY": "WD90H25BHY.png", "WF21CB6650BW": "WF21CB6650BW.png", "FC2521SX6C": "FC2521SX6C.webp", "FC2521SX6CX": "FC2521SX6CX.webp", "FX24ENER": "FX24ENER.webp", "FH25ESE": "FH25ESE.webp", "FH25ESEFX": "FH25ESEFX.webp", "AR60F11D11WT": "AR60F11D11WT.png", "AR60F09D11WT": "AR60F09D11WT.png", "AR60F07D12WT": "AR60F07D12WT.png", "FQ25GN9BE1": "FQ25GN9BE1.webp", "FQ22GN9BE1": "FQ22GN9BE1.webp", "FQ18GN9BE1": "FQ18GN9BE1.webp", "SQ09GJ1WAS": "SQ09GJ1WAS.webp", "SQ10GJ1WAS": "SQ10GJ1WAS.webp", "86QNED86BKA": "86QNED86BKA.webp", "AI958WB": "AI958WB.webp", "AI927BA": "AI927BA.webp", "A730WC": "A730WC.webp", "R585WKA1": "R585WKA1.webp", "B95AWBTH": "B95AWBTH.webp", "N95THO": "N95THO.webp", "DW80F73Y1UEWS": "DW80F73Y1UEWS.png", "DW90F79F1UAP": "DW90F79F1UAP.png", "DEE6BGE": "DEE6BGE.webp", "DUE6BGE": "DUE6BGE.webp", "NT750XHD-KC51S": "NT750XHD-KC51S.png", "17Z90TR-ED7HK": "17Z90TR-ED7HK.webp", "RQ49DB94H2AP": "RQ49DB94H2AP.png", "Z495GBB271": "Z495GBB271.webp", "Z490MEEF11": "Z490MEEF11.webp", "DF90H24R5C": "DF90H24R5C.png", "DF24CB9900CR": "DF24CB9900CR.png", "DF80H24R1D": "DF80H24R1D.png", "SC5MBR80S": "SC5MBR80S.webp", "SC5GMR60S": "SC5GMR60S.webp", "SC5MSR40S": "SC5MSR40S.webp", "SC3GME50": "SC3GME50.webp", "BEF3ANHLE": "BEF3ANHLE.webp", "BEF3AMB4": "BEF3AMB4.webp", "BEI3QEBLOE": "BEI3QEBLOE.webp", "AP90H10198UDD": "AP90H10198UDD.png", "AP90F08163UDD": "AP90F08163UDD.png", "AP90H03163UGD": "AP90H03163UGD.png", "AS356NSMA": "AS356NSMA.webp", "AS206NSHA": "AS206NSHA.webp", "AS305DWWA": "AS305DWWA.webp", "RWP70F15ANW": "RWP70F15ANW.png", "RWP54421BF8M": "RWP54421BF8M.png", "WD722RK": "WD722RK.webp", "M876GBB231": "M876GBB231.webp", "VR80F01ADH": "VR80F01ADH.png", "WF21DG6650BW": "WF21DG6650BW.png", "WF25CB8895BV": "WF25CB8895BV.png"};
 const detailPhotos={"WD90H25AHS": "WD90H25AHS.png", "VR90F01SAG": "VR90F01SAG.png", "AP70F06103RVD": "AP70F06103RVD.png", "AP70F03102RVD": "AP70F03102RVD.png", "RK70F49F1DD": "RK70F49F1DD.png", "NZ63DB553CFT": "NZ63DB553CFT.png", "NZ63B5056AK": "NZ63B5056AK.png"};
 Object.assign(photoFiles,{"VS90F40CSG": "VS90F40CSG.png", "VS28D950AIW": "VS28D950AIW.png", "DF18CG3100TR": "DF18CG3100TR.png", "AF90H17D38EN": "AF90H17D38EN.png", "KMR85RH95AFXKR": "KMR85RH95AFXKR.png", "DW90F79P1U01S": "DW90F79P1U01S.png", "NT960QHA-KC71G": "NT960QHA-KC71G.png"});
+Object.assign(photoFiles,{
+  "T876MEE1H1": "T876MEE1H1.webp",
+  "DFE6BGE": "DFE6BGE.webp",
+  "Z490MEEF12": "Z490MEEF12.webp",
+  "16Z90U-KU7HK": "16Z90U-KU7HK.webp",
+  "WD524VC": "WD524VC.webp",
+  "iPhone 17e": "iPhone-17e.png",
+  "iPhone 17": "iPhone-17.png",
+  "iPhone Air": "iPhone-Air.png",
+  "86MRGB96BKA": "86MRGB96BKA.webp",
+  "75MRGB96BKA": "75MRGB96BKA.webp",
+  "OLED97G6KNA": "OLED97G6KNA.webp",
+  "OLED83G6KNA": "OLED83G6KNA.webp",
+  "OLED77C6SNA": "OLED77C6SNA.webp",
+  "SC5GMR52CS": "SC5GMR52CS.webp",
+  "VR80F01ADG": "VR80F01ADG.png",
+  "VR70F00SGG": "VR70F00SGG.png",
+  "AP90H03193EGD": "AP90H03193EGD.png"
+});
 function exactPhoto(m){
  if(!m||m.custom)return '';
  const code=manufacturerRecords[m.name]?.[1];
@@ -6542,6 +6584,287 @@ const catalogChecks={
  ]
 };
 Object.assign(manufacturerRecords,catalogChecks);
+const verifiedModels={
+  "LG 디오스 오브제컬렉션 식기세척기 (14인용, 프리스탠딩 겸용) DFE6BGE": [
+    "https://www.lge.co.kr/product/dishwashers/dfe6bge",
+    "DFE6BGE",
+    [
+      "14인용",
+      "프리스탠딩",
+      "1등급"
+    ]
+  ],
+  "LG 스타일러 오브제컬렉션 (2026 NEW) SC5GMR52CS": [
+    "https://www.lge.co.kr/product/lg-styler/sc5gmr52cs",
+    "SC5GMR52CS",
+    [
+      "2026 NEW",
+      "에너지효율등급 해당 없음"
+    ]
+  ],
+  "LG 퓨리케어 오브제컬렉션 정수기(음성인식) WD524VC": [
+    "https://www.lge.co.kr/product/water-purifiers/wd524vc",
+    "WD524VC",
+    [
+      "음성인식",
+      "냉온정"
+    ]
+  ],
+  "비스포크 AI 공기청정기 (33㎡, UV LED 살균) AP90H03193EGD": [
+    "https://www.samsung.com/sec/air-cleaner/air-purifier-ap90h03193gd-d2c/AP90H03193EGD/",
+    "AP90H03193EGD",
+    [
+      "33㎡",
+      "리유저블 필터"
+    ]
+  ],
+  "디오스 AI 오브제컬렉션 (870L, 매직스페이스) T876MEE1H1": [
+    "https://www.lge.co.kr/product/refrigerators/t876mee1h1",
+    "T876MEE1H1",
+    [
+      "870L",
+      "1등급",
+      "월 43.7kWh"
+    ]
+  ],
+  "디오스 AI 오브제컬렉션 김치톡톡 4도어 491L(2등급) Z490MEEF12": [
+    "https://www.lge.co.kr/product/kimchi-refrigerators/z490meef12",
+    "Z490MEEF12",
+    [
+      "491L",
+      "2등급",
+      "월 16.2kWh"
+    ]
+  ],
+  "트롬 AI 오브제컬렉션 워시콤보 (세탁25+건조21kg) FC2521SX6C": [
+    "https://www.lge.co.kr/product/all-in-one-laundry/fc2521sx6c",
+    "FC2521SX6C",
+    [
+      "본체 세탁 25kg",
+      "건조 21kg",
+      "세탁 1등급"
+    ]
+  ],
+  "트롬 AI 오브제컬렉션 워시콤보+미니워시 (세탁25+건조21kg+미니 4kg) FC2521SX6CX": [
+    "https://www.lge.co.kr/product/all-in-one-laundry/fc2521sx6cx",
+    "FC2521SX6CX",
+    [
+      "본체 세탁 25kg",
+      "건조 21kg",
+      "세탁 1등급"
+    ]
+  ],
+  "트롬 오브제컬렉션 워시콤보 (세탁25+건조15kg) FH25ESE": [
+    "https://www.lge.co.kr/product/all-in-one-laundry/fh25ese",
+    "FH25ESE",
+    [
+      "본체 세탁 25kg",
+      "건조 15kg",
+      "세탁 1등급"
+    ]
+  ],
+  "트롬 오브제컬렉션 세탁기 (24kg) FX24ENER": [
+    "https://www.lge.co.kr/product/washing-machines/fx24ener",
+    "FX24ENER",
+    [
+      "세탁 24kg",
+      "1등급"
+    ]
+  ],
+  "LG Micro RGB 86인치 (86MRGB96BKA)": [
+    "https://www.lge.co.kr/product/tvs/86mrgb96bka-stand",
+    "86MRGB96BKA",
+    [
+      "스탠드형",
+      "에너지등급 비대상 · 대각선 216cm 초과"
+    ]
+  ],
+  "LG Micro RGB 75인치 (75MRGB96BKA)": [
+    "https://www.lge.co.kr/product/tvs/75mrgb96bka-stand",
+    "75MRGB96BKA",
+    [
+      "스탠드형",
+      "3등급"
+    ]
+  ],
+  "LG 올레드 evo G6 97인치 (OLED97G6KNA)": [
+    "https://www.lge.co.kr/product/tvs/oled97g6kna-stand",
+    "OLED97G6KNA",
+    [
+      "스탠드형",
+      "에너지등급 비대상 · 대각선 216cm 초과"
+    ]
+  ],
+  "LG 올레드 evo G6 83인치 (OLED83G6KNA)": [
+    "https://www.lge.co.kr/product/tvs/oled83g6kna-stand",
+    "OLED83G6KNA",
+    [
+      "스탠드형",
+      "4등급"
+    ]
+  ],
+  "LG OLED evo AI C6 77인치 (OLED77C6SNA)": [
+    "https://www.lge.co.kr/product/tvs/oled77c6sna-stand",
+    "OLED77C6SNA",
+    [
+      "스탠드형",
+      "4등급"
+    ]
+  ],
+  "BESPOKE AI 무풍갤러리 스탠드 (17평, 1등급) AF90H17D38EN": [
+    "https://www.samsung.com/sec/support/model/AF90H17D38EN/",
+    "AF90H17D38EN",
+    [
+      "냉방 1등급",
+      "56.9㎡"
+    ]
+  ],
+  "AI 무풍콤보 벽걸이 (11평) AR60F11D11WT": [
+    "https://www.samsung.com/sec/air-conditioners/package-ar60f11d11wt-d2c/AR60F11D11WT/",
+    "AR60F11D11WT",
+    [
+      "냉방 면적 34.1㎡"
+    ]
+  ],
+  "비스포크 AI 스팀 울트라 자동급배수 (VR90F01SAG)": [
+    "https://www.samsung.com/sec/support/model/VR90F01SAG/",
+    "VR90F01SAG",
+    [
+      "저소음 흡입 220분 · 물걸레 병행 150분",
+      "일반 흡입 140분 · 물걸레 병행 100분",
+      "충전 300분",
+      "마루 저소음 물걸레+흡입 63dB"
+    ]
+  ],
+  "비스포크 AI 스팀 플러스 (VR80F01ADG, 프리스탠딩)": [
+    "https://www.samsung.com/sec/support/model/VR80F01ADG/",
+    "VR80F01ADG",
+    [
+      "저소음 흡입 220분 · 물걸레 병행 150분",
+      "일반 흡입 140분 · 물걸레 병행 100분",
+      "충전 300분",
+      "마루 저소음 물걸레+흡입 63dB"
+    ]
+  ],
+  "비스포크 AI 스팀 일반형 자동급배수 (VR70F00SGG)": [
+    "https://www.samsung.com/sec/support/model/VR70F00SGG/",
+    "VR70F00SGG",
+    [
+      "저소음 흡입 220분 · 물걸레 병행 150분",
+      "일반 흡입 140분 · 물걸레 병행 100분",
+      "충전 300분",
+      "마루 저소음 물걸레+흡입 63dB"
+    ]
+  ],
+  "로보락 S8 MaxV Ultra": [
+    "https://kr.roborock.com/pages/roborock-s8-maxv-ultra",
+    "S8 MaxV Ultra",
+    [
+      "10,000Pa · 완충 후 최대+ 모드",
+      "IEC 62885-2:2021 5.11 자체 시험"
+    ]
+  ],
+  "로보락 S9 MaxV Ultra": [
+    "https://kr.roborock.com/pages/roborock-s9-maxv-ultra",
+    "S9 MaxV Ultra",
+    [
+      "22,000Pa · 오리피스 0mm 단일 팬 정압",
+      "실제 바닥 청소력과 구분"
+    ]
+  ],
+  "LG 홈봇 RONi 자동급배수 (N95TWU·N95THU)": [
+    "https://www.lge.co.kr/kr/ebook/2026/november/elec/elec/catImage/664/20261112_elec_catalogue.pdf#page=126",
+    "N95TWU·N95THU",
+    [
+      "N95TWU·N95THU 자동 급배수",
+      "최대 흡입력 30W · Pa와 비교 불가"
+    ]
+  ],
+  "다이슨 V12 Detect Slim": [
+    "https://www.dyson.co.kr/v12-detect-slim-yellow-nickel-hepa",
+    "V12 Detect Slim",
+    [
+      "옐로우/니켈 기준 최대 60분 · 구성 확인"
+    ]
+  ],
+  "Galaxy S26 Ultra (256GB)": [
+    "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-3%EC%84%B8%EB%8C%80-ai%ED%8F%B0-%EA%B0%A4%EB%9F%AD%EC%8B%9C-s26-%EC%8B%9C%EB%A6%AC%EC%A6%88-%EA%B3%B5%EA%B0%9C",
+    "Galaxy S26 Ultra",
+    [
+      "12GB RAM · 256GB"
+    ]
+  ],
+  "Galaxy S26+ (256GB)": [
+    "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-3%EC%84%B8%EB%8C%80-ai%ED%8F%B0-%EA%B0%A4%EB%9F%AD%EC%8B%9C-s26-%EC%8B%9C%EB%A6%AC%EC%A6%88-%EA%B3%B5%EA%B0%9C",
+    "Galaxy S26+",
+    [
+      "12GB RAM · 256GB"
+    ]
+  ],
+  "Galaxy A36 5G (128GB)": [
+    "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-%EA%B0%A4%EB%9F%AD%EC%8B%9C-a36-5g-%EA%B5%AD%EB%82%B4-%EC%B6%9C%EC%8B%9C",
+    "Galaxy A36 5G",
+    [
+      "국내 6GB RAM · 128GB"
+    ]
+  ],
+  "iPhone 17e (256GB)": [
+    "https://support.apple.com/ko-kr/126470",
+    "iPhone 17e",
+    [
+      "256GB",
+      "A19",
+      "48MP"
+    ]
+  ],
+  "iPhone 17 (256GB)": [
+    "https://support.apple.com/ko-kr/125089",
+    "iPhone 17",
+    [
+      "256GB",
+      "A19",
+      "48MP"
+    ]
+  ],
+  "iPhone Air (256GB)": [
+    "https://support.apple.com/ko-kr/125092",
+    "iPhone Air",
+    [
+      "256GB",
+      "A19 Pro",
+      "48MP"
+    ]
+  ],
+  "iPhone 17 Pro (256GB)": [
+    "https://support.apple.com/ko-kr/125090",
+    "iPhone 17 Pro",
+    [
+      "256GB",
+      "A19 Pro",
+      "48MP"
+    ]
+  ],
+  "iPhone 17 Pro Max (256GB)": [
+    "https://support.apple.com/ko-kr/125091",
+    "iPhone 17 Pro Max",
+    [
+      "256GB",
+      "A19 Pro",
+      "48MP"
+    ]
+  ],
+  "LG 그램 Pro (16인치, OLED) 16Z90U-KU7HK": [
+    "https://www.lge.co.kr/product/notebook/16z90u-ku7hk",
+    "16Z90U-KU7HK",
+    [
+      "약 1,199g",
+      "OLED",
+      "Core Ultra 7 358H"
+    ]
+  ]
+};
+Object.assign(manufacturerRecords,verifiedModels);
+
 const reviewedFields={
  WD90H25AHS:'세탁 25kg · 건조 20kg · 기준가',WD90H25BHY:'세탁 25kg · 건조 20kg · 기준가',
  WF21CB6650BW:'세탁 21kg · 기준가',AP70F06103RVD:'60㎡ · 기준가',
@@ -6552,11 +6875,24 @@ const reviewedFields={
 };
 function reviewLabel(m){
  const rec=!m.custom&&manufacturerRecords[m.name];
- if(rec&&catalogChecks[m.name])return '공식 대조 2026.12.21 · '+rec[2].join(' / ');
+ if(rec&&(verifiedModels[m.name]||catalogChecks[m.name]))return '공식 대조 2026.12.21 · '+rec[2].join(' / ');
  const checked=rec&&reviewedFields[rec[1]];
  if(checked)return '공식 대조 2026.12.21 · '+checked;
  if(rec)return '제조사 링크 등록 · 최종 확인일 미기록';
  return '제조사 원문 재확인 필요 · 확인일 미기록';
+}
+// 자료 등급은 제품 성능이나 판매 순위와 독립적으로 산정한다.
+function sourceGrade(cat,m,check=inspectRecord(cat,m)){
+ const rec=!m.custom&&manufacturerRecords[m.name];
+ if(!rec||check.verify||discontinuedModels.has(m.name))
+   return {rank:0,label:'자료 C · '+(!rec?'제조사 원문 필요':check.verify?'세부 모델 확인':'판매 종료')};
+ const gaps=[];
+ if(!reviewLabel(m).startsWith('공식 대조'))gaps.push('대조일');
+ if(check.missing.length||check.conditional.length)gaps.push('사양·시험 조건');
+ if(needsPriceReview(m.name))gaps.push('가격 시점');
+ if(historicalPrice(m,'reference')||productStatus(m.name).includes('2년 경과'))gaps.push('판매 상태');
+ return gaps.length?{rank:1,label:'자료 B · '+gaps.join(', ')+' 확인'}:
+   {rank:2,label:'자료 A · 공식 항목 대조 및 가격 시점 기록'};
 }
 function showQuality(sam,comp){
  // Vacuum runtimes are disclosed with their test conditions below.
@@ -6569,7 +6905,7 @@ function showQuality(sam,comp){
  const box=document.getElementById('data-notes');box.replaceChildren();
  for(const [i,model] of pair.entries()){
   const r=inspected[i],p=document.createElement('p');
-  p.textContent=r.name+' · '+reviewLabel(model)+' · '+(r.verify?'세부 모델 확인 필요 · ':'')+(r.priceOK?'출고가 출처 등록':'출고가 출처 확인 필요')+' / '+([['추가 확인',r.missing],['시험 조건 확인',r.conditional],['미공개',r.unpublished],['없음·비대상',r.excluded]].filter(([,v])=>v.length).map(([k,v])=>k+' · '+v.join(', ')).join(' / ')||'등록 사양 공란 없음');
+  p.textContent=r.name+' · '+sourceGrade(currentCat,model,r).label+' · '+reviewLabel(model)+' · '+(r.verify?'세부 모델 확인 필요 · ':'')+(r.priceOK?'출고가 출처 등록':'출고가 출처 확인 필요')+' / '+([['추가 확인',r.missing],['시험 조건 확인',r.conditional],['미공개',r.unpublished],['없음·비대상',r.excluded]].filter(([,v])=>v.length).map(([k,v])=>k+' · '+v.join(', ')).join(' / ')||'등록 사양 공란 없음');
   if(!model.custom)provenance(p,model);
   if(currentCat==='청소기')p.append(' · 청소 시간은 배터리·모드·흡입구 조건이 달라 우위 판단에서 제외합니다.');
   const record=manufacturerRecords[model.name];
@@ -8654,10 +8990,13 @@ function refine(k,p){
  return {rows,history};
 }
 
+function byEvidence(k,a,b){
+ return sourceGrade(k,b).rank-sourceGrade(k,a).rank;
+}
 function ranking(k,rows,profile){
  const purpose=profile.purpose==='가구 구성 참고'?(profile.family==='3인 이상'?'큰 용량':profile.family==='1~2인'&&rows.some(m=>width(m))?'좁은 공간':'낮은 참고가'):profile.purpose;
  const score=m=>purpose==='큰 용량'?(capacity(k,m)>0?-capacity(k,m):Infinity):purpose==='좁은 공간'?width(m)||Infinity:amount(m);
- rows.sort((a,b)=>score(a)-score(b)||amount(a)-amount(b)||a.name.localeCompare(b.name,'ko'));
+ rows.sort((a,b)=>score(a)-score(b)||amount(a)-amount(b)||byEvidence(k,a,b)||a.name.localeCompare(b.name,'ko'));
  return purpose==='큰 용량'?metric(k).label+' 큰 순':purpose;
 }
 function economical(p){
@@ -9251,6 +9590,7 @@ function peerValue(k,m,pool){
 }
 function explainFit(k,m,p,history,order,tag,pool,pair){
  const box=make('section','','fit-why');
+ box.append(make('p',sourceGrade(k,m).label+' · 주요 조건과 가격 동률 시 자료 등급을 참고합니다.'));
  const bar=make('progress');bar.max=history[0][1];bar.value=history[history.length-1][1];
  bar.setAttribute('aria-label','조건에 맞는 제품 수');
  box.append(make('strong',bar.value?tag+' · '+pool.length+'개 후보 중 선택':'묶음 예산 내 후보 없음 · 구성 예시'),bar,
@@ -9283,7 +9623,7 @@ function orderFit(k,rows,p,rival){
  const spec=DB[k].specItems.find(t=>t.key===key);
  if(spec&&rows.some(m=>m.specs[key]>0)){
    const score=m=>m.specs[key]>0?m.specs[key]*(key==='weight'?1:-1):Infinity;
-   rows.sort((a,b)=>score(a)-score(b)||amount(a)-amount(b));
+   rows.sort((a,b)=>score(a)-score(b)||amount(a)-amount(b)||byEvidence(k,a,b));
    return habits[k][p.routine==='main'?0:1]+' · '+spec.label+(key==='weight'?' 낮은 순':' 높은 순');
  }
  const base=rival&&p.purpose==='가구 구성 참고'?'타사 사양 유사도':ranking(k,rows,p);
@@ -9438,7 +9778,7 @@ form.onsubmit=e=>{
    out.append(brief);
    if(index>0||quick)brief.scrollIntoView?.({block:'nearest'});
    if(quick){
-     line(reviewLabel(m));
+     line(sourceGrade(k,m).label);line(reviewLabel(m));
      line('실제 견적과 설치 조건을 확인하세요.');
      out.append(button('이 모델로 타사비교',()=>openPackageModel(k,m,rival)));
      return;
@@ -10312,7 +10652,9 @@ function catalogRows(){
        if(!exactPhoto(m))tags.push('photo');
        if(needsPriceReview(name))tags.push('date');
        if(discontinuedModels.has(name)||historicalPrice(m,'reference')||productStatus(name).includes('2년 경과')||check.verify)tags.push('status');
-       rows.push({id,cat,brand,name,m,pending,rec,check,tags});
+       const trust=sourceGrade(cat,m,check);
+       tags.push('trust'+trust.rank);
+       rows.push({id,cat,brand,name,m,pending,rec,check,tags,trust});
      }
    }
  }
@@ -10406,7 +10748,7 @@ function renderHealth(message='',focusId=''){
  const current=scope.filter(x=>!x.removed);
  const list=scope.filter(x=>filter==='all'?!x.removed:x.tags.includes(filter));
  const counts=healthEl('count');counts.replaceChildren();
- for(const [key,title] of [['all','등록'],['missing','사양 확인'],['origin','링크 없음'],['photo','사진 없음'],['date','가격 시점'],['status','판매 상태'],['change','변경'],['issue','제보 대기']]){
+ for(const [key,title] of [['all','등록'],['missing','사양 확인'],['origin','링크 없음'],['photo','사진 없음'],['date','가격 시점'],['status','판매 상태'],['trust2','자료 A'],['trust1','자료 B'],['trust0','자료 C'],['change','변경'],['issue','제보 대기']]){
    const count=key==='all'?current.length:scope.filter(x=>x.tags.includes(key)).length;
    const b=action(counts,title+' '+(key==='change'&&!baseline?'—':count),()=>{healthEl('filter').value=key;renderHealth()});
    b.setAttribute('aria-pressed',String(filter===key));
@@ -10420,7 +10762,7 @@ function renderHealth(message='',focusId=''){
    }catch{healthEl('note').textContent='기준을 저장할 수 없습니다.'}
  });
  action(tools,'점검 결과 저장',()=>healthDownload('제품자료점검',list.map(x=>({name:x.name,brand:x.brand,cat:x.cat,
-   check:x.check,tags:x.tags,change:diff.get(x.id),record:snap.find(r=>r.id===x.id)}))));
+   trust:x.trust,check:x.check,tags:x.tags,change:diff.get(x.id),record:snap.find(r=>r.id===x.id)}))));
  action(tools,'제보 내역 저장',()=>healthDownload('제품오류제보',reports)).disabled=!reports.length;
  healthEl('note').textContent=[message,baseline?'기준 '+new Date(baseline.time).toLocaleDateString('ko-KR'):'전체 기준을 저장하면 이후 등록 자료 변경을 확인할 수 있습니다.',list.length+'건 표시'].filter(Boolean).join(' · ');
  const host=healthEl('list');host.replaceChildren();
@@ -10432,7 +10774,7 @@ function renderHealth(message='',focusId=''){
    if(diff.has(x.id))line(diff.get(x.id));
    if(!x.removed){
      line(x.cat+' · '+productStatus(x.name)+(x.check.verify?' · 세부 모델 확인 필요':''));
-     line(reviewLabel(x.m));
+     line(x.trust.label);line(reviewLabel(x.m));
      if(x.rec)sourceLink(card,x.rec[0],'제조사 원문 보기');
      if(x.pending.length)line('추가 확인 · '+x.pending.join(', '));
      if(x.check.unpublished.length)line('미공개 · '+x.check.unpublished.join(', '));
