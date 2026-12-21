@@ -2022,6 +2022,28 @@ function resetUrlTabInputs() {
     assertTrue(root.textContent.includes('220,000원') && !quote().includes('경쟁사'), '경쟁사 차액은 상담에만 표시');
     set('plan-monthly', 250000); set('plan-months', 12);
     assertTrue(quote().includes('3,000,000원'), '할부 총액');
+    const coach = root.querySelector('#deal-coach');
+    const message = () => coach.querySelector('textarea')?.value || '';
+    set('budget', 2600000);
+    assertTrue(coach.textContent.includes('180,000원') && message().includes('대체 모델'), '예산 초과 응대');
+    set('budget', 5000000);
+    set('priority', 'spec'); set('occasion', '혼수'); set('concern', 'family');
+    assertTrue(coach.textContent.includes('성능 중심') && coach.textContent.includes('혼수 패키지 후보'), '고객 성향과 패키지');
+    assertTrue(message().includes('가족과') && !message().includes('경쟁사') && !message().includes('5,000,000'), '내부 정보 제외');
+    set('concern', 'web'); set('web-sale', 2800000); set('web-used', 50000);
+    set('web-check', 'yes');
+    assertTrue(coach.textContent.includes('유리한 쪽이 달라집니다'), '카드 적용 전후 역전');
+    set('web-sale', 3000000);
+    assertTrue(coach.textContent.includes('단순 입력액'), '변경 시 비교 확인 초기화');
+    set('web-sale', '-1');
+    assertTrue(coach.textContent.includes('온라인 비교 보류') && !!quote(), '온라인 오류와 삼성 견적 분리');
+    set('other-used', 50000); set('other-check', 'yes');
+    assertTrue(coach.textContent.includes('250,000원 낮습니다'), '경쟁사 실부담액 차이');
+    set('card', 99999999);
+    assertEq(message(), '', '무효 견적 전달 방지');
+    root.querySelector('#deal-reset').click();
+    assertTrue(!message() && !coach.querySelector('[data-deal="web-sale"]').value && !coach.querySelector('[data-deal="occasion"]').value, '새 상담 초기화');
+    console.log('[54] 성향별 상담, 견적 비교, 패키지, 고객 전달문 검증');
     win.close();
     console.log('[53] 실구매가, 패키지, 비교 및 견적 검증');
   }
