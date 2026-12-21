@@ -2117,6 +2117,34 @@ function resetUrlTabInputs() {
     console.log('[55] 상담·비교·견적 모델 연결과 빠른 이동');
     console.log('[53] 실구매가, 패키지, 비교 및 견적 검증');
   }
+  {
+    const rows=window.eval('catalogRows()');
+    const model=code=>rows.find(r=>r.name.includes(code));
+    assertTrue(rows.some(r=>r.brand==='삼성')&&rows.some(r=>r.brand==='LG')&&!rows.some(r=>r.m.custom),'기본 모델만 점검');
+    assertEq(model('H876GBB031').m.specs.power,43.7,'LG 월간 소비전력');
+    assertEq(model('DW80F73Y1UEWS').m.specs.size,'595 × 815 × 572','삼성 식기세척기 크기');
+    for(const code of ['AI958WB','AI927BA','A730WC'])assertEq(model(code).m.specs.bat,30,code+' 표준모드');
+    for(const code of ['VS90F40CSG','VS28D950AIW','DF18CG3100TR','AF90H17D38EN','KMR85RH95AFXKR','DW90F79P1U01S','NT960QHA-KC71G']){
+      assertTrue(window.eval('exactPhoto')(model(code).m).endsWith(code+'.png'),code+' 정확한 사진');
+    }
+    const snapshot=window.eval('catalogSnapshot')(rows);
+    const before=JSON.parse(JSON.stringify(snapshot));
+    before[0].사양={};
+    before.pop();
+    const diff=window.eval('catalogChanges')(before,snapshot);
+    assertTrue(diff.get(snapshot[0].id).includes('사양')&&diff.get(snapshot.at(-1).id)==='신규 등록','사양 및 추가 감지');
+    assertEq(window.eval('catalogChanges')(snapshot,before).get(snapshot.at(-1).id),'현재 목록에서 제외','삭제 감지');
+    const panel=val('catalog-health');
+    panel.open=true;window.eval('renderHealth()');
+    assertEq(val('health-list').children.length,rows.length,'전체 점검 목록');
+    window.localStorage.removeItem('axhub.catalog.reports.v1');
+    window.eval('markIssue')(rows[0],'가격',false);
+    val('health-filter').value='issue';window.eval('renderHealth()');
+    assertEq(val('health-list').children.length,1,'제보 필터');
+    window.eval('markIssue')(rows[0],'가격',true);
+    assertTrue(!val('health-list').querySelector('details'),'검토 완료');
+    console.log('[58] 제품 자료 점검, 공식 사양 및 제보 처리 검증');
+  }
   console.log('[21] 전체 추천 순서 · 제품 유형 · 출고가 처리 검사 완료');
   console.log(ok ? 'ALL PASS' : 'SOME FAILED');
   process.exit(ok ? 0 : 1);

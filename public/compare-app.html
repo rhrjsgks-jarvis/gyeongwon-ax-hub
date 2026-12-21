@@ -734,6 +734,18 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
 #star-items article{display:grid;grid-template-columns:1fr auto;gap:6px}
 #star-save[aria-pressed=true]{background:#edf4ff}
 @media print{#star-save,#star-note{display:none}}
+#catalog-health{scroll-margin-top:12px}
+#catalog-health .health-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#catalog-health label{min-width:0}
+#catalog-health summary,#catalog-health button,#catalog-health select,#catalog-health input{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+#catalog-health summary{padding:10px 0}
+#catalog-health button{margin-right:5px;font-weight:700}
+#catalog-health button[aria-pressed=true]{background:#1428a0;color:white}
+#catalog-health #health-count{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr))}
+#health-list{max-height:58vh;overflow:auto;overscroll-behavior:contain}
+#health-list details{border-top:1px solid #d7e2f4;padding:4px}
+#health-list img{width:120px;height:120px;object-fit:contain;display:block}
+#health-list a{color:#1428a0;text-decoration:underline}
 #review-tools select{display:block;width:100%;min-width:0;max-width:100%;min-height:44px}
 #review-tools button{min-height:44px}
 #review-list{overflow-wrap:anywhere}
@@ -1090,6 +1102,25 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
       <button type="button" id="bundle-preview" hidden>고객용 패키지 견적서 보기</button>
       <div id="bundle-total" role="status"></div>
       <p>결제액은 즉시 할인만 반영합니다. 카드 한도와 중복 적용 여부, 반납할 기기 수를 확인하세요. 새 상담이나 새로고침 시 목록이 지워집니다.</p>
+    </details>
+    <details id="catalog-health" class="consult-extra">
+      <summary>제품 자료 점검 · 삼성 및 경쟁사</summary>
+      <p>타사비교에 등록된 품목별 모델을 집계합니다. 직접 등록 제품과 고객 견적은 제외합니다.</p>
+      <div id="health-count" role="status"></div>
+      <div class="health-grid">
+       <label>자료 상태<select id="health-filter">
+        <option value="all">전체</option><option value="missing">사양 추가 확인</option>
+        <option value="origin">제조사 링크 없음</option><option value="photo">사진 없음</option>
+        <option value="date">가격 시점 점검</option><option value="status">판매 상태 점검</option>
+        <option value="change">기준 대비 변경</option><option value="issue">검토할 제보</option>
+       </select></label>
+       <label>브랜드<select id="health-brand"><option value="">모든 브랜드</option></select></label>
+      </div>
+      <label>품목·모델 검색<input id="health-query" type="search" maxlength="100" placeholder="모델 코드 또는 품목"></label>
+      <p>가격 시점은 기준월 미기록·참고가 3개월 경과 등을 표시합니다. 품절과 단종은 구분합니다. 변경 내역과 제보는 이 브라우저에만 저장되며 자동 전송되지 않습니다.</p>
+      <div id="health-tools"></div>
+      <p id="health-note" role="status"></p>
+      <div id="health-list"></div>
     </details>
     <details id="market-watch" class="consult-extra">
       <summary>경쟁사 등록 모델과 가격 변경 내역</summary>
@@ -1636,7 +1667,7 @@ const DB = {
           specs:{ cap:871, power:43.0, eGrade:1, as:1, size:'914 × 1,860 × 918' , fridgeCap:504, freezeCap:367} },
         { name:'디오스 AI 오브제컬렉션 4도어 (870L, 베이직) H876GBB031', 
           on:['오토 클로징(상)','인버터 리니어 컴프레서','24시간 자동정온','UV청정탈취필터+','접이 선반','트레이 아이스메이커'],
-          specs:{ cap:870, eGrade:1, as:1, size:'914 × 1,860 × 918' , fridgeCap:503, freezeCap:367} },
+          specs:{ cap:870, power:43.7, eGrade:1, as:1, size:'914 × 1,860 × 918' , fridgeCap:503, freezeCap:367} },
         { name:'디오스 AI 오브제컬렉션 (832L) S834MEE111', 
           on:['도어쿨링+','인버터 리니어 컴프레서','매직스페이스'],
           specs:{ cap:832, power:40.2, eGrade:1, as:1, noise:37 , size:'913 × 1,790 × 913', fridgeCap:524, freezeCap:308} },
@@ -2160,11 +2191,11 @@ const DB = {
     emoji:'💨',
     samsung:[
       { name:'비스포크 AI 제트 400W (VS90F40CSG)', grade:'P',
-        on:['400W 흡입력(제조사 발표, 이전 세대 대비 최대 29%↑)','분리형 배터리 2개','최대 100분 사용','AI청소','싸이클론흡입'],
-        specs:{ bat:40, dust:0.5, as:1, weight:2.5, watt:400 } },
+        on:['400W 흡입력(제조사 발표, 이전 세대 대비 최대 29%↑)','분리형 배터리 2개','핸디 일반 최대 100분(대용량 배터리)','AI청소','싸이클론흡입'],
+        specs:{ bat:100, dust:0.5, as:1, weight:2.5, watt:400 } },
       { name:'비스포크 AI 제트 Lite 280W (VS28D950AIW)', grade:'S',
-        on:['280W 흡입력(제조사 발표)','경량화(2.3kg)','AI청소','먼지비움 14초','UVC LED','싸이클론흡입'],
-        specs:{ bat:30, dust:0.5, as:1, weight:2.3, watt:280 } }
+        on:['280W 흡입력(제조사 발표)','본체 2.31kg','핸디 일반 최대 60분(기본 배터리)','AI청소','먼지비움 14초','UVC LED','싸이클론흡입'],
+        specs:{ bat:60, dust:0.5, as:1, weight:2.31, watt:280 } }
     ],
     competitors:{
       '다이슨':[
@@ -2188,13 +2219,13 @@ const DB = {
            카탈로그에 가격이 없어 비워 뒀다가 2026-08-10 LG 공식몰(lge.co.kr) 판매가로 채웠다. */
         { name:'LG 코드제로 A9 AI 올인원타워 듀얼배터리 (AI958WB)', 
           on:['최대 흡입력 320W (LG 카탈로그)','AI 표준 흡입력 조절','배터리 2개(듀얼)','간편 비움 시스템','5단계 미세먼지 차단 시스템','안심 스팀 물걸레 흡입구','약 5.8㎝ LCD창','ThinQ 연동'],
-          specs:{ as:1, weight:2.51, watt:320 } },
+          specs:{ as:1, bat:30, weight:2.51, watt:320 } },
         { name:'LG 코드제로 A9 AI 올인원타워 싱글배터리 (AI927BA)', 
           on:['최대 흡입력 320W (LG 카탈로그)','AI 표준 흡입력 조절','배터리 1개(싱글)','간편 비움 시스템','5단계 미세먼지 차단 시스템','파워드라이브 물걸레','약 5.8㎝ LCD창','ThinQ 연동'],
-          specs:{ as:1, weight:2.54, watt:320 } },
+          specs:{ as:1, bat:30, weight:2.54, watt:320 } },
         { name:'LG 코드제로 A7 Core (A730WC)', 
           on:['최대 흡입력 220W (LG 카탈로그)','컴팩트타워','배터리 1개(싱글)','간편 비움 시스템','5단계 미세먼지 차단 시스템','약 5.8㎝ LCD창'],
-          specs:{ as:1, weight:2.47, watt:220 } },
+          specs:{ as:1, bat:30, weight:2.47, watt:220 } },
         { name:'LG 코드제로 A9 에어', 
           on:['150W 흡입력(제조사 발표)','최경량 실속형(1.97kg)','거치대 부피 30% 축소'],
           specs:{ bat:60, dust:0.5, as:1, weight:1.97, watt:150 } }
@@ -2202,7 +2233,7 @@ const DB = {
     },
     specItems:[
       { key:'watt',  label:'최대 흡입력', unit:'W',  better:'high' },
-      { key:'bat',   label:'배터리',   unit:'분',  better:'high' },
+      { key:'bat',   label:'배터리(사용 조건별)',   unit:'분',  better:'high',score:false },
       { key:'dust',  label:'필터',     unit:'µm',  better:'low'  },
       { key:'as',    label:'무상 A/S', unit:'년',  better:'high' },
       { key:'weight',label:'무게',     unit:'kg',  better:'low'  }
@@ -2593,7 +2624,7 @@ const DB = {
          상담에 그대로 쓰인다(단종은 '못 판다'이지 '없던 일'이 아니다). */
       { name:'Bespoke AI 식기세척기 빌트인 (14인용) DW80F73Y1UEWS', grade:'S',
         on:['AI 맞춤세척+','4단 입체 물살','99.999% 파워살균','야간저소음 코스'],
-        specs:{ cap:14, eGrade:1, as:1, dryType:'열풍', install:'빌트인' } },
+        specs:{ cap:14, eGrade:1, as:1, dryType:'열풍', install:'빌트인', size:'595 × 815 × 572' } },
       { name:'Bespoke AI 식기세척기 빌트인 (14인용, dp 카탈로그 스펙표) DW90F79F1UAP', grade:'S',
         on:['AI 맞춤세척+','100℃ 열풍건조(3단계)','오토 오픈 도어','대화형 알림창(LCD) 조작부','정수필터 내장','세척코스 15개','컵 맞춤 세척(최상단)','물사용량 1.1L/인용(표준코스)','패널 교체 지원'],
         specs:{ cap:14, eGrade:1, as:1, dryType:'열풍', install:'빌트인', size:'595 × 815 × 572' } }
@@ -4712,9 +4743,11 @@ function alternativeChanges(cat,sam,alt,key){
    if(!Number.isFinite(a)||a<=0||a===b)continue;
    const fmt=v=>k==='pm'?'PM'+fmtSpec(v):fmtSpec(v)+unitOf(v,it.unit);
    const missing=!Number.isFinite(b)||b<=0;
-   const lower=!missing&&it.score!==false&&!metricOnlyKeys.has(k)&&
+   // Show a drop in published maximum runtime as a check, never as a cross-brand score.
+   const runtime=cat==='청소기'&&k==='bat';
+   const lower=!missing&&(it.score!==false||runtime)&&!metricOnlyKeys.has(k)&&
      ((it.better==='high'&&b<a)||(it.better==='low'&&b>a));
-   const text=it.label+' · '+fmt(a)+' → '+(missing?'확인 필요':fmt(b));
+   const text=it.label+' · '+fmt(a)+' → '+(missing?'확인 필요':fmt(b))+(runtime?' (배터리와 사용 모드별 측정 조건 확인)':'');
    changes.push({k,text,missing,lower});
  }
  return changes;
@@ -6268,18 +6301,22 @@ for(const [name,id] of [['iPhone 16 (128GB)','121029'],['iPhone 16 Plus (128GB)'
 for(const [name,id] of [['iPhone 17 (512GB)','125089'],['iPhone Air (512GB)','125092']]){
  manufacturerRecords[name]=['https://support.apple.com/ko-kr/'+id,name.split(' (')[0],['512GB','최대 120Hz','48MP']];
 }
+releaseMonths['Bespoke AI 식기세척기 빌트인 (14인용) DW80F73Y1UEWS']='2025-03';
+releaseMonths['디오스 AI 오브제컬렉션 4도어 (870L, 베이직) H876GBB031']='2026-04';
 const discontinuedModels=new Map(); // 제조사 단종 근거를 확인한 모델명과 출처만 등록
 function productStatus(name){
  const month=releaseMonths[name];
  const history=historicalPrice({name},'reference');
- const status=discontinuedModels.has(name)?'단종 확인 · 기존 제품 비교용':history?'과거 가격 또는 품절 기록 · 재고 재확인':'현 판매 여부 별도 확인';
+ const releaseDate=basisMonth([0,'',month]);
+ const elapsed=releaseDate?(new Date().getFullYear()-Number(releaseDate.slice(0,4)))*12+new Date().getMonth()+1-Number(releaseDate.slice(5)):0;
+ const status=discontinuedModels.has(name)?'단종 확인 · 기존 제품 비교용':history?'과거 가격 또는 품절 기록 · 재고 재확인':elapsed>=24?'출시 2년 경과 · 후속 모델과 판매 여부 확인':'현 판매 여부 별도 확인';
  return (month?'출시 '+month+' · ':'')+status;
 }
 function provenance(p,model){
  if(model.custom)return;
  p.append(' / '+productStatus(model.name));
  const name=model.name,record=manufacturerRecords[name];
- if(record)sourceLink(p,record[0],'제조사 제품 정보 · 2026-12-20 대조');
+ if(record)sourceLink(p,record[0],'제조사 제품 정보');
  if(name.endsWith(' WD524VC'))p.append(' · 유사 품번 WD524VCT 가격 제외');
  for(const [label,entry] of [['출고가',launchPrices[name]],['참고가',referencePrices[name]]]){
   if(!entry)continue;
@@ -6292,7 +6329,7 @@ function inspectRecord(cat,m){
  const missing=[],excluded=[],unpublished=[],conditional=[];
  for(const it of DB[cat].specItems){
   const v=m.specs[it.key];
-  if(it.key==='price')continue;
+  if(it.key==='price'||it.custom&&!m.custom)continue;
   if(v==='없음'||v==='비대상'){excluded.push(it.label+' '+v);continue}
   if(v==='미공개'){unpublished.push(it.label);continue}
   if(!knownSpec(v)||!String(v).trim()||typeof v==='number'&&(!Number.isFinite(v)||v<0)){
@@ -6377,6 +6414,7 @@ function bindReview(sam,comp){
 }
 const photoFiles={"RM90H91B1W": "RM90H91B1W.png", "RM70F90M1GD": "RM70F90M1GD.png", "RF85DB90F1AP": "RF85DB90F1AP.png", "RS84DB5002CW": "RS84DB5002CW.png", "H876GBB031": "H876GBB031.webp", "S834MEE111": "S834MEE111.webp", "T873MEE111": "T873MEE111.webp", "H876GBB011": "H876GBB011.webp", "WD90H25BHY": "WD90H25BHY.png", "WF21CB6650BW": "WF21CB6650BW.png", "FC2521SX6C": "FC2521SX6C.webp", "FC2521SX6CX": "FC2521SX6CX.webp", "FX24ENER": "FX24ENER.webp", "FH25ESE": "FH25ESE.webp", "FH25ESEFX": "FH25ESEFX.webp", "AR60F11D11WT": "AR60F11D11WT.png", "AR60F09D11WT": "AR60F09D11WT.png", "AR60F07D12WT": "AR60F07D12WT.png", "FQ25GN9BE1": "FQ25GN9BE1.webp", "FQ22GN9BE1": "FQ22GN9BE1.webp", "FQ18GN9BE1": "FQ18GN9BE1.webp", "SQ09GJ1WAS": "SQ09GJ1WAS.webp", "SQ10GJ1WAS": "SQ10GJ1WAS.webp", "86QNED86BKA": "86QNED86BKA.webp", "AI958WB": "AI958WB.webp", "AI927BA": "AI927BA.webp", "A730WC": "A730WC.webp", "R585WKA1": "R585WKA1.webp", "B95AWBTH": "B95AWBTH.webp", "N95THO": "N95THO.webp", "DW80F73Y1UEWS": "DW80F73Y1UEWS.png", "DW90F79F1UAP": "DW90F79F1UAP.png", "DEE6BGE": "DEE6BGE.webp", "DUE6BGE": "DUE6BGE.webp", "NT750XHD-KC51S": "NT750XHD-KC51S.png", "17Z90TR-ED7HK": "17Z90TR-ED7HK.webp", "RQ49DB94H2AP": "RQ49DB94H2AP.png", "Z495GBB271": "Z495GBB271.webp", "Z490MEEF11": "Z490MEEF11.webp", "DF90H24R5C": "DF90H24R5C.png", "DF24CB9900CR": "DF24CB9900CR.png", "DF80H24R1D": "DF80H24R1D.png", "SC5MBR80S": "SC5MBR80S.webp", "SC5GMR60S": "SC5GMR60S.webp", "SC5MSR40S": "SC5MSR40S.webp", "SC3GME50": "SC3GME50.webp", "BEF3ANHLE": "BEF3ANHLE.webp", "BEF3AMB4": "BEF3AMB4.webp", "BEI3QEBLOE": "BEI3QEBLOE.webp", "AP90H10198UDD": "AP90H10198UDD.png", "AP90F08163UDD": "AP90F08163UDD.png", "AP90H03163UGD": "AP90H03163UGD.png", "AS356NSMA": "AS356NSMA.webp", "AS206NSHA": "AS206NSHA.webp", "AS305DWWA": "AS305DWWA.webp", "RWP70F15ANW": "RWP70F15ANW.png", "RWP54421BF8M": "RWP54421BF8M.png", "WD722RK": "WD722RK.webp", "M876GBB231": "M876GBB231.webp", "VR80F01ADH": "VR80F01ADH.png", "WF21DG6650BW": "WF21DG6650BW.png", "WF25CB8895BV": "WF25CB8895BV.png"};
 const detailPhotos={"WD90H25AHS": "WD90H25AHS.png", "VR90F01SAG": "VR90F01SAG.png", "AP70F06103RVD": "AP70F06103RVD.png", "AP70F03102RVD": "AP70F03102RVD.png", "RK70F49F1DD": "RK70F49F1DD.png", "NZ63DB553CFT": "NZ63DB553CFT.png", "NZ63B5056AK": "NZ63B5056AK.png"};
+Object.assign(photoFiles,{"VS90F40CSG": "VS90F40CSG.png", "VS28D950AIW": "VS28D950AIW.png", "DF18CG3100TR": "DF18CG3100TR.png", "AF90H17D38EN": "AF90H17D38EN.png", "KMR85RH95AFXKR": "KMR85RH95AFXKR.png", "DW90F79P1U01S": "DW90F79P1U01S.png", "NT960QHA-KC71G": "NT960QHA-KC71G.png"});
 function exactPhoto(m){
  if(!m||m.custom)return '';
  const code=manufacturerRecords[m.name]?.[1];
@@ -6415,6 +6453,95 @@ function bindProductPhotos(sam,comp){
  panel.ontoggle=()=>{if(panel.open)drawProductPhotos(box,sam,comp,true)};
  if(panel.open)panel.ontoggle();
 }
+const catalogChecks={
+ "비스포크 AI 제트 400W (VS90F40CSG)": [
+  "https://www.samsung.com/sec/support/model/VS90F40CSG/",
+  "VS90F40CSG",
+  [
+   "400W 대용량 / 250W 기본",
+   "핸디 일반 100분 대용량 / 60분 기본",
+   "2.50kg 기본 배터리"
+  ]
+ ],
+ "비스포크 AI 제트 Lite 280W (VS28D950AIW)": [
+  "https://www.samsung.com/sec/support/model/VS28D950AIW/",
+  "VS28D950AIW",
+  [
+   "280W",
+   "2.31kg",
+   "기본 배터리 핸디 일반 60분"
+  ]
+ ],
+ "비스포크 AI 에어드레서 일반용량 3~5벌 DF18CG3100TR": [
+  "https://www.samsung.com/sec/support/model/DF18CG3100TR/",
+  "DF18CG3100TR",
+  [
+   "3~5벌",
+   "445 × 1960 × 595 mm"
+  ]
+ ],
+ "AI 김치플러스 4도어 490L(냄새케어 김치통) RK70F49F1DD": [
+  "https://www.samsung.com/sec/support/model/RK70F49F1DD/",
+  "RK70F49F1DD",
+  [
+   "490L",
+   "799 × 1825 × 787 mm"
+  ]
+ ],
+ "LG 코드제로 A9 AI 올인원타워 듀얼배터리 (AI958WB)": [
+  "https://www.lge.co.kr/product/vacuum-cleaners/ai958wb",
+  "AI958WB",
+  [
+   "싱글 배터리 표준모드 흡입구 미장착 최대 30분"
+  ]
+ ],
+ "LG 코드제로 A9 AI 올인원타워 싱글배터리 (AI927BA)": [
+  "https://www.lge.co.kr/product/vacuum-cleaners/ai927ba",
+  "AI927BA",
+  [
+   "싱글 배터리 표준모드 흡입구 미장착 최대 30분"
+  ]
+ ],
+ "LG 코드제로 A7 Core (A730WC)": [
+  "https://www.lge.co.kr/product/vacuum-cleaners/a730wc",
+  "A730WC",
+  [
+   "싱글 배터리 표준모드 흡입구 미장착 최대 30분"
+  ]
+ ],
+ "디오스 AI 오브제컬렉션 4도어 (870L, 베이직) H876GBB031": [
+  "https://www.lge.co.kr/product/refrigerators/h876gbb031",
+  "H876GBB031",
+  [
+   "43.7kWh/월",
+   "914 × 1860 × 918 mm"
+  ]
+ ],
+ "트롬 오브제컬렉션 워시콤보+미니워시 (세탁25+건조15kg) FH25ESEFX": [
+  "https://www.lge.co.kr/product/all-in-one-laundry/fh25esefx",
+  "FH25ESEFX",
+  [
+   "워시콤보 본체 700 × 990 × 830 mm · 미니워시 포함 전체 높이 별도 확인"
+  ]
+ ],
+ "LG 트롬 오브제컬렉션 워시콤보+미니워시 (일체형, 세탁25+건조15kg) FH25ESEFX": [
+  "https://www.lge.co.kr/product/all-in-one-laundry/fh25esefx",
+  "FH25ESEFX",
+  [
+   "워시콤보 본체 700 × 990 × 830 mm · 미니워시 포함 전체 높이 별도 확인"
+  ]
+ ],
+ "Bespoke AI 식기세척기 빌트인 (14인용) DW80F73Y1UEWS": [
+  "https://www.samsung.com/sec/dishwashers/built-in-dw80f73y1uews-d2c/DW80F73Y1UEWS/",
+  "DW80F73Y1UEWS",
+  [
+   "14인용",
+   "595 × 815 × 572 mm",
+   "표준코스 624Wh/회"
+  ]
+ ]
+};
+Object.assign(manufacturerRecords,catalogChecks);
 const reviewedFields={
  WD90H25AHS:'세탁 25kg · 건조 20kg · 기준가',WD90H25BHY:'세탁 25kg · 건조 20kg · 기준가',
  WF21CB6650BW:'세탁 21kg · 기준가',AP70F06103RVD:'60㎡ · 기준가',
@@ -6425,12 +6552,14 @@ const reviewedFields={
 };
 function reviewLabel(m){
  const rec=!m.custom&&manufacturerRecords[m.name];
+ if(rec&&catalogChecks[m.name])return '공식 대조 2026.12.21 · '+rec[2].join(' / ');
  const checked=rec&&reviewedFields[rec[1]];
  if(checked)return '공식 대조 2026.12.21 · '+checked;
  if(rec)return '제조사 링크 등록 · 최종 확인일 미기록';
  return '제조사 원문 재확인 필요 · 확인일 미기록';
 }
 function showQuality(sam,comp){
+ // Vacuum runtimes are disclosed with their test conditions below.
  const pair=[sam,comp];
  const known=pair.filter(m=>!m.custom&&manufacturerRecords[m.name]).length;
  const inspected=pair.map(m=>inspectRecord(currentCat,m));
@@ -6442,6 +6571,7 @@ function showQuality(sam,comp){
   const r=inspected[i],p=document.createElement('p');
   p.textContent=r.name+' · '+reviewLabel(model)+' · '+(r.verify?'세부 모델 확인 필요 · ':'')+(r.priceOK?'출고가 출처 등록':'출고가 출처 확인 필요')+' / '+([['추가 확인',r.missing],['시험 조건 확인',r.conditional],['미공개',r.unpublished],['없음·비대상',r.excluded]].filter(([,v])=>v.length).map(([k,v])=>k+' · '+v.join(', ')).join(' / ')||'등록 사양 공란 없음');
   if(!model.custom)provenance(p,model);
+  if(currentCat==='청소기')p.append(' · 청소 시간은 배터리·모드·흡입구 조건이 달라 우위 판단에서 제외합니다.');
   const record=manufacturerRecords[model.name];
   if(record&&!model.custom){
    p.append(' / 제조사 모델 코드 일치 · '+record[1]+(record[2].length?' / 대조 항목 '+record[2].join(', '):' / 세부 사양 별도 확인'));
@@ -10167,6 +10297,177 @@ function rebuildCustom(){
 
 const watchKey='gw_compare_market_v1';
 const market=document.getElementById('market-watch');
+function catalogRows(){
+ const rows=[];
+ for(const [cat,d] of Object.entries(DB)){
+   for(const [brand,models] of [['삼성',d.samsung],...Object.entries(d.competitors)]){
+     for(const m of models){
+       if(m.custom)continue;
+       const name=m.name,id=JSON.stringify([cat,brand,name]);
+       const check=inspectRecord(cat,m),rec=manufacturerRecords[name];
+       const pending=[...check.missing,...check.conditional];
+       const tags=[];
+       if(pending.length)tags.push('missing');
+       if(!rec)tags.push('origin');
+       if(!exactPhoto(m))tags.push('photo');
+       if(needsPriceReview(name))tags.push('date');
+       if(discontinuedModels.has(name)||historicalPrice(m,'reference')||productStatus(name).includes('2년 경과')||check.verify)tags.push('status');
+       rows.push({id,cat,brand,name,m,pending,rec,check,tags});
+     }
+   }
+ }
+ return rows;
+}
+function basisMonth(entry){
+ const match=String(entry?.[2]||'').match(/(20\d{2})[.년/-]\s*(0?[1-9]|1[0-2])(?!\d)/);
+ return match?match[1]+'-'+match[2].padStart(2,'0'):'';
+}
+function needsPriceReview(name){
+ const now=new Date();
+ const entries=[launchPrices[name],referencePrices[name]].filter(Boolean);
+ return !entries.length||entries.some(item=>{
+   const date=basisMonth(item);
+   if(!date||!item[1]?.startsWith('https://')||!(item[0]>0))return true;
+   const age=now.getFullYear()*12+now.getMonth()+1-Number(date.slice(0,4))*12-Number(date.slice(5));
+   return age<0||item===referencePrices[name]&&age>=3;
+ });
+}
+function catalogSnapshot(rows){
+ return rows.map(({id,cat,brand,name,m,rec})=>({
+   id,cat,brand,name,사양:m.specs,특징:m.on,등급:m.grade,가격:[launchPrices[name],referencePrices[name]],
+   제조사:rec,사진:exactPhoto(m),상태:productStatus(name),대조:reviewLabel(m)
+ }));
+}
+function catalogChanges(before,now){
+ const previous=new Map(before.map(x=>[x.id,x])),changes=new Map();
+ for(const row of now){
+   const prior=previous.get(row.id);
+   previous.delete(row.id);
+   if(!prior){changes.set(row.id,'신규 등록');continue}
+   const fields=Object.keys(row).filter(key=>JSON.stringify(prior[key])!==JSON.stringify(row[key]));
+   if(fields.length)changes.set(row.id,fields.join(' · ')+' 변경');
+ }
+ for(const id of previous.keys())changes.set(id,'현재 목록에서 제외');
+ return changes;
+}
+const healthPanel=document.getElementById('catalog-health');
+const healthEl=id=>document.getElementById('health-'+id);
+const healthKey='axhub.catalog.baseline.v1';
+const reportKey='axhub.catalog.reports.v1';
+function readHealth(key){
+ const raw=JSON.parse(localStorage.getItem(key)||'null');
+ if(!raw)return null;
+ if(!Array.isArray(raw.rows)||!raw.rows.every(x=>x&&typeof x.id==='string'&&typeof x.name==='string'))throw Error();
+ return raw;
+}
+function markIssue(row,field,closed){
+ try{
+   const reports=readHealth(reportKey)?.rows||[];
+   const rest=reports.filter(x=>x.id!==row.id||x.field!==field);
+   const {id,name,cat,brand}=row;
+   rest.unshift({id,name,cat,brand,field,closed,time:new Date().toISOString()});
+   localStorage.setItem(reportKey,JSON.stringify({rows:rest}));
+   renderHealth(closed?'검토 완료로 표시했습니다. 제품 원본은 변경되지 않습니다.':'이 브라우저의 검토 대기 목록에 저장했습니다.',id);
+ }catch{healthEl('note').textContent='제보를 저장할 수 없습니다. 사이트 저장 공간을 확인하세요.'}
+}
+function healthDownload(file,rows){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({time:new Date().toISOString(),rows},null,2)],{type:'application/json'}));
+ a.download=file+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+function renderHealth(message='',focusId=''){
+ if(!healthPanel.open)return;
+ const create=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node};
+ function action(host,title,work){
+   const b=create('button',title);b.type='button';b.onclick=work;host.append(b);return b;
+ }
+ let baseline=null,reports=[];
+ try{baseline=readHealth(healthKey);reports=readHealth(reportKey)?.rows||[]}
+ catch{message='저장된 점검 자료를 읽을 수 없습니다. 브라우저 설정을 확인하세요.'}
+ const rows=catalogRows(),snap=catalogSnapshot(rows);
+ const diff=baseline?catalogChanges(baseline.rows,snap):new Map();
+ const select=healthEl('brand'),filter=healthEl('filter').value;
+ const existing=new Set(rows.map(x=>x.id));
+ for(const x of [...(baseline?.rows||[]),...reports]){
+   if(!existing.has(x.id)){
+     rows.push({id:x.id,name:x.name,brand:x.brand,cat:x.cat,tags:[],removed:true});
+     existing.add(x.id);
+   }
+ }
+ const brand=select.value;
+ select.replaceChildren(new Option('모든 브랜드',''),...Array.from(new Set(rows.map(x=>x.brand))).sort().map(b=>new Option(b,b)));
+ select.value=brand;
+ const q=healthEl('query').value.replace(/\s/g,'').toLowerCase();
+ const scope=rows.filter(x=>(!brand||brand===x.brand)&&[x.name,x.cat,x.brand].join('').replace(/\s/g,'').toLowerCase().includes(q));
+ for(const x of scope){
+   if(diff.has(x.id))x.tags.push('change');
+   if(reports.some(r=>r.id===x.id&&!r.closed))x.tags.push('issue');
+ }
+ const current=scope.filter(x=>!x.removed);
+ const list=scope.filter(x=>filter==='all'?!x.removed:x.tags.includes(filter));
+ const counts=healthEl('count');counts.replaceChildren();
+ for(const [key,title] of [['all','등록'],['missing','사양 확인'],['origin','링크 없음'],['photo','사진 없음'],['date','가격 시점'],['status','판매 상태'],['change','변경'],['issue','제보 대기']]){
+   const count=key==='all'?current.length:scope.filter(x=>x.tags.includes(key)).length;
+   const b=action(counts,title+' '+(key==='change'&&!baseline?'—':count),()=>{healthEl('filter').value=key;renderHealth()});
+   b.setAttribute('aria-pressed',String(filter===key));
+ }
+ const tools=healthEl('tools');tools.replaceChildren();
+ action(tools,'전체 기준 저장',()=>{
+   if(baseline&&!confirm('기존 기준을 현재 전체 등록 자료로 교체할까요?'))return;
+   try{
+     localStorage.setItem(healthKey,JSON.stringify({time:new Date().toISOString(),rows:snap}));
+     renderHealth('현재 전체 목록을 비교 기준으로 저장했습니다.');
+   }catch{healthEl('note').textContent='기준을 저장할 수 없습니다.'}
+ });
+ action(tools,'점검 결과 저장',()=>healthDownload('제품자료점검',list.map(x=>({name:x.name,brand:x.brand,cat:x.cat,
+   check:x.check,tags:x.tags,change:diff.get(x.id),record:snap.find(r=>r.id===x.id)}))));
+ action(tools,'제보 내역 저장',()=>healthDownload('제품오류제보',reports)).disabled=!reports.length;
+ healthEl('note').textContent=[message,baseline?'기준 '+new Date(baseline.time).toLocaleDateString('ko-KR'):'전체 기준을 저장하면 이후 등록 자료 변경을 확인할 수 있습니다.',list.length+'건 표시'].filter(Boolean).join(' · ');
+ const host=healthEl('list');host.replaceChildren();
+ if(!list.length)host.append(create('p','표시할 항목이 없습니다. 검색어나 필터를 확인하세요.'));
+ for(const x of list){
+   const card=create('details',''),label=create('summary',x.brand+' · '+x.name);
+   card.open=x.id===focusId;card.append(label);
+   const line=t=>card.append(create('p',t));
+   if(diff.has(x.id))line(diff.get(x.id));
+   if(!x.removed){
+     line(x.cat+' · '+productStatus(x.name)+(x.check.verify?' · 세부 모델 확인 필요':''));
+     line(reviewLabel(x.m));
+     if(x.rec)sourceLink(card,x.rec[0],'제조사 원문 보기');
+     if(x.pending.length)line('추가 확인 · '+x.pending.join(', '));
+     if(x.check.unpublished.length)line('미공개 · '+x.check.unpublished.join(', '));
+     if(!x.pending.length)line('추가 확인란 없음 · 전체 사양 검증을 의미하지 않습니다.');
+     const photo=exactPhoto(x.m);
+     if(photo){
+       const img=create('img','');img.loading='lazy';img.alt=x.name;img.src=photo;
+       img.onerror=()=>img.replaceWith(create('p','사진을 불러오지 못했습니다.'));
+       card.append(img);
+     }else line('사진 미등록');
+     for(const [title,entry] of [['출고가',launchPrices[x.name]],['참고가',referencePrices[x.name]]]){
+       if(!entry?.[0]){line(title+' 미확인');continue}
+       const p=create('p',title+' '+wonText(entry[0])+' · '+(entry[2]||'')+(basisMonth(entry)?'':' · 기준월 미기록'));
+       sourceLink(p,entry[1],'가격 근거');card.append(p);
+     }
+     const pick=create('select','');pick.setAttribute('aria-label',x.name+' 오류 항목');
+     for(const field of ['모델명','가격','판매 상태','사진','제조사 출처',...DB[x.cat].specItems.filter(t=>!t.custom).map(t=>'사양 · '+t.label)])pick.add(new Option(field,field));
+     card.append(pick);action(card,'오류 제보 등록',()=>markIssue(x,pick.value,false));
+   }else line('현재 등록 목록에 없습니다.');
+   for(const r of reports.filter(t=>t.id===x.id)){
+     const p=create('p',r.field+' · '+new Date(r.time).toLocaleDateString('ko-KR')+' · '+(r.closed?'검토 완료':'대기'));
+     action(p,r.closed?'다시 열기':'검토 완료',()=>markIssue(x,r.field,!r.closed));card.append(p);
+   }
+   host.append(card);
+   if(card.open)label.focus({preventScroll:true});
+ }
+}
+healthPanel.ontoggle=()=>renderHealth();
+for(const id of ['filter','brand'])healthEl(id).onchange=()=>renderHealth();
+healthEl('query').oninput=()=>renderHealth();
+if(new URLSearchParams(location.search).get('quality')==='1'){
+ healthPanel.open=true;
+ requestAnimationFrame(()=>healthPanel.scrollIntoView?.({block:'start'}));
+}
+
 function marketRows(){
  const rows=[];
  for(const [cat,d] of Object.entries(DB)){
