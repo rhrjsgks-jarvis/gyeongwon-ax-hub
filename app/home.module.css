@@ -131,3 +131,28 @@
 .journey a:focus-visible,.today :focus-visible,.customize :focus-visible{outline:3px solid #2164d8;outline-offset:2px}
 .today [role=status]:empty{display:none}
 .today button:hover{background:#edf4ff}
+
+.salesDesk{margin:16px 0;padding:20px;border-radius:14px;background:white;border:1px solid #d7e2f4;box-shadow:0 5px 22px #13276808}
+.salesIntro,.salesResume{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.salesIntro h2{font-weight:750;font-size:22px;letter-spacing:-.04em}
+.salesIntro p,.salesResume small{font-size:13.5px;color:#5b6476}
+.salesIntro span{color:#1428a0;font-size:12px;font-weight:700}
+.salesDesk .fitStart{padding:16px;background:linear-gradient(108deg,#102d84,#2457d9)}
+.salesDesk .actions{margin:8px 0}
+@media(max-width:600px){.salesDesk{padding:12px}.salesIntro span{display:none}.salesDesk .fitStart span{display:none}}
+
+.purposes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.purposes a,.salesResume a,.salesResume button{display:flex;justify-content:center;align-items:center;gap:6px;min-height:44px;font-size:13.5px;font-weight:700;color:#1428a0;border-radius:10px}
+.purposes a:hover,.salesResume a:hover{background:#edf4ff}
+@media(max-width:530px){.purposes a{flex-direction:column;font-size:12px;padding:6px 0}}
+
+.resumeList{border-top:1px solid #e2e8f0;margin-top:10px;font-size:13.5px}
+.resumeList summary{cursor:pointer;font-weight:700;padding:14px 0 4px}
+.salesResume small{overflow-wrap:anywhere}
+.salesResume a,.salesResume button{flex-shrink:0;padding:0 8px}
+
+.salesDesk :is(a,button,summary):focus-visible{outline:3px solid #2462db;outline-offset:2px}
+.salesDesk summary{min-height:44px}
+.salesDesk a{text-decoration:none}
+.salesDesk .actions a,.salesDesk .actions button,.salesDesk .purposes a{overflow-wrap:anywhere}
+@media(max-width:380px){.salesDesk .actions{gap:4px}.salesDesk .actions a,.salesDesk .actions button{letter-spacing:-.04em}}

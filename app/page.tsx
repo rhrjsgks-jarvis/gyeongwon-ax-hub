@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { HIDDEN } from '@/lib/hidden'   // 잠시 감춘 도구(시크릿쿠폰 — 2026-10-27)
 import styles from './home.module.css'
+import SalesDesk from '@/components/SalesDesk'
 import ConsultTray from '@/components/ConsultTray'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -772,6 +773,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <SalesDesk>
       <Link href="/consult" prefetch={false} className={styles.fitStart}>
         <strong><Icon name="target" size={20} />고객 맞춤 상담 시작</strong>
         <span>조건 입력부터 제안서까지 →</span>
@@ -788,6 +790,7 @@ export default function Home() {
           })
         }}><Icon name="dashboard" size={18} />전체 도구 보기</button>
       </nav>
+      </SalesDesk>
       <Journey />
       <ConsultTray />
       <PersonalTools />

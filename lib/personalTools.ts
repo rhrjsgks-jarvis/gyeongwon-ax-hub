@@ -3,6 +3,8 @@ import { getStoreCode } from './stores'
 
 export const catalog = 'https://www.samsungstore.com/event/catalog.sesc?menu=w110'
 export const tools: Record<string, [IconName, string]> = {
+  '/consult': ['target', '맞춤 상담'],
+  '/quote': ['ruler', '실구매가 계산'],
   '/finder': ['finder', '모델파인더'],
   '/eyewear': ['display', '인텔리전트 아이웨어'],
   '/compare': ['compare', '타사 비교'],
@@ -49,6 +51,19 @@ export function saveTools(kind: Kind, ids: string[]) {
 // Only fixed tool routes are stored. Never persist a search, model or customer query.
 export function rememberTool(id: string) {
   if (!Object.prototype.hasOwnProperty.call(tools, id)) return
+  try {
+    const key = 'axhub.frequency.' + getStoreCode()
+    const counts = JSON.parse(localStorage.getItem(key) || '{}')
+    counts[id] = (Number(counts[id]) || 0) + 1
+    localStorage.setItem(key, JSON.stringify(counts))
+  } catch {}
   const recent = readTools('recent')
   if (recent[0] !== id) saveTools('recent', [id, ...recent.filter(v => v !== id)].slice(0, 5))
+}
+
+export function frequentTools() {
+  try {
+    const counts = JSON.parse(localStorage.getItem('axhub.frequency.' + getStoreCode()) || '{}')
+    return Object.keys(tools).filter(k => counts[k] >= 2).sort((a,b) => counts[b]-counts[a]).slice(0,4)
+  } catch { return [] }
 }

@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import Icon from './Icon'
-import { catalog, changed, defaults, readTools, saveTools, tools } from '@/lib/personalTools'
+import { catalog, changed, frequentTools, defaults, readTools, saveTools, tools } from '@/lib/personalTools'
 import { openCalcWindow } from '@/lib/calcApps'
 import { logEvent } from '@/lib/logEvent'
 import styles from '@/app/home.module.css'
@@ -16,16 +16,18 @@ function ToolLink({ id, children }: { id: string; children: ReactNode }) {
 
 export default function PersonalTools() {
   const [favorites, setFavorites] = useState(defaults)
+  const [popular, setPopular] = useState<string[]>([])
   const [recent, setRecent] = useState<string[]>([])
   const [draft, setDraft] = useState<string[] | null>(null)
   const [error, setError] = useState('')
   useEffect(() => {
     function refresh() {
+      setPopular(frequentTools())
       setFavorites(readTools('favorites'))
       setRecent(readTools('recent'))
     }
     refresh()
-    const events = [changed, 'storage', 'pageshow', 'focus']
+    const events = [changed, 'storage', 'pageshow', 'focus', 'ax-store-changed']
     events.forEach(name => window.addEventListener(name, refresh))
     return () => events.forEach(name => window.removeEventListener(name, refresh))
   }, [])
@@ -71,6 +73,10 @@ export default function PersonalTools() {
           ))}
         </div>
       )}
+      {!draft && popular.length > 0 && <div className={styles.recent}>
+        <h3>자주 쓰는 도구 · 사용 횟수순</h3>
+        <div className={styles.chips}>{popular.map(id => <ToolLink key={id} id={id}><Icon name={tools[id][0]} size={18}/>{tools[id][1]}</ToolLink>)}</div>
+      </div>}
       {recent.length > 0 && !draft && (
         <div className={styles.recent}>
           <div className={styles.line}>

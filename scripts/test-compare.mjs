@@ -2044,7 +2044,26 @@ function resetUrlTabInputs() {
     root.querySelector('#deal-reset').click();
     assertTrue(!message() && !coach.querySelector('[data-deal="web-sale"]').value && !coach.querySelector('[data-deal="occasion"]').value, '새 상담 초기화');
     console.log('[54] 성향별 상담, 견적 비교, 패키지, 고객 전달문 검증');
+    assertTrue(root.querySelector('#deal-dock button:last-child').disabled, '새 견적에서 견적서 이동 잠금');
+    set('sale', 1500000);
+    assertTrue(!root.querySelector('#deal-dock button:last-child').disabled, '유효 금액 입력 후 견적 이동');
+    const name = Array.from(root.querySelector('[data-deal="model"]').options).find(o => o.value.includes('RM70F90M1GD')).value;
     win.close();
+    for (const mode of ['checkout=1','desk=1&standalone=1&visit=입주','mode=db']) {
+      const tab = new JSDOM(testHtml, { runScripts: 'dangerously',
+        url: 'https://example.com/?' + mode + '&' + new URLSearchParams({ category: '냉장고', item: name }),
+        beforeParse(w) { w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; }
+      }).window;
+      const find = selector => tab.document.querySelector(selector);
+      if (mode.startsWith('checkout')) assertEq(find('[data-deal="model"]').value, name, '견적 모델 전달');
+      else if (mode.startsWith('desk')) {
+        assertEq(find('#fit-form [name=bundle]').value, '입주', '입주 목적 유지');
+        assertTrue(find('#fit-form').textContent.includes(name), '상담 모델 전달');
+        assertTrue(tab.sessionStorage.getItem('axhub.resume.').includes(name), '상담 모델 복귀');
+      } else assertTrue(find('#sel-samsung option:checked').textContent.includes('RM70F90M1GD'), '비교 모델 전달');
+      tab.close();
+    }
+    console.log('[55] 상담·비교·견적 모델 연결과 빠른 이동');
     console.log('[53] 실구매가, 패키지, 비교 및 견적 검증');
   }
   console.log('[21] 전체 추천 순서 · 제품 유형 · 출고가 처리 검사 완료');

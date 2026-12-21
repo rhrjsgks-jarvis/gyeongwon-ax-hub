@@ -586,6 +586,21 @@ body.deal-open>header,body.deal-open>.tab-bar,body.deal-open>#tab-db,body.deal-o
 #deal #deal-jump{background:#edf4ff;width:100%}
 #deal .deal-total{scroll-margin-top:10px}
 #deal .deal-line label{flex:1}
+#deal-dock{display:none}
+#fit-result .fit-brief small{display:block;color:#5b6476;padding-top:6px}
+#fit-form .coach-voice{padding:12px;border-radius:10px;background:#edf4ff;grid-column:1/-1;overflow-wrap:anywhere}
+#fit-form .coach-voice button{margin-right:6px}
+#deal .deal-total button{white-space:normal}
+#deal :is(section,div)[tabindex="-1"]{scroll-margin-top:8px}
+@media screen and (max-width:819px){
+ #deal #deal-dock{display:flex;position:fixed;bottom:calc(58px + env(safe-area-inset-bottom));left:10px;right:10px;padding:4px;z-index:45;border-radius:14px;box-shadow:0 3px 20px #13276830;background:#102d84}
+ #deal #deal-dock button{flex:1;margin:0;border:0;color:white;background:transparent;min-height:44px;padding:6px 0}
+ #deal #deal-dock button:disabled{opacity:.55}
+ #deal #deal-dock button:focus-visible{outline-color:white}
+ body.deal-open #deal{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+ #deal{scroll-padding-bottom:140px}
+ body.deal-open #deal :is(input,button,select,textarea){scroll-margin-bottom:140px}
+}
 #deal #deal-coach{border-top:4px solid #1428a0}
 #deal .coach-voice{padding:12px;background:#edf4ff;color:#1428a0;border-radius:10px;white-space:pre-line}
 #deal #deal-coach label{display:block;margin:8px 0}
@@ -856,6 +871,7 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
    <section id="deal-coach" class="deal-block"></section>
    <div id="deal-more"></div>
    <div id="deal-export"></div>
+   <nav id="deal-dock" aria-label="견적 단계 이동"></nav>
   </div>
  </div>
 </section>
@@ -6460,6 +6476,15 @@ function bindPractice({warning,question,strength,concern,chosen,price}){
 
  panel.ontoggle=()=>{if(!panel.open){step=0;draw()}};
 }
+function rememberSalesModel(kind,model,brand='',other=''){
+ if(!model||model.custom)return;
+ try{
+   const key='axhub.resume.'+(sessionStorage.getItem('axhub_store')||'');
+   const rows=JSON.parse(sessionStorage.getItem(key)||'[]');
+   const item={kind,name:model.name,brand,other};
+   sessionStorage.setItem(key,JSON.stringify([item,...rows.filter(x=>x.name!==item.name||x.other!==other)].slice(0,3)));
+ }catch{}
+}
 const starKey='gw_compare_pairs_v1';
 const starSave=document.getElementById('star-save');
 const starNote=document.getElementById('star-note');
@@ -6642,6 +6667,7 @@ function bindConsultation({sam,comp,facts,warning,strength,concern,chosen,benefi
  const el=id=>document.getElementById(id);
  const box=el('ask-box'), input=el('ask-input'), answer=el('ask-answer');
  activeStar=JSON.stringify([currentCat,currentBrand,sam.name,comp.name]);
+ if(!comp.custom&&!warning&&document.readyState!=='loading'&&!document.body.classList.contains('deal-open'))rememberSalesModel(currentCat,sam,currentBrand,comp.name);
  starNote.textContent='';renderStars();
  bindNet(sam,comp,warning);
  const named=(brand,m)=>m.name.startsWith(brand+' ')?m.name:brand+' '+m.name;
@@ -9018,6 +9044,7 @@ form.onsubmit=e=>{
    clear();
    const quote={},m=result[index],pair=closest(k,m,rival),proof=evidence(k,m,pair),plan=bundle(p,m,false,quote);
    const brief=document.createElement('section');
+   rememberSalesModel(k,m);
    brief.className='fit-brief';
    const title=document.createElement('strong');
    title.textContent='30초 상담 · '+m.name;
@@ -9037,6 +9064,7 @@ form.onsubmit=e=>{
      if(budget){capField.value=(Number(budget)*10000).toLocaleString('ko-KR');refreshDeal()}
    });
    brief.append(title,toggle,toDeal);
+   brief.append(make('small',quote.items?'다음 단계 · 구성별 판매가와 묶음 할인 확인':pair?'다음 단계 · 비교 모델의 설치비와 할인 확인':'다음 단계 · 판매가 입력 후 예산 확인'));
    if(quick)brief.append(pitch);
    out.append(brief);
    if(index>0||quick)brief.scrollIntoView?.({block:'nearest'});
@@ -9199,7 +9227,7 @@ function refreshDeal(){
  setRivalActive();
  dealTotal.replaceChildren(make('h2','예상 결제액'));
  dealMore.replaceChildren();dealExport.replaceChildren();
- renderCoach();
+ invoiceJump.disabled=true;renderCoach();
  try{
    const sales=items.map((row,i)=>{
      const data=calculateSale(row.fields,(i+1)+'번 제품');
@@ -9251,11 +9279,22 @@ const budget=readCash(capField);
    }
    alternatives(sales,totals,budget);
 customerDeal(sales,totals,plans);
+invoiceJump.disabled=false;
 renderCoach({sales,totals,budget,other});
+const advice=budget&&totals.pay>budget?'예산 초과 · 교체 후보 확인':other&&!otherCheck.value?'경쟁사 견적 조건 확인':items.some(x=>x.origin!=='직접 입력')?'참고가 사용 중 · 판매가 확인':'고객용 견적서 검토';
+const nextStep=button(advice+' →',()=>{
+ if(budget&&totals.pay>budget)jumpSales(dealMore.lastElementChild||dealMore);
+ else if(other&&!otherCheck.value){competitor.open=true;otherCheck.focus()}
+ else if(items.some(x=>x.origin!=='직접 입력'))items.find(x=>x.origin!=='직접 입력').fields.sale.focus();
+ else jumpSales(dealExport);
+});
+dealTotal.append(nextStep);
 // deal-output
  }catch(err){
    dealMore.replaceChildren();dealExport.replaceChildren();
    dealTotal.append(make('p',err.message,'deal-warn'));
+   const missing=items.find(x=>!x.fields.sale.value.trim());
+   if(missing)dealTotal.append(button((items.indexOf(missing)+1)+'번 판매가 입력',()=>missing.fields.sale.focus()));
  }
 }
 function newDeal(lines){
@@ -9652,8 +9691,41 @@ function shortMessage(sales,totals,close){
  });
  copy.className='primary';host.append(msg,copy);
 }
+const visitParams=new URLSearchParams(location.search);
+const visit=visitParams.get('visit');
+if(standaloneDesk){
+ if(['신혼','입주','이사'].includes(visit))form.elements.bundle.value=visit;
+ if(visit==='예산')form.elements.purpose.value='낮은 참고가';
+}
+const requestedName=visitParams.get('item'),requestedKind=visitParams.get('category');
+const requestedModel=dealKinds.includes(requestedKind)&&available(requestedKind).find(x=>x.name===requestedName);
+if(standaloneDesk&&requestedName){
+ const notice=make('div','','coach-voice');
+ form.prepend(notice);
+ if(requestedModel){
+   form.elements.kind.value=requestedKind;updateKind();
+   notice.append(make('strong',requestedName),make('p','선택 제품으로 먼저 상담하거나 조건을 입력해 새로 추천받으세요.'));
+   const direct=button('선택 제품 견적',()=>startDeal([{k:requestedKind,v:requestedModel}],direct));
+   notice.append(button('선택 제품 비교',()=>openPackageModel(requestedKind,requestedModel,null)),direct);
+   rememberSalesModel(requestedKind,requestedModel);
+ }else notice.textContent='현재 상담 가능한 모델이 아닙니다. 제품 조건을 다시 선택하세요.';
+ form.elements.kind.addEventListener('change',()=>notice.remove(),{once:true});
+ form.addEventListener('reset',()=>notice.remove(),{once:true});
+}
+function jumpSales(node){
+ node.tabIndex=-1;node.focus({preventScroll:true});node.scrollIntoView({block:'start'});
+}
+const invoiceJump=button('견적서',()=>jumpSales(dealExport));
+byDeal('dock').append(button('입력',()=>jumpSales(dealLines)),button('결제액',()=>jumpSales(dealTotal)),button('상담',()=>jumpSales(coach)),invoiceJump);
 // deal-init
-if(dealOnly)startDeal([{k:dealKinds[0]}]);
+if(dealOnly){
+ startDeal(requestedModel?[{k:requestedKind,v:requestedModel}]:[{k:dealKinds[0]}]);
+ if(requestedName&&!requestedModel){
+   const hint=make('p','요청 모델의 견적을 불러오지 못했습니다. 품목과 제품을 직접 선택하세요.','deal-warn');
+   dealLines.before(hint);
+   dealLines.addEventListener('change',()=>hint.remove(),{once:true});
+ }
+}
 // fit-end
 })();
 const ROUTE_MODE = new URLSearchParams(location.search).get('mode') || 'db';
@@ -9991,6 +10063,23 @@ renderHistory();
     }
   }
   else if (!currentCat && isTabletWide() && ROUTE_MODE !== 'url') { const f = drillCats()[0]; if (f && DB[f.cat]) selectCat(f.cat); }
+  const link=new URLSearchParams(location.search);
+  const name=link.get('item'),kind=link.get('category');
+  if(name&&!standaloneDesk&&!link.has('checkout')&&Object.hasOwn(DB,kind)){
+    const sam=DB[kind].samsung.find(m=>!m.custom&&m.name===name);
+    const brand=link.get('brand');
+    const at=Object.hasOwn(DB[kind].competitors,brand)?DB[kind].competitors[brand].findIndex(m=>!m.custom&&m.name===link.get('other')):-1;
+    if(sam){
+      openPackageModel(kind,sam,at>=0?{brand,i:at}:null);
+      const selected=DB[kind].competitors[currentBrand]?.[document.getElementById('sel-comp').value];
+      if(selected&&!selected.custom&&(!link.get('other')||at>=0))rememberSalesModel(kind,sam,currentBrand,selected.name);
+    }
+    if(!sam||link.get('other')&&at<0){
+      const note=document.createElement('p');
+      note.textContent='저장한 모델을 모두 찾지 못했습니다. 비교 대상을 다시 확인하세요.';
+      document.getElementById('sel-samsung').before(note);
+    }
+  }
   renderDrill();
 })();
 

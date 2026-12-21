@@ -228,6 +228,30 @@ function SearchResults() {
    * 띄우면 상담사는 세 조건 중 무엇이 문제인지 알 수가 없어 통째로 다시 친다. 조건별 건수가
    * 보이면 "1등급이 0건이구나" 하고 그 하나만 빼면 된다.
    */
+  const salesIndex = useMemo(() => {
+    const items = new Map<string,Entry | null>()
+    for (const row of index || []) {
+      if (row.m !== 'compare' || row.t !== 'product' || !row.sub.includes('삼성 대표모델')) continue
+      items.set(row.title,row)
+      for (const token of row.title.toUpperCase().split(/[^A-Z0-9*-]+/)) {
+        if (token.length < 6 || !/[0-9]/.test(token)) continue
+        items.set(token,items.has(token) && items.get(token) !== row ? null : row)
+      }
+    }
+    return items
+  },[index])
+  function salesLinks(e:Entry) {
+    if(e.t !== 'product' || !['finder','compare'].includes(e.m)) return null
+    const row=salesIndex.get(e.m==='finder'?e.title.toUpperCase():e.title)
+    if(!row) return null
+    const query=new URLSearchParams({item:row.title,category:row.sub.split(' · ')[0]}).toString()
+    return <nav aria-label={e.title+' 상담 이동'} className="flex gap-1 px-2 pb-2">
+      {['consult','compare','quote'].map((route,i)=><Link key={route} prefetch={false}
+        className="flex-1 flex items-center justify-center rounded-[10px] text-xs font-bold min-h-[44px] text-[#1428a0] bg-blue-50 hover:bg-blue-100"
+        href={'/'+route+'?'+query}>{['맞춤 상담','타사 비교','견적 계산'][i]}</Link>)}
+    </nav>
+  }
+
   const found = useMemo(() => {
     if (!index) return null
     const conds = parseQuery(q)
@@ -414,6 +438,7 @@ function SearchResults() {
                               </button>
                               <ProductLink model={e.title} />
                             </div>
+                            {salesLinks(e)}
                             {open && <SpecDetail e={e} detail={details ? details[e.i] || {} : null} />}
                           </div>
                         )
@@ -430,11 +455,14 @@ function SearchResults() {
                         </div>
                       )
                       if (e.m === 'finder' && e.t === 'product') return (
-                        <div key={key} className="flex items-center gap-1 pr-1">
+                        <div key={key}><div className="flex items-center gap-1 pr-1">
                           <Link href={e.href} className="min-w-0 flex-1 no-underline">{body}</Link>
                           <ProductLink model={e.title} />
-                        </div>
+                        </div>{salesLinks(e)}</div>
                       )
+                      if(e.m==='compare' && e.t==='product') return <div key={key}>
+                        <Link href={e.href} className="no-underline">{body}</Link>{salesLinks(e)}
+                      </div>
                       return e.ext ? (
                         <a key={key} href={e.href} target="_blank" rel="noopener noreferrer" className="no-underline">{body}</a>
                       ) : (
