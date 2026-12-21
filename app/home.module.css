@@ -106,7 +106,9 @@
 @media(max-width:420px){.actions a,.actions button {font-size:13.5px}}
 @media(max-width:350px){.actions a,.actions button {font-size:12px;gap:4px}}
 
-.fitStart{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:12px 14px;background:#1428a0;color:white;font-weight:700;font-size:13.5px;border-radius:10px;margin-bottom:10px}
+.fitStart{display:flex;margin-top:12px;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:12px 14px;background:#1428a0;color:white;font-weight:700;font-size:13.5px;border-radius:10px;margin-bottom:10px}
+.fitStart strong{display:flex;align-items:center;gap:8px;font-size:15px}
+.fitStart:focus-visible{outline:3px solid #2462db;outline-offset:3px}
 .fitStart span{font-size:12px;font-weight:400}
 .journey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:white;border-block:1px solid #dbe4f4;margin:0 0 16px;padding:8px 0}
 .journey a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#1428a0;font-size:13.5px;font-weight:700;min-height:62px}

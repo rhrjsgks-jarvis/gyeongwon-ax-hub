@@ -540,10 +540,50 @@ footer{text-align:center;padding:22px 20px;font-size:12px;color:#9ca3af;}
 #ask-mode button[aria-pressed=true]{background:#1546b7;color:white}
 #ask-coach{border-top:1px solid #cbd8ec;padding-top:10px}
 #ask-coach p{margin:6px 0}
+#desk-title,#desk-back{display:none}
+body.desk-single>header,body.desk-single>.tab-bar,body.desk-single #tab-db>:not(.model-search),body.desk-single .model-search>:not(#fit-desk):not(#desk-title),body.desk-single footer,body.desk-single #fit-desk>summary{display:none!important}
+body.desk-single #desk-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#desk-title h1{font-size:17px;color:#1428a0;margin:0}
+#desk-title button,body.desk-compare #desk-back{display:inline-block;color:#1428a0;background:white;border:1px solid #bbd2ef;border-radius:10px;padding:10px;font-size:13.5px;cursor:pointer}
+body.desk-compare #desk-back{margin:8px 16px}
+body.desk-single .model-search{max-width:1000px;margin:0 auto;padding:16px 12px 96px}
+body.desk-single #fit-desk{margin:12px 0 0}
+#desk-options button{display:block;text-align:left;width:100%}
+#desk-options:not(:empty){padding:10px 0}
+#fit-result .desk-thumb{display:block;box-sizing:border-box;width:100%;padding:2px;background:white}
+.desk-thumb img{display:block;width:100%;height:clamp(72px,14vw,144px);object-fit:contain}
+.desk-zoom{margin:auto;width:min(90vw,660px);border:0;border-radius:14px;padding:16px;text-align:center;color:#1428a0}
+.desk-zoom::backdrop{background:rgba(8,20,50,.65)}
+.desk-zoom img{width:100%;height:60vh;object-fit:contain;display:block}
+.desk-zoom button{display:block;margin-left:auto;padding:10px 16px;background:#1428a0;color:white;border:0;border-radius:10px}
+#desk-tools{border-top:1px solid #dde7f4;margin-top:14px}
+#desk-tools summary{padding:13px 0}
+#desk-tools textarea{resize:vertical}
+#desk-tools p{white-space:pre-line}
+#desk-saved>div{border-top:1px solid #dde7f4;padding:8px 0}
+#desk-tools [role=status]{color:#1428a0}
+#practice-actions button{display:block;text-align:left;width:100%;margin:8px 0}
+#practice-actions button[aria-pressed=true]{background:#1428a0;color:white}
+#desk-tools button,#fit-form button,#fit-result button{min-height:40px}
+#fit-result .fit-brief,#desk-tools details{scroll-margin-top:12px}
+#desk-tools details{border-bottom:1px solid #dde7f4}
+#desk-presets{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
+#fit-form #desk-presets button{margin:0;padding:8px 9px}
+@media(max-width:540px){
+ #fit-form .fit-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+ #fit-form .fit-fields label{margin-bottom:0;min-width:0}
+ #fit-form .fit-fields input,#fit-form .fit-fields select{margin:2px 0;padding:7px}
+ #fit-form #desk-presets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-bottom:8px}
+ #fit-form #desk-presets button{padding:5px 2px;font-size:12px;word-break:keep-all}
+ #fit-form .fit-query{margin-bottom:6px}
+ #fit-form button[type=submit]{width:60%;margin-top:10px}
+ #fit-form button[type=reset]{width:35%}
+}
+
 #fit-form{margin-block:12px}
-#fit-result .fit-coach{border-bottom:1px solid #d4e0ef;padding:6px 0}
-#fit-result .fit-coach summary{padding:10px 0}
-#fit-result .fit-coach canvas{display:block;width:100%;max-width:620px;margin:10px auto;border:1px solid #d4e0ef}
+#fit-result .desk-section,#fit-result .fit-coach{border-bottom:1px solid #d4e0ef;padding:6px 0}
+#fit-result .desk-section summary,#fit-result .fit-coach summary{padding:10px 0}
+#fit-result .desk-section canvas,#fit-result .fit-coach canvas{display:block;width:100%;max-width:620px;margin:10px auto;border:1px solid #d4e0ef}
 #fit-result .fit-brief{scroll-margin-top:18px}
 #fit-result .fit-brief p{font-size:15px;line-height:1.7}
 #fit-result button{margin-right:5px}
@@ -806,14 +846,17 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
 </div>
 
 <!-- ====== TAB1: DB 즉시비교 ====== -->
+<button type="button" id="desk-back">← 상담으로 돌아가기</button>
 <div id="tab-db">
   <section class="model-search" aria-label="비교 제품 바로 찾기">
+<div id="desk-title"><h1>고객 맞춤 상담</h1><button type="button" id="desk-all">전체 비교 도구</button></div>
 <details id="fit-desk" class="consult-extra">
  <summary>고객 맞춤 상담 시작</summary>
  <form id="fit-form" autocomplete="off">
+  <div id="desk-presets" aria-label="상담 시작 유형" role="group"></div>
   <div class="fit-query">
    <label for="fit-ask">고객의 말씀으로 조건 찾기</label>
-   <input type="search" id="fit-ask" maxlength="160" placeholder="예) 4인 가족 냉장고 300만원 이하 폭 95cm">
+   <input type="search" id="fit-ask" maxlength="160" placeholder="예) 4인 냉장고 300만원">
    <button type="button" id="fit-apply">조건 적용</button>
    <p role="status" id="fit-parsed"></p>
   </div>
@@ -828,9 +871,29 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
    <label>함께 구매<select name="bundle"><option>단품</option><option>신혼</option><option>이사</option><option>입주</option></select></label>
    <label>묶음 총예산 (만원)<input type="number" min="1" max="99999" name="total" placeholder="묶음 선택 시 적용"></label>
   </div>
+  <div id="desk-options" aria-live="polite"></div>
   <button type="submit">추천 보기</button> <button type="reset">새 상담</button>
  </form>
  <div id="fit-result" aria-live="polite"></div>
+ <aside id="desk-tools" aria-label="상담사 도구">
+  <details id="desk-notes">
+   <summary>내 상담 문구</summary>
+   <p>이 브라우저에 최대 20개까지 저장됩니다. 공용 기기에서는 다른 사람도 볼 수 있으므로 고객 개인정보는 입력하지 마세요.</p>
+   <textarea rows="2" maxlength="300" aria-label="저장할 상담 문구" placeholder="자주 쓰는 상담 문구를 입력하세요"></textarea>
+   <button type="button">문구 저장</button>
+   <span role="status"></span>
+   <div id="desk-saved"></div>
+  </details>
+  <details id="desk-practice">
+   <summary>실전 상담 연습</summary>
+   <p>응대 순서를 선택하면 상황별 피드백을 볼 수 있습니다. 연습 기록은 저장하지 않습니다.</p>
+   <label>상황 선택<select aria-label="상황 선택"></select></label>
+   <strong></strong>
+   <div id="practice-actions"></div>
+   <p role="status"></p>
+   <button type="button" id="practice-next">다음 상황</button>
+  </details>
+ </aside>
 </details>
     <label for="match-query">모델명으로 바로 비교</label>
     <input id="match-query" type="search" autocomplete="off" placeholder="브랜드 또는 모델명 입력  예) 로보락 S9, 아이폰 17" aria-controls="quick-options quick-picks">
@@ -5381,8 +5444,21 @@ function packageModels(kind){
  return DB[kind].samsung.filter(m=>!discontinuedModels.has(m.name)&&!m.custom&&!needsModelCheck(m)&&launchPrices[m.name]?.[0]>0)
   .sort((a,b)=>launchPrices[a.name][0]-launchPrices[b.name][0]);
 }
+const standaloneDesk=new URLSearchParams(location.search).get('standalone')==='1';
+function switchDesk(active){
+ if(!standaloneDesk)return;
+ document.body.classList.toggle('desk-single',active);
+ document.body.classList.toggle('desk-compare',!active);
+ const panel=document.getElementById('fit-desk');
+ panel.open=active;
+ if(active)switchTab('db');
+ window.scrollTo(0,0);
+}
+document.getElementById('desk-back').onclick=()=>switchDesk(true);
+document.getElementById('desk-all').onclick=()=>switchDesk(false);
 function openPackageModel(kind,model,rival){
  if((netSummary||netIncomplete||termFields.some(f=>f.value))&&!confirm('현재 계산기 입력이 초기화됩니다. 패키지에 먼저 담아 두셨나요?'))return;
+ switchDesk(false);
  selectCat(kind);
  const sel=document.getElementById('sel-samsung');
  sel.value=String(DB[kind].samsung.indexOf(model));
@@ -5602,6 +5678,9 @@ function listingNote(parent,name){
  parent.append(line);
 }
 const manufacturerRecords={
+ "BESPOKE AI 세탁기 올인원컨트롤 (25kg) WF25CB8895BV":["https://www.samsung.com/sec/support/model/WF25CB8895BV/","WF25CB8895BV",["25kg"]],
+ "비스포크 AI 스팀 플러스 자동급배수 (VR80F01ADH)":["https://www.samsung.com/sec/support/model/VR80F01ADH/", "VR80F01ADH", []],
+ "디오스 AI 오브제컬렉션 4도어 (871L, 더블매직스페이스) M876GBB231":["https://www.lge.co.kr/product/refrigerators/m876gbb231", "M876GBB231", []],
  "Galaxy S26 (256GB)": ["https://news.samsung.com/kr/%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90-3%EC%84%B8%EB%8C%80-ai%ED%8F%B0-%EA%B0%A4%EB%9F%AD%EC%8B%9C-s26-%EC%8B%9C%EB%A6%AC%EC%A6%88-%EA%B3%B5%EA%B0%9C","Galaxy S26",["6.3형","4,300 mAh"]],
  "BESPOKE AI 무풍갤러리 스탠드 (17평, 1등급) AF90H17D38EN": ["https://www.samsung.com/sec/business/air-conditioners/floor-standing-af90h17d38en-d2c/AF90H17D38EN/","AF90H17D38EN",["56.9㎡"]],
  "BESPOKE AI 패밀리허브 4도어 (864L) RM90H91B1W": [
@@ -6138,18 +6217,36 @@ function bindReview(sam,comp){
  };
  draw();
 }
-const photoFiles={"RM90H91B1W": "RM90H91B1W.png", "RM70F90M1GD": "RM70F90M1GD.png", "RF85DB90F1AP": "RF85DB90F1AP.png", "RS84DB5002CW": "RS84DB5002CW.png", "H876GBB031": "H876GBB031.webp", "S834MEE111": "S834MEE111.webp", "T873MEE111": "T873MEE111.webp", "H876GBB011": "H876GBB011.webp", "WD90H25BHY": "WD90H25BHY.png", "WF21CB6650BW": "WF21CB6650BW.png", "FC2521SX6C": "FC2521SX6C.webp", "FC2521SX6CX": "FC2521SX6CX.webp", "FX24ENER": "FX24ENER.webp", "FH25ESE": "FH25ESE.webp", "FH25ESEFX": "FH25ESEFX.webp", "AR60F11D11WT": "AR60F11D11WT.png", "AR60F09D11WT": "AR60F09D11WT.png", "AR60F07D12WT": "AR60F07D12WT.png", "FQ25GN9BE1": "FQ25GN9BE1.webp", "FQ22GN9BE1": "FQ22GN9BE1.webp", "FQ18GN9BE1": "FQ18GN9BE1.webp", "SQ09GJ1WAS": "SQ09GJ1WAS.webp", "SQ10GJ1WAS": "SQ10GJ1WAS.webp", "86QNED86BKA": "86QNED86BKA.webp", "AI958WB": "AI958WB.webp", "AI927BA": "AI927BA.webp", "A730WC": "A730WC.webp", "R585WKA1": "R585WKA1.webp", "B95AWBTH": "B95AWBTH.webp", "N95THO": "N95THO.webp", "DW80F73Y1UEWS": "DW80F73Y1UEWS.png", "DW90F79F1UAP": "DW90F79F1UAP.png", "DEE6BGE": "DEE6BGE.webp", "DUE6BGE": "DUE6BGE.webp", "NT750XHD-KC51S": "NT750XHD-KC51S.png", "17Z90TR-ED7HK": "17Z90TR-ED7HK.webp", "RQ49DB94H2AP": "RQ49DB94H2AP.png", "Z495GBB271": "Z495GBB271.webp", "Z490MEEF11": "Z490MEEF11.webp", "DF90H24R5C": "DF90H24R5C.png", "DF24CB9900CR": "DF24CB9900CR.png", "DF80H24R1D": "DF80H24R1D.png", "SC5MBR80S": "SC5MBR80S.webp", "SC5GMR60S": "SC5GMR60S.webp", "SC5MSR40S": "SC5MSR40S.webp", "SC3GME50": "SC3GME50.webp", "BEF3ANHLE": "BEF3ANHLE.webp", "BEF3AMB4": "BEF3AMB4.webp", "BEI3QEBLOE": "BEI3QEBLOE.webp", "AP90H10198UDD": "AP90H10198UDD.png", "AP90F08163UDD": "AP90F08163UDD.png", "AP90H03163UGD": "AP90H03163UGD.png", "AS356NSMA": "AS356NSMA.webp", "AS206NSHA": "AS206NSHA.webp", "AS305DWWA": "AS305DWWA.webp", "RWP70F15ANW": "RWP70F15ANW.png", "RWP54421BF8M": "RWP54421BF8M.png", "WD722RK": "WD722RK.webp"};
+const photoFiles={"RM90H91B1W": "RM90H91B1W.png", "RM70F90M1GD": "RM70F90M1GD.png", "RF85DB90F1AP": "RF85DB90F1AP.png", "RS84DB5002CW": "RS84DB5002CW.png", "H876GBB031": "H876GBB031.webp", "S834MEE111": "S834MEE111.webp", "T873MEE111": "T873MEE111.webp", "H876GBB011": "H876GBB011.webp", "WD90H25BHY": "WD90H25BHY.png", "WF21CB6650BW": "WF21CB6650BW.png", "FC2521SX6C": "FC2521SX6C.webp", "FC2521SX6CX": "FC2521SX6CX.webp", "FX24ENER": "FX24ENER.webp", "FH25ESE": "FH25ESE.webp", "FH25ESEFX": "FH25ESEFX.webp", "AR60F11D11WT": "AR60F11D11WT.png", "AR60F09D11WT": "AR60F09D11WT.png", "AR60F07D12WT": "AR60F07D12WT.png", "FQ25GN9BE1": "FQ25GN9BE1.webp", "FQ22GN9BE1": "FQ22GN9BE1.webp", "FQ18GN9BE1": "FQ18GN9BE1.webp", "SQ09GJ1WAS": "SQ09GJ1WAS.webp", "SQ10GJ1WAS": "SQ10GJ1WAS.webp", "86QNED86BKA": "86QNED86BKA.webp", "AI958WB": "AI958WB.webp", "AI927BA": "AI927BA.webp", "A730WC": "A730WC.webp", "R585WKA1": "R585WKA1.webp", "B95AWBTH": "B95AWBTH.webp", "N95THO": "N95THO.webp", "DW80F73Y1UEWS": "DW80F73Y1UEWS.png", "DW90F79F1UAP": "DW90F79F1UAP.png", "DEE6BGE": "DEE6BGE.webp", "DUE6BGE": "DUE6BGE.webp", "NT750XHD-KC51S": "NT750XHD-KC51S.png", "17Z90TR-ED7HK": "17Z90TR-ED7HK.webp", "RQ49DB94H2AP": "RQ49DB94H2AP.png", "Z495GBB271": "Z495GBB271.webp", "Z490MEEF11": "Z490MEEF11.webp", "DF90H24R5C": "DF90H24R5C.png", "DF24CB9900CR": "DF24CB9900CR.png", "DF80H24R1D": "DF80H24R1D.png", "SC5MBR80S": "SC5MBR80S.webp", "SC5GMR60S": "SC5GMR60S.webp", "SC5MSR40S": "SC5MSR40S.webp", "SC3GME50": "SC3GME50.webp", "BEF3ANHLE": "BEF3ANHLE.webp", "BEF3AMB4": "BEF3AMB4.webp", "BEI3QEBLOE": "BEI3QEBLOE.webp", "AP90H10198UDD": "AP90H10198UDD.png", "AP90F08163UDD": "AP90F08163UDD.png", "AP90H03163UGD": "AP90H03163UGD.png", "AS356NSMA": "AS356NSMA.webp", "AS206NSHA": "AS206NSHA.webp", "AS305DWWA": "AS305DWWA.webp", "RWP70F15ANW": "RWP70F15ANW.png", "RWP54421BF8M": "RWP54421BF8M.png", "WD722RK": "WD722RK.webp", "M876GBB231": "M876GBB231.webp", "VR80F01ADH": "VR80F01ADH.png", "WF21DG6650BW": "WF21DG6650BW.png", "WF25CB8895BV": "WF25CB8895BV.png"};
+const detailPhotos={"WD90H25AHS": "WD90H25AHS.png", "VR90F01SAG": "VR90F01SAG.png", "AP70F06103RVD": "AP70F06103RVD.png", "AP70F03102RVD": "AP70F03102RVD.png", "RK70F49F1DD": "RK70F49F1DD.png", "NZ63DB553CFT": "NZ63DB553CFT.png", "NZ63B5056AK": "NZ63B5056AK.png"};
+function exactPhoto(m){
+ if(!m||m.custom)return '';
+ const code=manufacturerRecords[m.name]?.[1];
+ if(code&&photoFiles[code])return './compare-photos/'+photoFiles[code];
+ const match=m.name.toUpperCase().split(/[^A-Z0-9-]+/).find(x=>Object.hasOwn(detailPhotos,x));
+ return match?'./product-photos/'+detailPhotos[match]:'';
+}
+function zoomPhoto(m){
+ const dialog=document.createElement('dialog'),image=new Image(),close=document.createElement('button');
+ dialog.className='desk-zoom';dialog.setAttribute('aria-label',m.name);
+ close.textContent='닫기';close.onclick=()=>dialog.close();
+ image.src=exactPhoto(m);image.alt=m.name;
+ dialog.append(close,image,m.name);
+ dialog.onclose=()=>dialog.remove();
+ document.body.append(dialog);dialog.showModal();
+}
 function drawProductPhotos(box,sam,comp,links){
  box.replaceChildren();
  for(const [brand,m] of [['삼성',sam],[currentBrand,comp]]){
-  const rec=!m.custom&&manufacturerRecords[m.name],file=rec&&photoFiles[rec[1]];
+  const rec=!m.custom&&manufacturerRecords[m.name],file=exactPhoto(m);
   const fig=document.createElement('figure'),caption=document.createElement('figcaption');
   caption.textContent=brand+' · '+(rec?rec[1]:m.name);
   const empty=document.createElement('span');empty.className='no-photo';empty.textContent='사진 미등록';
   if(file){
    const img=document.createElement('img');img.alt=m.name;img.decoding='async';
-   img.onerror=()=>img.replaceWith(empty);img.src='./compare-photos/'+file;fig.append(img);
-   if(links)sourceLink(caption,rec[0],'제조사 원문');
+   img.onerror=()=>img.replaceWith(empty);img.src=file;fig.append(img);
+   if(links){img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label',m.name+' 확대');img.onclick=()=>zoomPhoto(m);img.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();zoomPhoto(m)}}}
+   if(links&&rec)sourceLink(caption,rec[0],'제조사 원문');
   }else fig.append(empty);
   fig.append(caption);box.append(fig);
  }
@@ -8272,6 +8369,14 @@ function showModels(k,rows,choose,labels){
    }
  };
  add(['구분',...labels]);
+ if(rows.some(exactPhoto))add(['사진',...rows.map(m=>{
+   if(!exactPhoto(m))return '미등록';
+   const node=document.createElement('a'),img=new Image();
+   node.href=exactPhoto(m);node.onclick=e=>{e.preventDefault();zoomPhoto(m)};
+   node.setAttribute('aria-label',m.name+' 사진 확대');node.className='desk-thumb';
+   img.loading='lazy';img.alt=m.name;img.src=exactPhoto(m);node.append(img);
+   return node;
+ })]);
  add(['삼성',...rows.map((m,i)=>button(m.name,()=>choose(i)))]);
  add(['참고가',...rows.map(m=>money(amount(m)))]);
  for(const it of DB[k].specItems.filter(t=>[mainKey(k),'pa','dry','eGrade','size','dim','hz','weight','bat','storage','ram','pants','watt'].includes(t.key))){
@@ -8405,7 +8510,7 @@ function respond(p,m,rows,proof){
  if(p.reply==='타사 선호')return proof.includes('삼성 우위')?'삼성이 앞서는 항목이 실제 사용에 중요한지 직접 확인해 보시겠어요?':'지금 비교만으로 삼성의 우위를 단정하기 어렵습니다. 선호하시는 기능부터 확인할까요?';
  return '';
 }
-function bundle(p,m,checkOnly=false){
+function bundle(p,m,checkOnly=false,quote=null){
  if(p.bundle==='단품')return '';
  const plans={'신혼':['냉장고','세탁기·콤보'],'이사':['냉장고','식기세척기'],'입주':['냉장고','세탁기·콤보','식기세척기']};
  const kinds=plans[p.bundle].filter(k=>k!==p.kind);
@@ -8425,6 +8530,7 @@ function bundle(p,m,checkOnly=false){
  if(checkOnly)return cheapest.sum<=budget;
  const best=budget?sets.filter(x=>x.sum<=budget).sort((a,b)=>b.score-a.score||a.sum-b.sum)[0]||cheapest:cheapest;
  const describe=set=>set.items.map(({k,v})=>k+' · '+v.name+' · '+money(amount(v))+' · '+price(v)[2]);
+ if(quote)Object.assign(quote,{items:[{k:p.kind,v:m},...best.items],sum:best.sum,budget});
  const diff=budget-best.sum;
  const lines=[p.bundle+' 구성 예시 · 선택 제품 포함',budget?'추가 품목은 예산 안에서 품목별 최대 용량 대비 비율의 합을 우선합니다. 초과 시 최저 합계를 표시합니다.':'추가 품목은 가장 낮은 참고 금액으로 구성했습니다.',...describe(best),'합계 '+money(best.sum)+(budget?' · '+(diff<0?'예산 초과 ':'잔여 예산 ')+money(Math.abs(diff)):'')];
  if(best.sum>cheapest.sum)lines.push('절약 대안 · '+money(best.sum-cheapest.sum)+' 절감',...describe(cheapest),'대안 합계 '+money(cheapest.sum));
@@ -8455,11 +8561,11 @@ function proposal(p,m,pair){
    const cell=pair?480:960;
    await Promise.all(pairs.map(async([brand,item],i)=>{
      const x=60+i*cell,rec=manufacturerRecords[item.name];
-     const file=rec&&photoFiles[rec[1]];
+     const file=exactPhoto(item);
      text(brand,x,234,33,true,'#1428a0',cell-26);
      let loaded=false;
      if(file){
-       const img=new Image();img.src='./compare-photos/'+file;
+       const img=new Image();img.src=file;
        try{
          await img.decode();
          const r=Math.min((cell-44)/img.naturalWidth,290/img.naturalHeight);
@@ -8512,6 +8618,87 @@ function proposal(p,m,pair){
    },'image/png');
  };
 }
+function accord(title){
+ const host=document.createElement('details'),head=document.createElement('summary');
+ host.className='desk-section';head.textContent=title;host.append(head);out.append(host);
+ return host;
+}
+function documentCard(title,entries,total=null){
+ const host=accord(title);
+ let built=false;
+ host.ontoggle=async()=>{
+   if(!host.open||built)return;
+   built=true;
+   const canvas=document.createElement('canvas');
+   const h=total?260:314;
+   const base=184+entries.length*h;
+   canvas.width=1080;canvas.height=base+(total?295:168);
+   const ctx=canvas.getContext('2d');
+   if(!ctx){host.append('이미지 생성이 지원되지 않습니다. 상담 요약을 저장하세요.');return}
+   const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+   const type=(str,x,y,size,bold=false,color='#183257',w=946)=>{
+     ctx.fillStyle=color;ctx.font=(bold?'700 ':'400 ')+size+'px "Malgun Gothic", sans-serif';
+     ctx.fillText(str,x,y,w);
+   };
+   box(0,0,1080,canvas.height,'#fff');
+   box(0,0,1080,166,'#112d84');
+   type('삼성 제품 상담',58,56,26,false,'#dae6ff');
+   type(title,58,124,46,true,'white');
+   type(new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}),780,57,25,false,'white',240);
+   await Promise.all(entries.map(async({k,v,label},i)=>{
+     const y=184+i*h;
+     box(50,y+h-1,980,1,'#d7e2f1');
+     const url=exactPhoto(v);
+     let photo=false;
+     if(url){
+       const img=new Image();img.src=url;
+       try{
+         await img.decode();
+         const scale=Math.min(214/img.width,(h-52)/img.height);
+         ctx.drawImage(img,160-img.width*scale/2,y+(h-img.height*scale)/2,img.width*scale,img.height*scale);
+         photo=true;
+       }catch{}
+     }
+     const it=metric(k);
+     if(!photo){
+       box(54,y+28,210,h-56,'#eef4fc');
+       type(it.label,70,y+h/2-24,22,false,'#344d76',174);
+       type(capacity(k,v)+it.unit,70,y+h/2+20,32,true,'#1428a0',174);
+       type('사진 미등록',70,y+h/2+58,19,false,'#48648b');
+     }
+     type((i+1)+'   '+(label||k),304,y+48,24,true,'#255cb6');
+     type(v.name,304,y+96,30,true,'#10294d',710);
+     const facts=DB[k].specItems.filter(t=>[mainKey(k),'dry','eGrade','weight','hz','storage','ram','bat','pants'].includes(t.key)&&v.specs[t.key]>0).slice(0,3);
+     type(facts.map(t=>t.label+' '+v.specs[t.key]+t.unit).join('   ·   '),304,y+140,24,false,'#344d76',710);
+     if(!total)type(width(v)?'본체 폭 '+width(v)+'mm':(v.on?.[0]||''),304,y+181,23,false,'#344d76',710);
+     type(money(amount(v)),304,y+h-61,34,true,'#1428a0');
+     type(price(v)[2],304,y+h-22,22,false,'#455b76',700);
+   }));
+   if(total){
+     type('제품 참고 합계   '+money(total.sum),58,base+64,38,true,'#1428a0');
+     const gap=total.budget-total.sum;
+     type(total.budget?'예산 '+money(total.budget)+'   ·   '+(gap<0?'초과 ':'잔여 ')+money(Math.abs(gap)):'총예산 미입력',58,base+114,28,true);
+   }
+   type('상담용 참고 금액입니다. 할인과 설치비를 반영한 최종 견적은 매장에서 확인하세요.',58,canvas.height-81,24);
+   type('제품의 구성과 설치 조건에 따라 금액이 달라질 수 있습니다.',58,canvas.height-40,23,false,'#516886');
+   if(!host.isConnected)return;
+   canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title+' '+entries.map(x=>x.v.name).join(', '));
+   host.append(canvas);
+   canvas.toBlob(blob=>{
+     if(!blob||!host.isConnected)return;
+     const filename=title+'.png';
+     host.append(button('이미지 저장',()=>{
+       const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=filename;link.click();
+       setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+     }));
+     if(typeof File==='undefined')return;
+     const file=new File([blob],filename,{type:'image/png'});
+     if(navigator.canShare?.({files:[file]}))host.append(button('이미지 공유',async()=>{
+       try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')host.append('이미지를 저장한 뒤 공유하세요.')}
+     }));
+   },'image/png');
+ };
+}
 function summary(p,m,plan){
  const sheet=document.createElement('textarea');
  const source=manufacturerRecords[m.name]?.[0];
@@ -8547,7 +8734,133 @@ function line(text){
  if(!text)return;
  const el=document.createElement('p');el.textContent=text;out.append(el);
 }
-function clear(){out.replaceChildren()}
+const notebook=document.getElementById('desk-notes'),draft=notebook.querySelector('textarea');
+const saved=document.getElementById('desk-saved'),noteStatus=notebook.querySelector('[role=status]');
+const noteKey='axhub.consult.phrases.1';
+function phrases(){
+ const items=JSON.parse(localStorage.getItem(noteKey)||'[]');
+ if(!Array.isArray(items)||!items.every(x=>typeof x==='string'&&x.length<=300))throw Error();
+ return items.slice(0,20);
+}
+function renderNotes(){
+ saved.replaceChildren();
+ try{
+   const items=phrases();
+   if(!items.length)saved.append('저장된 문구가 없습니다.');
+   for(const text of items){
+     const row=document.createElement('div'),body=document.createElement('p');
+     body.textContent=text;
+     row.append(body,button('복사',async()=>{
+       try{await navigator.clipboard.writeText(text);noteStatus.textContent='복사했습니다.'}
+       catch{draft.value=text;draft.select();noteStatus.textContent='선택한 문구를 직접 복사하세요.'}
+     }),button('불러오기',()=>{draft.value=text;draft.focus()}),button('삭제',()=>{
+       if(!confirm('이 문구를 삭제할까요?'))return;
+       try{localStorage.setItem(noteKey,JSON.stringify(phrases().filter(v=>v!==text)));renderNotes();noteStatus.textContent='삭제했습니다.'}
+       catch{noteStatus.textContent='삭제할 수 없습니다.'}
+     }));
+     saved.append(row);
+   }
+ }catch{noteStatus.textContent='브라우저 저장소를 사용할 수 없습니다.'}
+}
+notebook.ontoggle=()=>{if(notebook.open)renderNotes()};
+notebook.querySelector('button').onclick=()=>{
+ const value=draft.value.trim();
+ if(!value){noteStatus.textContent='문구를 입력하세요.';return}
+ try{
+   const items=phrases();
+   if(items.includes(value)){noteStatus.textContent='이미 저장한 문구입니다.';return}
+   if(items.length>=20){noteStatus.textContent='20개까지 저장할 수 있습니다. 기존 문구를 먼저 삭제하세요.';return}
+   localStorage.setItem(noteKey,JSON.stringify([value,...items]));draft.value='';renderNotes();noteStatus.textContent='저장했습니다.';
+ }catch{noteStatus.textContent='이 브라우저에 저장하지 못했습니다.'}
+};
+const practice=document.getElementById('desk-practice'),scenario=practice.querySelector('select');
+const lessons=[
+ ['가격 부담','다른 매장에서 더 싸게 봤어요.',[
+  ['바로 상위 모델을 소개한다','가격 차이의 원인을 먼저 확인하세요. 같은 모델인지와 설치비 포함 여부를 물어보세요.'],
+  ['모델 코드와 설치비·혜택 조건을 맞춰 본다','같은 구성으로 비교하면 실제 부담액을 설명할 수 있습니다. 다음으로 고객이 받을 수 있는 혜택을 확인하세요.'],
+  ['무조건 더 싸게 맞춰 드린다고 한다','확정되지 않은 할인은 약속하지 마세요. 적용 조건과 최종 견적을 확인하세요.']],1],
+ ['타사 선호','계속 쓰던 브랜드가 더 편해요.',[
+  ['유지하고 싶은 기능부터 묻는다','좋습니다. 기존 기기와의 호환을 확인하고, 차이가 나는 기능 한 가지를 시연하세요.'],
+  ['삼성이 항상 우수하다고 설명한다','제품별로 우위가 다릅니다. 동일 조건의 사양을 양쪽 모두 보여주세요.'],
+  ['가격표만 안내한다','익숙한 사용 경험이 구매 기준일 수 있습니다. 평소 쓰는 기능을 물어보세요.']],0],
+ ['설치 공간','냉장고 폭보다 공간이 1cm 더 넓어요. 설치되죠?',[
+  ['본체가 작으니 가능하다고 확답한다','본체 폭만으로 확답하기 어렵습니다. 도어 개방과 통풍 여유를 추가 확인하세요.'],
+  ['넓은 제품으로 교체를 권한다','먼저 실측값과 설치 기준을 비교하세요.'],
+  ['모델별 여유 폭과 반입 경로를 확인한다','좋습니다. 문 열림과 반입 경로를 확인하고 최종 판단은 설치 담당자에게 요청하세요.']],2],
+ ['입주 예산','가전 세 가지를 예산 안에서 맞추고 싶어요.',[
+  ['각 품목의 최고 등급만 제시한다','필수 품목과 우선순위를 먼저 정하고 전체 합계를 확인하세요.'],
+  ['총예산과 필수 품목을 묻고 절약 대안도 보여준다','좋습니다. 참고 금액과 실제 판매가를 구분하고 추가 설치비도 따로 확인하세요.'],
+  ['할인을 예상해 초과분을 빼고 안내한다','미확정 할인은 합계에서 빼지 마세요. 적용 조건을 확인한 뒤 안내하세요.']],1]
+];
+function drill(){
+ const [,question,answers,right]=lessons[scenario.selectedIndex];
+ practice.querySelector('strong').textContent='고객 · '+question;
+ const actions=document.getElementById('practice-actions'),status=practice.querySelector('[role=status]');
+ status.textContent='';actions.replaceChildren();
+ answers.forEach(([label,feedback],i)=>actions.append(button(label,()=>{
+   for(const [n,b] of Array.from(actions.children).entries())b.setAttribute('aria-pressed',String(i===n));
+   status.textContent=(i===right?'권장 응대 · ':'다시 생각해 보기 · ')+feedback;
+ })));
+}
+lessons.forEach(([title])=>scenario.add(new Option(title)));
+scenario.onchange=drill;
+document.getElementById('practice-next').onclick=()=>{scenario.selectedIndex=(scenario.selectedIndex+1)%lessons.length;drill()};
+drill();
+const suggestions=document.getElementById('desk-options');
+function clear(){out.replaceChildren();suggestions.replaceChildren()}
+function moveToResults(){
+ if(standaloneDesk&&out.firstElementChild){
+   out.firstElementChild.tabIndex=-1;
+   out.firstElementChild.focus({preventScroll:true});
+   out.firstElementChild.scrollIntoView?.({block:'start'});
+ }
+}
+function nearCode(a,b){
+ if(a.length<5||Math.abs(a.length-b.length)>1)return false;
+ let i=0;
+ while(i<a.length&&a[i]===b[i])i++;
+ if(a.length!==b.length)return a.length>b.length?a.slice(i+1)===b.slice(i):a.slice(i)===b.slice(i+1);
+ return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+}
+const rivalField=form.elements.rival;
+rivalField.setAttribute('aria-controls','desk-options');
+function suggest(){
+ const term=compareTerm(rivalField.value);
+ if(term.length<2)return;
+ const valid=x=>!x.samsung&&!x.model.custom&&x.cat===form.elements.kind.value&&!discontinuedModels.has(x.model.name);
+ const hits=findComparisons(rivalField.value).filter(valid);
+ const list=hits.length?hits:searchModels().filter(x=>valid(x)&&x.codes.some(code=>nearCode(term,code)));
+ if(!list.length)return;
+ suggestions.append(hits.length?'일치하는 제품':'비슷한 모델명입니다. 제품 라벨을 확인하고 선택하세요.');
+ for(const row of list.slice(0,5)){
+   suggestions.append(button(row.brand+' · '+row.model.name,()=>{
+     rivalField.value=row.model.name;
+     clear();
+     form.querySelector('button[type=submit]').focus();
+   }));
+ }
+}
+
+const presets=[
+ ['신혼 가전','냉장고','1~2인','신혼','가구 구성 참고'],
+ ['입주 준비','냉장고','3인 이상','입주','큰 용량'],
+ ['이사 준비','세탁기·콤보','미정','이사','좁은 공간'],
+ ['예산 우선',null,'미정','단품','낮은 참고가','가격 부담'],
+ ['타사 전환',null,'미정','단품','가구 구성 참고','타사 선호']
+];
+const presetBar=document.getElementById('desk-presets');
+for(const [label,kind,family,bundleType,purpose,reply] of presets){
+ const action=button(label,()=>{
+   const current=kind||form.elements.kind.value;
+   form.reset();
+   form.elements.kind.value=current;
+   updateKind();
+   Object.entries({family,bundle:bundleType,purpose,reply:reply||'결정 보류'}).forEach(([name,value])=>form.elements[name].value=value);
+   parsed.textContent=label+' 예시입니다. 실제 가구 구성과 예산을 확인해 주세요.';
+   form.elements[reply==='타사 선호'?'rival':bundleType==='단품'?'limit':'total'].focus();
+ });
+ presetBar.append(action);
+}
 function updateKind(){
  const k=form.elements.kind.value;
  const canMeasure=available(k).some(m=>width(m));
@@ -8606,10 +8919,10 @@ document.getElementById('fit-apply').onclick=applyQuery;
 ask.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();if(applyQuery())form.requestSubmit()}};
 let pending=false;
 ask.addEventListener('input',()=>{pending=true});
-form.oninput=()=>{parsed.textContent='';clear()};
+form.oninput=e=>{parsed.textContent='';clear();if(e.target===rivalField&&!e.isComposing)suggest()};
 form.elements.kind.onchange=()=>{clear();form.elements.rival.value='';updateKind()};
 updateKind();
-form.onreset=()=>{pending=false;parsed.textContent='';clear();setTimeout(updateKind,0)};
+form.onreset=()=>{draft.value='';noteStatus.textContent='';pending=false;parsed.textContent='';clear();setTimeout(updateKind,0)};
 form.onsubmit=e=>{
  e.preventDefault();clear();
  if(pending&&ask.value.trim()&&!applyQuery())return;
@@ -8621,6 +8934,7 @@ form.onsubmit=e=>{
    const exact=hits.filter(x=>x.exact||compareTerm(x.model.name)===compareTerm(p.rival));
    const list=exact.length?exact:hits;
    if(list.length!==1){
+     if(!list.length)suggest();
      line(list.length?'비교할 모델을 선택하세요.':'해당 품목에서 일치하는 타사 모델을 찾지 못했습니다. 품목과 모델명을 확인하세요.');
      for(const x of list)out.append(button(x.brand+' '+x.model.name,()=>{
        form.elements.rival.value=x.model.name;form.requestSubmit();
@@ -8632,13 +8946,13 @@ form.onsubmit=e=>{
    rows=candidates.map(x=>x.m).filter(m=>rows.includes(m));
    if(!rows.length){line('예산·공간·제품 유형을 충족하고 공통 사양이 충분한 삼성 대안이 없습니다.');return}
  }
- if(!rows.length){line('조건에 맞는 참고가 확인 제품이 없습니다. 예산과 공간 폭을 다시 확인하세요.');return}
+ if(!rows.length){line('조건에 맞는 참고가 확인 제품이 없습니다. 예산과 공간 폭을 다시 확인하세요.');moveToResults();return}
  const order=rival&&p.purpose==='가구 구성 참고'?'타사 사양 유사도':ranking(k,rows,p);
  const packageBudget=p.bundle!=='단품'&&Number(p.total)*10000;
  const {result,labels}=tiers(rows,packageBudget?m=>bundle(p,m,true):null,k);
  function draw(index,quick=false){
    clear();
-   const m=result[index],pair=closest(k,m,rival),proof=evidence(k,m,pair),plan=bundle(p,m);
+   const quote={},m=result[index],pair=closest(k,m,rival),proof=evidence(k,m,pair),plan=bundle(p,m,false,quote);
    const brief=document.createElement('section');
    brief.className='fit-brief';
    const title=document.createElement('strong');
@@ -8671,19 +8985,27 @@ form.onsubmit=e=>{
    coaching('상위 모델과 추가 금액',upgrade(p,m,rows));
    coaching('함께 살펴볼 제품',related(p,m));
    line('상담 예시 · '+conversation(p,m));
+   out.append(button('내 문구에 담기',()=>{
+     draft.value=conversation(p,m);notebook.open=true;draft.focus();
+     noteStatus.textContent='편집 후 문구 저장을 눌러 주세요.';
+   }));
    line(respond(p,m,packageBudget?rows.filter(x=>bundle(p,x,true)):rows,proof));
    line(plan);
+   if(quote.items)documentCard(p.bundle+' 가전 패키지 견적서',quote.items,quote);
+   documentCard('삼성 '+k+' '+result.length+'종 제안서',result.map((v,i)=>({k,v,label:labels[i]})));
    proposal(p,m,pair);
    summary(p,m,plan);
+   out.append(button('조건 수정',()=>{form.elements.kind.focus();form.scrollIntoView?.({block:'start'})}));
    out.append(button('이 모델로 타사비교',()=>openPackageModel(k,m,rival)));
  }
- draw(0);
+ draw(0);moveToResults();
 };
 if(new URLSearchParams(location.search).get('desk')==='1')document.getElementById('fit-desk').open=true;
 // fit-end
 })();
 const ROUTE_MODE = new URLSearchParams(location.search).get('mode') || 'db';
 switchTab(ROUTE_MODE === 'url' ? 'url' : 'db');
+switchDesk(true);
 
 /* ═══════════════════════════════════════════
    즉시비교 직접등록 — URL로 찾은 조합을 DB에 얹어 다음부터 바로 쓰게 한다.

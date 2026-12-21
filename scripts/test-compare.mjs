@@ -1973,6 +1973,24 @@ function resetUrlTabInputs() {
     assertTrue(!out.textContent&&window.document.getElementById('fit-parsed').textContent.includes('상한'),'가격 범위 임의 적용 방지');
     form.reset();
     console.log('[51] 상담 조건 해석과 30초 모드 및 비교 제안서 검증');
+    const byId=id=>window.document.getElementById(id);
+    byId('desk-presets').querySelector('button').click();
+    assertEq(form.elements.namedItem('bundle').value,'신혼','시작 유형');
+    run();
+    assertTrue(out.textContent.includes('가전 패키지 견적서')&&out.textContent.includes('종 제안서'),'제안서 종류');
+    form.reset();
+    const rival=form.elements.namedItem('rival');
+    rival.value='M876GBB232';
+    rival.dispatchEvent(new window.Event('input',{bubbles:true}));
+    assertTrue(byId('desk-options').textContent.includes('M876GBB231'),'타사 오타 후보');
+    assertEq(rival.value,'M876GBB232','사용자 선택 전 입력 보존');
+    byId('desk-options').querySelector('button').click();
+    run();
+    assertTrue(out.textContent.includes('M876GBB231'),'선택한 경쟁사 모델 유지');
+    byId('practice-actions').querySelector('button').click();
+    assertTrue(byId('desk-practice').textContent.includes('다시 생각해 보기'),'연습 피드백');
+    form.reset();
+    console.log('[52] 상담 시작 유형, 오타 후보 및 상담 연습 검증');
   }
   console.log('[21] 전체 추천 순서 · 제품 유형 · 출고가 처리 검사 완료');
   console.log(ok ? 'ALL PASS' : 'SOME FAILED');

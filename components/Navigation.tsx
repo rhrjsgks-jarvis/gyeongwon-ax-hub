@@ -226,6 +226,7 @@ const NAV_GROUPS = [
     items: [
       { href: '/finder',          label: '모델파인더',     icon: 'finder' as IconName },
       { href: '/eyewear', label: '인텔리전트 아이웨어', icon: 'display' as IconName },
+      { href: '/consult', label: '고객 맞춤 상담', icon: 'target' as IconName },
       { href: '/compare',         label: '타사비교',         icon: 'compare' as IconName },
       { href: 'https://www.samsungstore.com/event/catalog.sesc?menu=w110', label: '모바일 카탈로그', icon: 'catalog' as IconName },
     ],

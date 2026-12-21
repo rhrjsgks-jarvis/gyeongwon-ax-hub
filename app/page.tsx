@@ -772,6 +772,10 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <Link href="/consult" prefetch={false} className={styles.fitStart}>
+        <strong><Icon name="target" size={20} />고객 맞춤 상담 시작</strong>
+        <span>조건 입력부터 제안서까지 →</span>
+      </Link>
       <nav aria-label="상담 도구 이동" className={styles.actions}>
         <Link href="/compare"><Icon name="compare" size={18} />타사비교 · 견적</Link>
         <button type="button" onClick={() => {
@@ -783,7 +787,6 @@ export default function Home() {
           })
         }}><Icon name="dashboard" size={18} />전체 도구 보기</button>
       </nav>
-      <Link href="/compare?desk=1" prefetch={false} className={styles.fitStart}>고객 맞춤 상담 시작 <span>예산 · 공간별 추천 →</span></Link>
       <Journey />
       <ConsultTray />
       <PersonalTools />
