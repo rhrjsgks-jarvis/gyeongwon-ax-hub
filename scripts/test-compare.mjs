@@ -1340,6 +1340,11 @@ function resetUrlTabInputs() {
   window.importQuotes();
   assertTrue(val('price-proof').textContent.includes('삼성이 30,000원 높음')&&val('price-proof').textContent.includes('직접 입력가 기준'),'동일 기준 견적 차액');
   assertTrue(val('match-hint').textContent.includes('직접 입력가 차이')&&!val('match-hint').textContent.includes('출고가 차이'),'직접 입력가 구분');
+  const gapTab=()=>[...val('choice-guide').querySelectorAll('button')].find(b=>b.textContent==='가격 차이').click();
+  gapTab();
+  const period=val('choice-guide').querySelector('select');
+  period.value='5';period.onchange();
+  assertTrue(val('choice-guide').textContent.includes('월평균 차액 약 500원'),'직접 입력가 차액 3만원의 5년 환산');
   console.log('[36] 직접 입력가와 기본 출고가 혼합 비교 방지');
   window.importQuotes();
   window.setMatchMode('msrp');
@@ -2155,6 +2160,25 @@ function resetUrlTabInputs() {
     assertTrue(rows.every(x=>x.tags.includes('trust'+x.trust.rank)&&(x.rec||!x.trust.rank)),'자료 신뢰도 분류');
     assertTrue(rows.filter(x=>x.name.startsWith('iPhone 17 (')).every(x=>!x.tags.includes('photo')),'동일 모델 용량별 사진');
     console.log('[59] 국내 사양, 시험 조건, 자료 등급과 사진 검증');
+  }
+  {
+    const rows=window.eval('catalogRows()');
+    assertEq(rows.find(x=>x.name.includes('퀀텀6')).m.specs.ram,8,'퀀텀6 국내 메모리');
+    assertEq(rows.find(x=>x.name.includes('A9 에어')).m.specs.bat,40,'대표 구성 표준 모드');
+    assertTrue(window.eval("referencePrices['iPhone 17 (512GB)'][0]===1750000&&!launchPrices['iPhone 17 (512GB)']"),'판매가 별도 관리');
+    const host=val('choice-guide'),draw=window.eval('choiceGuide');
+    const fact={rank:-1,k:'cap',say:'용량 비교',label:'용량'};
+    draw({facts:[fact],benefit:{},question:'질문'});
+    host.querySelectorAll('button')[1].click();
+    assertTrue(host.textContent.includes(fact.say),'타사 우위 존중');
+    host.querySelector('.choices').lastElementChild.click();
+    const boxes=host.querySelectorAll('input');
+    assertEq(boxes.length,3,'결정 전 확인');
+    boxes.forEach(x=>x.click());
+    assertTrue(host.textContent.includes('확인한 조건으로'),'결정 전 확인 완료');
+    draw({blocked:true,warning:'비교 보류'});
+    assertTrue(!host.querySelector('button')&&host.textContent.includes('비교 보류'),'비교 보류 시 이전 가이드 제거');
+    console.log('[60] 조건별 선택 가이드와 자료 검증');
   }
   console.log('[21] 전체 추천 순서 · 제품 유형 · 출고가 처리 검사 완료');
   console.log(ok ? 'ALL PASS' : 'SOME FAILED');

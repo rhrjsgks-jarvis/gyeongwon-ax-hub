@@ -392,6 +392,13 @@ footer{text-align:center;padding:22px 20px;font-size:12px;color:#9ca3af;}
 #script-body b{display:block;color:#1428a0;font-size:12px;margin-top:12px}
 #script-body textarea,#scenario textarea{width:100%}
 #value-card{background:#f0f8f6;border:1px solid #cee5de;color:#15453b;padding:14px;border-radius:14px;margin-top:12px;font-size:13.5px;line-height:1.6;overflow-wrap:anywhere}
+#choice-guide{margin:12px 0;padding:14px;background:#f1f6ff;color:#1428a0;border-radius:14px;line-height:1.6;overflow-wrap:anywhere}
+#choice-guide p{font-size:13.5px;margin:8px 0}
+#choice-guide .choices{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+#choice-guide button{flex:1 1 auto;padding:10px;background:white;color:#1428a0;font-size:13.5px;border:1px solid #b8cde9;border-radius:10px;cursor:pointer}
+#choice-guide button[aria-pressed=true]{background:#1428a0;color:white}
+#choice-guide .answer{background:white;padding:10px 12px;border-radius:10px}
+#choice-guide select{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid #b8cde9;background:white;color:#1428a0}
 #value-card p{margin:6px 0 10px}
 #value-card a{color:#1428a0;text-decoration:underline;display:block;padding:4px 0}
 #value-card button{background:#136959;color:white;width:100%;padding:11px;border:0;border-radius:10px;font:inherit;cursor:pointer}
@@ -1385,6 +1392,7 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
         <p id="role-feedback" role="status"></p>
       </details>
       </div>
+      <section id="choice-guide" hidden aria-label="조건별 선택 가이드"></section>
       <div id="client-actions">
       <button type="button" id="ask-open">고객 질문에 답하기</button>
       <button type="button" id="present-open">고객에게 비교 화면 보여주기</button>
@@ -2229,7 +2237,7 @@ const DB = {
           specs:{ as:1, bat:30, weight:2.47, watt:220 } },
         { name:'LG 코드제로 A9 에어', 
           on:['150W 흡입력(제조사 발표)','최경량 실속형(1.97kg)','거치대 부피 30% 축소'],
-          specs:{ bat:60, dust:0.5, as:1, weight:1.97, watt:150 } }
+          specs:{ bat:40, dust:0.5, as:1, weight:1.97, watt:150 } }
       ]
     },
     specItems:[
@@ -2439,7 +2447,7 @@ const DB = {
         specs:{ size:6.3, hz:120, cam:50, bat:4300, as:2, charge:25 , ap:'Exynos 2600', ram:12, storage:256} },
       { name:'Galaxy 퀀텀6 (128GB)', grade:'B',
         on:['서클 투 서치','제미나이 라이브','45W 초고속충전','IP67 방수방진'],
-        specs:{ size:6.7, hz:120, cam:50, bat:5000, as:2, charge:45 , storage:128} },
+        specs:{ size:6.7, hz:120, cam:50, bat:5000, as:2, charge:45 , ram:8, storage:128} },
       { name:'Galaxy A36 5G (128GB)', grade:'B',
         on:['120Hz 디스플레이','5000mAh 대용량 배터리','45W 초고속충전','IP67 방수방진','OIS 손떨림보정'],
         specs:{ size:6.7, hz:120, cam:50, bat:5000, as:2, charge:45 , ap:'SD6 Gen3', ram:6, storage:128, gbSingle:842, gbMulti:2791} }
@@ -3753,6 +3761,32 @@ const launchPrices = {
  ]
 };
 const referencePrices = {
+  "iPhone 17e (256GB)": [
+    1150000,
+    "https://www.apple.com/kr/shop/buy-iphone/iphone-17e",
+    "Apple 공식 판매가 · 256GB · 2026.12 확인"
+  ],
+  "iPhone 17 (256GB)": [
+    1450000,
+    "https://www.apple.com/kr/shop/buy-iphone/iphone-17",
+    "Apple 공식 판매가 · 256GB · 2026.12 확인"
+  ],
+  "iPhone Air (256GB)": [
+    1790000,
+    "https://www.apple.com/kr/shop/buy-iphone/iphone-air",
+    "Apple 공식 판매가 · 256GB · 2026.12 확인"
+  ],
+  "iPhone 17 (512GB)": [
+    1750000,
+    "https://www.apple.com/kr/shop/buy-iphone/iphone-17",
+    "Apple 공식 판매가 · 512GB · 2026.12 확인"
+  ],
+  "iPhone Air (512GB)": [
+    2090000,
+    "https://www.apple.com/kr/shop/buy-iphone/iphone-air",
+    "Apple 공식 판매가 · 512GB · 2026.12 확인"
+  ]
+,
   "디오스 AI 오브제컬렉션 (870L, 매직스페이스) T876MEE1H1": [
     3100000,
     "https://www.lge.co.kr/product/refrigerators/t876mee1h1",
@@ -6457,6 +6491,11 @@ Object.assign(photoFiles,{
   "VR70F00SGG": "VR70F00SGG.png",
   "AP90H03193EGD": "AP90H03193EGD.png"
 });
+Object.assign(photoFiles,{
+  "퀀텀6": "SM-A566SZKBSKC.png",
+  "A9 에어": "AS9000YR.webp",
+  "85C855": "85C855.png"
+});
 function exactPhoto(m){
  if(!m||m.custom)return '';
  const code=manufacturerRecords[m.name]?.[1];
@@ -6864,6 +6903,39 @@ const verifiedModels={
   ]
 };
 Object.assign(manufacturerRecords,verifiedModels);
+const decemberModels={
+  "TCL C855 QD-미니LED 85인치 (85C855)": [
+    "https://www.tcl.com/kr/ko/tvs/c855",
+    "85C855",
+    [
+      "144Hz VRR",
+      "HDR 최대 3,500니트 · TCL 실험실 기준"
+    ]
+  ],
+  "LG 코드제로 A9 에어": [
+    "https://www.lge.co.kr/product/vacuum-cleaners/as9000yr",
+    "A9 에어",
+    [
+      "AS9000YR 대표 구성 · 단일 배터리 표준 모드에서 흡입구 미장착 40분, 파워 드라이브 장착 30분 · 세부 코드 확인",
+      "약 1.97kg · 최대 150W"
+    ]
+  ],
+  "로보락 S8 Pro Ultra": [
+    "https://kr.roborock.com/blogs/roborock-kr/comparison-of-roborock-s8-pro-ultra-and-s7-max-ultra",
+    "S8 Pro Ultra",
+    [
+      "최대 6,000Pa · 제조사 시험 기준"
+    ]
+  ],
+  "Galaxy 퀀텀6 (128GB)": [
+    "https://www.samsung.com/sec/smartphones/galaxy-a56-5g-a566s-co/SM-A566SZKBSKC/",
+    "퀀텀6",
+    [
+      "SM-A566SZKBSKC · SKT 128GB · RAM 8GB"
+    ]
+  ]
+};
+Object.assign(manufacturerRecords,decemberModels);
 
 const reviewedFields={
  WD90H25AHS:'세탁 25kg · 건조 20kg · 기준가',WD90H25BHY:'세탁 25kg · 건조 20kg · 기준가',
@@ -6875,6 +6947,7 @@ const reviewedFields={
 };
 function reviewLabel(m){
  const rec=!m.custom&&manufacturerRecords[m.name];
+ if(rec&&decemberModels[m.name])return '공식 대조 2026.12.22 · '+rec[2].join(' / ');
  if(rec&&(verifiedModels[m.name]||catalogChecks[m.name]))return '공식 대조 2026.12.21 · '+rec[2].join(' / ');
  const checked=rec&&reviewedFields[rec[1]];
  if(checked)return '공식 대조 2026.12.21 · '+checked;
@@ -6887,6 +6960,7 @@ function sourceGrade(cat,m,check=inspectRecord(cat,m)){
  if(!rec||check.verify||discontinuedModels.has(m.name))
    return {rank:0,label:'자료 C · '+(!rec?'제조사 원문 필요':check.verify?'세부 모델 확인':'판매 종료')};
  const gaps=[];
+ if(rec[1]==='A9 에어')gaps.push('세부 모델');
  if(!reviewLabel(m).startsWith('공식 대조'))gaps.push('대조일');
  if(check.missing.length||check.conditional.length)gaps.push('사양·시험 조건');
  if(needsPriceReview(m.name))gaps.push('가격 시점');
@@ -7410,6 +7484,84 @@ function bindConsultation({sam,comp,facts,warning,strength,concern,chosen,benefi
    el('pair-sheet').showModal();el('pair-sheet').scrollTop=0;
  };
 }
+function choiceGuide({sam,comp,blocked,warning,question,chosen,facts,benefit}){
+ const root=document.getElementById('choice-guide');
+ root.replaceChildren();root.hidden=false;
+ const add=(host,tag,text='')=>{const n=document.createElement(tag);n.textContent=text;host.append(n);return n};
+ add(root,'strong','조건별 선택 가이드');
+ if(blocked||!facts.length){add(root,'p',blocked?warning:question);return}
+ const ordered=chosen?[chosen,...facts.filter(f=>f!==chosen)]:facts;
+ const wins=ordered.filter(f=>f.rank>0),other=ordered.filter(f=>f.rank<0);
+ const neutral=ordered.filter(f=>!f.rank);
+ add(root,'p','삼성 우위 '+wins.length+' · '+currentBrand+' 우위 '+other.length+' · 동등 또는 판단 보류 '+neutral.length);
+ const tabs=add(root,'div');tabs.className='choices';
+ const answer=add(root,'div');answer.className='answer';answer.setAttribute('aria-live','polite');
+ const say=t=>add(answer,'p',t);
+ function tab(label,draw){
+  const b=add(tabs,'button',label);b.type='button';
+  b.onclick=()=>{for(const btn of tabs.children)btn.setAttribute('aria-pressed',String(btn===b));answer.replaceChildren();draw()};
+ }
+ tab('주요 차이',()=>{
+   for(const f of new Set([chosen,wins[0],other[0],!wins.length&&!other.length&&neutral[0]].filter(Boolean)))say(f.say);
+   say('항목 수보다 자주 쓰실 기능을 우선해 주세요.');
+ });
+ if(other.length)tab('타사 강점 대응',()=>{
+   const select=add(answer,'select');select.setAttribute('aria-label','타사 우위 항목');
+   other.forEach((f,i)=>select.add(new Option(f.label,String(i))));
+   const reply=add(answer,'p');
+   select.onchange=()=>{
+    const f=other[select.selectedIndex];
+    reply.textContent=f.say+' '+(benefit[f.k]||question)+' '+(wins.length?
+      '함께 고려하실 부분도 있습니다. '+wins[0].say+' 두 항목 중 어느 쪽이 더 중요하세요?':
+      '이 항목이 가장 중요하시면 '+currentBrand+' 제품을 먼저 살펴보셔도 좋습니다.');
+   };select.onchange();
+ });
+ tab('사용 목적',()=>{
+   const groups=[['공간·용량',['cap','area','wash','dry','size','storage','fridgeCap','freezeCap']],['유지비·효율',['power','eGrade']],['휴대·사용 시간',['weight','bat','charge']],['화면·성능',['hz','cam','ram','watt','pa','brightness']]];
+   const options=groups.map(([label,keys])=>[label,ordered.filter(f=>keys.includes(f.k))]).filter(([,a])=>a.length);
+   options.push(['관심 항목 전체',ordered]);
+   const select=add(answer,'select');select.setAttribute('aria-label','중요한 사용 조건');
+   options.forEach(([label],i)=>select.add(new Option(label,String(i))));
+   const reply=add(answer,'div');
+   select.onchange=()=>{
+     const list=options[select.selectedIndex][1];
+     reply.replaceChildren();
+     const focus=list[0];
+     add(reply,'p',focus.rank?(focus.label+' 우선 시 '+(focus.rank>0?'삼성':currentBrand)+' 제품을 먼저 확인하세요.'):'이 수치만으로 추천을 결정하기 어렵습니다.');
+     for(const f of list.slice(0,3))add(reply,'p',f.say);
+     add(reply,'p',benefit[focus.k]||question);
+   };select.onchange();
+ });
+ tab('가격 차이',()=>{
+   const {source,x,y,valid}=valueBasis(sam,comp);
+   if(!valid){say('같은 기준의 금액 두 개를 확인해야 차액을 계산할 수 있습니다. 설치비와 혜택을 맞춰 견적을 입력해 주세요.');return}
+   const gap=Math.abs(x-y);
+   say(source+' 기준 삼성 '+wonText(x)+' · '+currentBrand+' '+wonText(y));
+   if(limit)say([['삼성',x],[currentBrand,y]].map(([b,n])=>b+' '+(n===limit.amount?'예산 일치':wonText(Math.abs(limit.amount-n))+(n>limit.amount?' 초과':' 여유'))).join(' / '));
+   if(!gap){say('금액이 같습니다. '+(chosen?.say||question));return}
+   const higher=x>y?'삼성':currentBrand;
+   const plus=(x>y?wins:other)[0];
+   say(higher+' 제품이 '+wonText(gap)+' 높습니다. '+(plus?plus.say+' 이 차이를 자주 체감하실까요?':'추가 지출을 뒷받침할 사양 우위가 확인되지 않습니다.'));
+   const years=add(answer,'select');years.setAttribute('aria-label','예상 사용 기간');
+   for(const y of [1,2,3,5,7,10])years.add(new Option(y+'년 사용',String(y)));
+   const note=add(answer,'p');
+   years.onchange=()=>note.textContent='월평균 차액 약 '+wonText(Math.round(gap/(12*Number(years.value))))+' · 단순 환산이며 할부금, 이자, 유지비는 제외됩니다.';
+   years.onchange();
+ });
+ tab('결정 전 확인',()=>{
+   say((chosen?.label||ordered[0].label)+' 외에 꼭 필요한 조건이 있으신가요?');
+   const checks=['설치 공간 또는 사용 환경 확인','모델 코드와 옵션 일치','설치비와 할인 조건을 포함한 최종 금액 확인'];
+   const inputs=checks.map(t=>{
+     const label=add(answer,'label');label.style.display='block';
+     const input=add(label,'input');input.type='checkbox';input.style.width='auto';label.append(' '+t);return input;
+   });
+   const status=add(answer,'p');
+   const update=()=>{const left=inputs.filter(i=>!i.checked).length;status.textContent=left?'확인할 조건 '+left+'개 · 이 화면을 벗어나면 초기화됩니다.':'확인한 조건으로 두 모델의 비교표를 함께 보시겠어요?'};
+   inputs.forEach(i=>i.onchange=update);update();
+   const open=add(answer,'button','고객용 비교표 보기');open.type='button';open.onclick=()=>document.getElementById('show-pair').click();
+ });
+ tabs.firstElementChild.click();
+}
 function customerSheet(sam,comp,facts,warning,chosen){
   const box=document.getElementById('pair-content');
   box.replaceChildren();
@@ -7443,6 +7595,14 @@ function customerSheet(sam,comp,facts,warning,chosen){
   }
   const note=document.createElement('p');
   note.textContent=warning||'표시된 기능은 각 제품의 대표 예시입니다. 실제 사용 성능은 설정과 환경에 따라 달라질 수 있습니다.';
+  if(!warning){
+    const top=document.createElement('div');top.className='brief';
+    const ordered=chosen?[chosen,...facts.filter(f=>f!==chosen)]:facts;
+    for(const f of new Set([chosen,ordered.find(x=>x.rank>0),ordered.find(x=>x.rank<0)].filter(Boolean))){
+      const p=document.createElement('p');p.textContent=f.say;top.append(p);
+    }
+    if(top.childElementCount)box.append(top);
+  }
   box.append(table,note);
   const dialog=document.getElementById('pair-sheet');
   dialog.showModal();dialog.scrollTop=0;
@@ -7714,6 +7874,7 @@ function showMatches(sam,comp,d){
     (facts.length?'<label class="consult-focus">고객 관심사<select id="consult-key"><option value="">핵심 차이 먼저</option>'+
       facts.map(x=>'<option value="'+escHtml(x.k)+'"'+(x===chosen?' selected':'')+'>'+escHtml(x.label)+'</option>').join('')+'</select></label>':'')))+
     '<div class="speech" aria-live="polite">'+escHtml(text)+'</div><button type="button" id="copy-talk">상담 요약 복사</button><span role="status" id="copy-state"></span>';
+  choiceGuide({sam,comp,blocked,warning,question,chosen,facts,benefit});
   renderValue(sam,comp,concern,blocked,chosen,strength);
   showScript({sam,comp,blocked,warning,question,chosen,wins,concern,decision,selected,finalCheck,lead,benefit});
   const closeBox=document.createElement('div');
