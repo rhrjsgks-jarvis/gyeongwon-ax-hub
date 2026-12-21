@@ -2039,6 +2039,13 @@ function resetUrlTabInputs() {
     assertTrue(coach.textContent.includes('온라인 비교 보류') && !!quote(), '온라인 오류와 삼성 견적 분리');
     set('other-used', 50000); set('other-check', 'yes');
     assertTrue(coach.textContent.includes('250,000원 낮습니다'), '경쟁사 실부담액 차이');
+    win.HTMLDialogElement.prototype.showModal = function(){ this.open = true; };
+    root.querySelector('#deal-export button').click();
+    const offer = win.document.querySelector('#showcase');
+    assertEq(offer.querySelectorAll('.show-model').length,2,'패키지 구성 표시');
+    assertTrue(offer.textContent.includes('2,780,000원') && offer.textContent.includes('2,700,000원'), '고객용 결제액과 청구 할인 구분');
+    assertTrue(!/경쟁사|온라인 비교|5,000,000|반론|프리미엄 경험|상담 전략/.test(offer.textContent), '내부 정보 제외');
+    offer.remove();
     set('card', 99999999);
     assertEq(message(), '', '무효 견적 전달 방지');
     root.querySelector('#deal-reset').click();
@@ -2060,6 +2067,18 @@ function resetUrlTabInputs() {
         assertEq(find('#fit-form [name=bundle]').value, '입주', '입주 목적 유지');
         assertTrue(find('#fit-form').textContent.includes(name), '상담 모델 전달');
         assertTrue(tab.sessionStorage.getItem('axhub.resume.').includes(name), '상담 모델 복귀');
+        tab.HTMLDialogElement.prototype.showModal = function(){ this.open = true; };
+        find('#fit-form [name=bundle]').value='단품';
+        find('#fit-form').dispatchEvent(new tab.Event('submit',{cancelable:true}));
+        Array.from(tab.document.querySelectorAll('.fit-brief button')).find(b=>b.textContent==='고객용 제품 보기').click();
+        const proposal = find('#showcase .proposal');
+        const cards = proposal.querySelectorAll('.show-model');
+        assertTrue(cards.length>=2 && cards.length<=3 && Array.from(cards).every(c=>c.querySelectorAll('li').length<=3),'추천 후보와 특장점 상한');
+        const picks=proposal.querySelectorAll('.show-choice button');
+        picks[1].click();
+        assertEq(picks[1].getAttribute('aria-pressed'),'true','비교 기준 변경');
+        assertTrue(!/반론|예산|경쟁사/.test(proposal.textContent),'고객용 추천에서 내부 상담 내용 제외');
+        console.log('[56] 고객용 추천 비교와 패키지 제안서');
       } else assertTrue(find('#sel-samsung option:checked').textContent.includes('RM70F90M1GD'), '비교 모델 전달');
       tab.close();
     }
