@@ -2180,6 +2180,23 @@ function resetUrlTabInputs() {
     assertTrue(!host.querySelector('button')&&host.textContent.includes('비교 보류'),'비교 보류 시 이전 가이드 제거');
     console.log('[60] 조건별 선택 가이드와 자료 검증');
   }
+  {
+    const el=id=>window.document.getElementById('fit-'+id);
+    const run=q=>{el('ask').value=q;el('now').click()};
+    el('form').reset();
+    el('example').click();el('now').click();
+    assertEq(el('form').elements.limit.value,'250','예문 상한');
+    assertTrue(el('result').textContent.includes('18L 작음')&&el('result').textContent.includes('51.5'),'희망 용량 차이와 소비전력');
+    run('H876GBB031 350만원');
+    assertEq(el('form').elements.limit.value,'350','모델명 뒤 숫자 분리');
+    assertTrue(el('form').elements.rival.value.includes('H876GBB031'),'모델 코드로 품목 추론');
+    run('냉장고 870L 이상 250만원');
+    assertTrue(!el('result').querySelector('table')&&el('result').textContent.includes('초과'),'필수 용량 및 상한 동시 보호');
+    run('아이폰 17 프로 256GB 온라인 가격 200만원');
+    assertTrue(el('result').textContent.includes('배송·설치비')&&el('result').querySelectorAll('.fit-options>button').length<=3,'온라인 가격 대응 및 후보 제한');
+    el('form').reset();
+    console.log('[61] 한 줄 상담 검증');
+  }
   console.log('[21] 전체 추천 순서 · 제품 유형 · 출고가 처리 검사 완료');
   console.log(ok ? 'ALL PASS' : 'SOME FAILED');
   process.exit(ok ? 0 : 1);

@@ -443,5 +443,25 @@
     "file": "85C855.png",
     "url": "https://aws-obg-image-lb-2.tcl.com/content/dam/brandsite/product/tv/c/c955/id/98-85-1.png?t=1707186486632&w=800",
     "source": "https://www.tcl.com/kr/ko/tvs/c855"
+  },
+  "Galaxy S26 Ultra": {
+    "file": "SM-S948NZKBKOO.png",
+    "url": "https://images.samsung.com/kdp/goods/2026/01/30/08aeff33-056b-4904-9358-35bd41150d1d.png",
+    "source": "https://www.samsung.com/sec/business/smartphones/galaxy-s26-ultra-s948/SM-S948NZKBKOO/"
+  },
+  "Galaxy S26+": {
+    "file": "SM-S947NZKAKOO.png",
+    "url": "https://images.samsung.com/kdp/goods/2026/01/29/5c37f71f-811e-49f1-aa3d-47033f39010f.png",
+    "source": "https://www.samsung.com/sec/business/smartphones/galaxy-s26-plus-s947/SM-S947NZKAKOO/"
+  },
+  "Galaxy S26": {
+    "file": "SM-S942NZKEKOO.png",
+    "url": "https://images.samsung.com/kdp/goods/2026/01/29/e02c1782-93b1-4742-be78-22e404a25840.png",
+    "source": "https://www.samsung.com/sec/business/smartphones/galaxy-s26-s942/SM-S942NZKEKOO/"
+  },
+  "Galaxy A36 5G": {
+    "file": "SM-A366NZKAKOO.png",
+    "url": "https://images.samsung.com/kdp/goods/2025/05/27/581bd1d2-185d-44a6-9c3c-b3cf8907cd48.png",
+    "source": "https://www.samsung.com/sec/smartphones/galaxy-a36-5g-a366/SM-A366NZKAKOO/"
   }
 }
