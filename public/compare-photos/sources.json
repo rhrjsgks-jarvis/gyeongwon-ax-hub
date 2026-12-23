@@ -553,5 +553,15 @@
     "source": "https://kr.roborock.com/pages/roborock-s9-maxv-ultra",
     "url": "https://kr.roborock.com/cdn/shop/files/S9_MaxV_Ultra_White_ID.png?v=1758799753",
     "file": "S9-MaxV-Ultra.png"
+  },
+  "V15 Detect Absolute": {
+    "source": "https://www.dyson.co.uk/vacuum-cleaners/cordless/v15/detect-yellow-nickel",
+    "url": "https://dyson-h.assetsadobe2.com/is/image/content/dam/dyson/images/specifications/home/floorcare/cordless/Web_V15_detect_PDP_image_in-the-box_B.png?fmt=png-alpha&wid=600",
+    "file": "V15-Detect-Absolute.png"
+  },
+  "S8 Pro Ultra": {
+    "source": "https://kr.roborock.com/blogs/roborock-kr/comparison-of-roborock-s8-pro-ultra-and-s7-max-ultra",
+    "url": "https://cdn.shopify.com/s/files/1/0332/8016/3885/files/rnb20230702_2_600x600.png?v=1690029518",
+    "file": "S8-Pro-Ultra.jpg"
   }
 }

@@ -2137,6 +2137,21 @@ function resetUrlTabInputs() {
     assertTrue(quote().includes('1,500,000원'),'저장 위치별 복원');
     action605('임시 견적 삭제');set('draft-slot','2');action605('견적 불러오기');
     assertTrue(quote().includes('1,300,000원'),'다른 저장 위치 유지');
+    analyze605('S834MEE111 2,200,000\nT873MEE111 즉시할인 100,000');
+    const scan615 = n => root.querySelector('[data-deal="price-'+n+'"]');
+    assertEq(scan615(0).value,'2,200,000','품목 순서와 금액 유지');
+    assertEq(scan615(1).value,'','할인액 자동 반영 차단');
+    action605('확인한 품목을 패키지로 비교');
+    assertTrue(quote().includes('1,300,000원'),'부분 견적 교체 차단');
+    scan615(1).value='1800000';action605('확인한 품목을 패키지로 비교');
+    assertEq(root.querySelector('[data-deal="other-sale"]').value,'4,000,000','여러 품목 일괄 합산');
+    assertTrue(!quote().includes('S834MEE111'),'경쟁사 제품 고객용 문구 제외');
+    action605('입주 상담');
+    assertTrue(root.textContent.includes('승강기 사용'),'입주 필수 확인');
+    set('sale', 9000000);set('sale', 9000000,1);set('budget',15000000);
+    action605('예산 대안 적용');
+    assertTrue(quote().includes('9,000,000원') && !quote().includes('18,000,000원'),'유지 품목 실판매가 보존');
+
     const name = Array.from(root.querySelector('[data-deal="model"]').options).find(o => o.value.includes('RM70F90M1GD')).value;
     win.close();
     for (const mode of ['checkout=1','desk=1&standalone=1&visit=입주','mode=db']) {
