@@ -2069,6 +2069,16 @@ function resetUrlTabInputs() {
     set('rival-item-1', 1100000);
     assertTrue(!!root.querySelector('.compare585') && root.querySelector('[data-deal="other-sale"]').readOnly, '제품별 합계 자동 계산');
     set('rival-mode', ''); set('other-sale', 3000000);
+    set('budget', 50000000);
+    assertTrue(root.textContent.includes('예산 맞춤 삼성 패키지') && root.textContent.includes('추천 구성으로 새 견적'), '예산 내 묶음 대안');
+    set('budget', 1);
+    assertTrue(root.textContent.includes('최저 조합 기준') && !root.textContent.includes('추천 구성으로 새 견적'), '예산 초과 보호');
+    set('budget', '');
+    set('other-used', 50000); set('other-check', 'yes');
+    assertTrue(root.textContent.includes('반납 조건이 바뀌면'), '실제 견적 차액 설명');
+    set('other-sale', 2000000); set('other-check', 'yes');
+    assertTrue(root.textContent.includes('실제 할부금은 아닙니다'), '장기 비용 예시 구분');
+    set('other-used', ''); set('other-sale', 3000000); set('other-check', '');
     set('plan-monthly', 250000); set('plan-months', 12);
     assertTrue(quote().includes('3,000,000원'), '할부 총액');
     const coach = root.querySelector('#deal-coach');

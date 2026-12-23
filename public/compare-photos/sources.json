@@ -508,5 +508,30 @@
     "file": "16T95TP.webp",
     "source": "https://www.lge.co.kr/product/notebook/16t95tp-kd7bk",
     "url": "https://www.lge.co.kr/kr/images/notebook/md10740837/gallery/medium03.jpg"
+  },
+  "KQ85QNH80": {
+    "file": "KQ85QNH80.png",
+    "source": "https://www.samsung.com/sec/support/model/KQ85QNH80AFXKR/",
+    "url": "https://images.samsung.com/kdp/goods/2026/02/25/db70f0e4-21d8-44bf-a9ef-b59e881568de.png?$450_N_PNG$"
+  },
+  "KQ85QNH70": {
+    "file": "KQ85QNH70.png",
+    "source": "https://www.samsung.com/sec/support/model/KQ85QNH70AFXKR/",
+    "url": "https://images.samsung.com/kdp/goods/2026/03/19/a3799860-17e5-4793-b912-9784ad9383fa.png?$450_N_PNG$"
+  },
+  "KQ55QNH80": {
+    "file": "KQ55QNH80.png",
+    "source": "https://www.samsung.com/sec/support/model/KQ55QNH80AFXKR/",
+    "url": "https://images.samsung.com/kdp/goods/2026/02/25/f945e28a-4193-4e42-aa43-2fd194cdddf4.png?$450_N_PNG$"
+  },
+  "X60 Ultra": {
+    "file": "X60-Ultra.jpg",
+    "source": "https://global.dreametech.com/products/x60",
+    "url": "https://global.dreametech.com/cdn/shop/files/x60-ultra-media1-img1_1600x.webp?v=1769567864"
+  },
+  "X60 Master": {
+    "file": "X60-Master.png",
+    "source": "https://ru.dreametech.com/product/robot-pylesos-x60-master/",
+    "url": "https://admin.ru.dreametech.com/api/media/file/X60-Master-Black----.png?w=2048"
   }
 }
