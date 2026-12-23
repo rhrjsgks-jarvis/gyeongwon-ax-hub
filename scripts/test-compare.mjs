@@ -2167,6 +2167,30 @@ function resetUrlTabInputs() {
     assertTrue(amounts625.length>=2&&amounts625.every((n,i)=>!i||n>amounts625[i-1]),'다른 가격대의 구성만 제안');
     set('budget',1);
     assertTrue(root.querySelector('.cards620').textContent.includes('초과'),'예산 초과 명시');
+    const own635=root.querySelector('[aria-label="삼성 인식 원문"]'),rival635=root.querySelector('[aria-label="경쟁사 인식 원문"]');
+    own635.value='RM90H91B1W\n\n판매가 3000,000\n즉시할인 100,000\n카드할인 200,000\n최종결제액 2,900,000';
+    rival635.value='S834MEE111 2,800,000\n설치비 30,000';
+    action605('사진 견적 분석');
+    const dual=root.querySelector('#photo-compare635');
+    rival635.value=rival635.value.replace('S834MEE111','S834MEE11I');
+    action605('사진 견적 분석');
+    assertTrue(dual.textContent.includes('인식 오류 가능성'),'OCR 코드 오인식 보류');
+    action605('S834MEE111로 수정');
+    assertTrue(dual.textContent.includes('70,000원 높음')&&dual.textContent.includes('130,000원 낮음'),'양사 결제액과 카드 할인 역전');
+    set('dual-expected-true',2500000);
+    assertTrue(dual.textContent.includes('원본 결제액과')&&!dual.textContent.includes('상담 이어가기'),'원본 불일치 보류');
+    set('dual-expected-true',2900000);action605('양사 견적으로 상담 이어가기');
+    assertTrue(quote().includes('2,700,000원')&&!own635.value&&!rival635.value,'양사 견적 이관과 원문 삭제');
+    action605('예시로 체험');
+    const story=root.querySelector('[aria-label="고객 구매 요청"]'),panel=story.parentElement;
+    assertTrue(panel.textContent.includes('12,000,000원')&&panel.textContent.includes('추천을 견적에 반영'),'가족 예산과 추천');
+    action605('추천을 견적에 반영');
+    assertEq(root.querySelectorAll('[data-deal="model"]').length,3,'일체형 중복 방지');
+    story.value='냉장고 900리터 이상 100만원';action605('구매 조건 분석');
+    assertTrue(!panel.textContent.includes('추천을 견적에 반영'),'예산 충돌 이관 금지');
+    root.querySelector('#deal-reset').click();
+
+
 
 
     const name = Array.from(root.querySelector('[data-deal="model"]').options).find(o => o.value.includes('RM70F90M1GD')).value;

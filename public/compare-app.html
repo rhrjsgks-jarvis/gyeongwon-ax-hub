@@ -1037,6 +1037,15 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
 #showcase .stage624 strong{display:block;font-size:clamp(24px,4vw,42px);color:#1428a0}
 #showcase .stage624 .show-bill{background:#edf4ff;padding:24px;border-radius:14px;margin-top:22px}
 #showcase .stage624 small{display:block}
+#deal .pair635{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+#deal .pair635>div{min-width:0}
+#deal .pair635 input,#deal .pair635 textarea,#deal .pair635 img{width:100%;max-width:100%;box-sizing:border-box}
+#deal .pair635 img{max-height:280px;object-fit:contain}
+#deal .dual635{overflow-wrap:anywhere}
+#deal .dual635 textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #ccd9eb;font:inherit;line-height:1.6}
+#deal .dual635 .pair635>*{min-width:0}
+#deal .dual635 .deal-block{padding:10px}
+#deal .start615>button{margin:8px 6px 0 0}
 #deal .start615{background:#edf4ff;padding:16px;border-radius:14px;margin:12px 0}
 #deal .start615 strong{font-size:17px;color:#1428a0}
 #deal .start615>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
@@ -2253,7 +2262,7 @@ const DB = {
         { name:'하이센스 U8 시리즈 85인치 미니LED (85U8Q)', 
           on:['미니LED 4K','165Hz','HDMI 2.1','돌비비전IQ','HDR10+'],
           /* eGrade — 에너지공단 신고 DB(신청번호 143250485, 완료 2025-06-11). 215cm · R 161.6W */
-          specs:{ size:85, res:'4K', panel:'ULED(미니LED)', hz:165, as:1, eGrade:4 } },
+          specs:{ dim:'1,894 × 1,092 × 47', size:85, res:'4K', panel:'ULED(미니LED)', hz:165, as:1, eGrade:4 } },
         /*
          * **`65U8QG`·`75U7QG` 를 뺐다**(2026-08-17 사용자 결정).
          *
@@ -2577,7 +2586,7 @@ const DB = {
         specs:{ size:6.3, hz:120, cam:50, bat:4300, as:2, charge:25 , ap:'Exynos 2600', ram:12, storage:256} },
       { name:'Galaxy 퀀텀6 (128GB)', grade:'B',
         on:['서클 투 서치','제미나이 라이브','45W 초고속충전','IP67 방수방진'],
-        specs:{ size:6.7, hz:120, cam:50, bat:5000, as:2, charge:45 , ram:8, storage:128} },
+        specs:{ ap:'엑시노스 1580', size:6.7, hz:120, cam:50, bat:5000, as:2, charge:45 , ram:8, storage:128} },
       { name:'Galaxy A36 5G (128GB)', grade:'B',
         on:['120Hz 디스플레이','5000mAh 대용량 배터리','45W 초고속충전','IP67 방수방진','OIS 손떨림보정'],
         specs:{ size:6.7, hz:120, cam:50, bat:5000, as:2, charge:45 , ap:'SD6 Gen3', ram:6, storage:128, gbSingle:842, gbMulti:2791} }
@@ -2857,8 +2866,8 @@ const DB = {
          출처: 20260708_best_catalogue.pdf(그램 스펙표 — CPU·디스플레이·메모리·배터리·무게) */
       'LG':[
         { name:'LG 그램 Pro (16인치, OLED) 16Z90U-KU7HK', 
-          on:['WQXGA+ 2880×1800 OLED VRR','인텔 코어 Ultra X7 358H','인텔 ARC Graphics','32GB LPDDR5x','1TB NVMe + 확장 슬롯 1','Wi-Fi 7','백라이트 키보드'],
-          specs:{ size:16, bat:77, as:2, weight:1.199 } },
+          on:['WQXGA+ 2880×1800 OLED VRR 최대 120Hz','인텔 코어 Ultra X7 358H','인텔 ARC Graphics','32GB LPDDR5x','1TB NVMe + 확장 슬롯 1','Wi-Fi 7','백라이트 키보드'],
+          specs:{ hz:120, size:16, bat:77, as:2, weight:1.199 } },
         { name:'LG 그램 (17인치, RTX 5050) 17Z90TR-ED7HK', 
           on:['NVIDIA GeForce RTX 5050 외장 GPU','인텔 코어 Ultra 7 255H','WQXGA 2560×1600 IPS','32GB LPDDR5x','1TB NVMe + 확장 슬롯 1','90Wh 배터리','Wi-Fi 7'],
           specs:{ size:17, hz:144, bat:90, as:2, weight:1.479 , gbSingle:2349, gbMulti:14119} },
@@ -6532,6 +6541,8 @@ function inspectRecord(cat,m){
   }
  }
  const entry=launchPrices[m.name];
+ if(/FH25ESEFX/.test(m.name))conditional.push('본체 700×990×830mm · 하단 미니워시 포함 높이 별도 확인');
+ if(/AI958WB|AI927BA|A730WC/.test(m.name))conditional.push('5단계 미세먼지 차단 · 입자 크기 기준 별도 확인');
  const priceOK=Number.isSafeInteger(entry?.[0])&&entry[0]>0&&String(entry[1]).startsWith('https://');
  return {name:m.name,missing,excluded,unpublished,conditional,priceOK,verify:needsModelCheck(m)};
 }
@@ -6674,6 +6685,10 @@ Object.assign(photoFiles,{
   "V12 Detect Slim": "dyson48.png",
   "Gen5detect Complete": "dyson50.png"
 });
+Object.assign(photoFiles,{
+  "iPhone 17 Pro": "iphone635.png",
+  "iPhone 17 Pro Max": "iphone635.png"
+});
 function exactPhoto(m){
  if(!m||m.custom)return '';
  const code=manufacturerRecords[m.name]?.[1];
@@ -6686,7 +6701,7 @@ function zoomPhoto(m){
  dialog.className='desk-zoom';dialog.setAttribute('aria-label',m.name);
  close.textContent='닫기';close.onclick=()=>dialog.close();
  image.src=exactPhoto(m);image.alt=m.name;
- dialog.append(close,image,m.name);
+ dialog.append(close,image,m.name+(/^iPhone 17 Pro/.test(m.name)?' · Pro와 Pro Max 공통 색상 이미지':''));
  dialog.onclose=()=>dialog.remove();
  document.body.append(dialog);dialog.showModal();
 }
@@ -7109,7 +7124,7 @@ const decemberModels={
     "https://www.samsung.com/sec/smartphones/galaxy-a56-5g-a566s-co/SM-A566SZKBSKC/",
     "퀀텀6",
     [
-      "SM-A566SZKBSKC · SKT 128GB · RAM 8GB"
+      "SM-A566SZKBSKC · SKT 128GB · RAM 8GB · AP 에누리 대조"
     ]
   ]
 };
@@ -7119,7 +7134,7 @@ const regionalSources={
     "https://it.hisense.com/prodotti/tv/tv-miniled-uled/TV-SET-85U8Q-HSN/p/000000000020016168",
     "85U8Q",
     [
-      "이탈리아 · 4K Mini LED 165Hz"
+      "이탈리아 · 4K Mini LED 165Hz · 본체 1894×1092×47mm"
     ]
   ],
   "에코백스 디봇 T90 Pro Omni": [
@@ -10736,6 +10751,7 @@ dealTotal.append(nextStep);
  }
 }
 function newDeal(lines){
+ clearPhotos635();resetBrief635();
  notice595.textContent="";environment.value="";lifeResult.replaceChildren();life603.open=false;
  items=[];dealLines.replaceChildren();
  for(const {k,v} of lines)addLine(k,v);
@@ -11653,37 +11669,41 @@ function reviewAmounts(text){
    scanMsg.textContent=input.parentNode.firstChild.textContent+'에 '+money(+value.value)+' 적용 완료';
  }));
 }
-scanFile.onchange=async()=>{
- const file=scanFile.files[0];if(!file)return;
- clearScan();const id=quoteScanId;
-
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15*1024*1024){scanMsg.textContent='15MB 이하의 JPG, PNG, WebP만 지원합니다.';return}
- scanMsg.textContent='모델명과 금액을 기기에서 읽고 있습니다…';
+async function readPhoto635(file,state,id){
  const base=new URL('/vendor/ocr366/',location.href).href;
  let worker,bitmap;
  try{
    bitmap=await createImageBitmap(file);
-   if(id!==quoteScanId)return;
+   if(id!==state.id)return;
    const canvas=document.createElement('canvas'),scale=Math.min(1,2000/Math.max(bitmap.width,bitmap.height));
    canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
    const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
    if(!window.Tesseract)await new Promise((resolve,reject)=>{
      const js=document.createElement('script');js.src=base+'tesseract.min.js';js.onload=resolve;js.onerror=reject;document.head.append(js);
    });
-   if(id!==quoteScanId)return;
+   if(id!==state.id)return;
    worker=await window.Tesseract.createWorker('eng+kor',1,{workerPath:base+'worker.min.js',corePath:base+'tesseract-core-lstm.wasm.js',langPath:base.slice(0,-1),workerBlobURL:false,errorHandler:()=>{}});
-   if(id!==quoteScanId)return;
-   quoteWorker=worker;
+   if(id!==state.id)return;
+   state.worker=worker;
    await worker.setParameters({tessedit_pageseg_mode:'11'});
    const result=await worker.recognize(adjust609.value==='auto'?enhance609(canvas):canvas);
-   if(id!==quoteScanId)return;
+   if(id!==state.id)return;
 
-   analyze605(result.data.text.slice(0,8000));
+   return result.data.text.slice(0,8000);
+ }finally{bitmap?.close();if(worker===state.worker)state.worker=null;worker?.terminate()}
+}
+scanFile.onchange=async()=>{
+ const file=scanFile.files[0];if(!file)return;
+ clearScan();const id=quoteScanId;
+
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15*1024*1024){scanMsg.textContent='15MB 이하의 JPG, PNG, WebP만 지원합니다.';return}
+ scanMsg.textContent='모델명과 금액을 기기에서 읽고 있습니다…';
+ try{
+   const state={get id(){return quoteScanId},get worker(){return quoteWorker},set worker(v){quoteWorker=v}};
+   const text=await readPhoto635(file,state,id);
+   if(id===quoteScanId&&text!==undefined)analyze605(text);
  }catch{if(id===quoteScanId)scanMsg.textContent='사진을 읽지 못했습니다. 금액을 직접 입력하세요.'}
- finally{bitmap?.close();if(worker===quoteWorker)quoteWorker=null;worker?.terminate()}
 };
-
-
 const autoPack=make('div','','plan585');
 pack.append(autoPack);
 function planDealBundle(){
@@ -12174,6 +12194,383 @@ function progress625(){
  items.length<2?'품목을 추가하고 결제 예산을 입력하면 패키지 구성을 비교할 수 있습니다.':'제품과 예산을 확인한 후 상담 질문이나 고객 시연을 선택하세요.';
 }
 
+
+const dual635=disclosure(opts,'삼성 · 경쟁사 견적 사진 대조');
+dual635.id='photo-compare635';dual635.classList.add('dual635');
+dual635.addEventListener('input',e=>e.stopPropagation());
+dual635.append(make('small','개인정보를 가리고 한쪽 또는 양쪽 견적을 올리세요. 사진은 이 기기에서만 읽습니다. 인식 원문을 수정한 뒤 분석하세요. 새 견적을 시작하면 사진과 원문을 지웁니다.'));
+const compareGrid635=make('div','','pair635'),review635=make('div');
+dual635.append(compareGrid635);
+function resetReview635(){review635.replaceChildren()}
+function photoSide635(name){
+ const box=make('div'),file=make('input'),img=make('img'),text=make('textarea'),status=make('small');
+ const state={id:0,worker:null,url:''};
+ file.type='file';file.accept='image/jpeg,image/png,image/webp';file.setAttribute('aria-label',name+' 견적 이미지');
+ img.hidden=true;img.alt=name+' 원본 미리보기';
+ text.rows=5;text.maxLength=8000;text.placeholder='모델 코드와 할인 전 판매가를 한 줄씩 입력하거나 사진을 올리세요.';text.setAttribute('aria-label',name+' 인식 원문');
+ status.setAttribute('role','status');
+ function clear(){
+   state.id++;state.worker?.terminate();state.worker=null;
+   if(state.url)URL.revokeObjectURL(state.url);
+   state.url='';img.removeAttribute('src');img.hidden=true;text.value='';file.value='';text.readOnly=false;
+   status.textContent='';resetReview635();
+ }
+ file.onchange=async()=>{
+   const f=file.files[0];if(!f)return;
+   clear();const id=state.id;
+   if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>15*1024*1024){status.textContent='15MB 이하 JPG, PNG, WebP를 올려 주세요.';return}
+   img.src=state.url=URL.createObjectURL(f);img.hidden=false;text.readOnly=true;status.textContent='기기에서 읽는 중…';
+   try{
+     const raw=await readPhoto635(f,state,id);if(state.id!==id)return;
+     text.value=raw||'';status.textContent=raw?'사진과 모델 코드, 금액을 대조해 주세요.':'인식 결과가 없습니다. 직접 입력해 주세요.';
+   }catch{if(id===state.id)status.textContent='읽기 실패 · 사진을 보며 직접 입력하세요.'}
+   finally{if(id===state.id)text.readOnly=false}
+ };
+ text.oninput=resetReview635;
+ box.append(make('h3',name),file,img,status,text,button(name+' 지우기',clear));compareGrid635.append(box);
+ return {name,text,clear,img};
+}
+const own635=photoSide635('삼성'),other635=photoSide635('경쟁사');
+function clearPhotos635(){own635.clear();other635.clear();dual635.open=false}
+function catalog635(own){
+ const all=[];
+ for(const k of dealKinds){
+   const entries=own?[['삼성',available(k)]]:Object.entries(DB[k].competitors);
+   for(const [brand,models] of entries)for(const m of models){
+     if(m.custom||needsModelCheck(m)||discontinuedModels.has(m.name))continue;
+     const raw=[m.name,manufacturerRecords[m.name]?.[1],familySources[m.name]?.[2]?.[0]].join(' ').toUpperCase();
+     const codes=(raw.match(/[A-Z0-9]+(?:-[A-Z0-9]+)*/g)||[]).filter(c=>c.length>=5&&/[A-Z]/.test(c)&&/\d/.test(c)&&!/^\d+(GB|TB|HZ|MAH|KG)$/.test(c));
+     all.push({k,brand,m,codes});
+   }
+ }
+ return all;
+}
+function readSide635(side){
+ const source=side.text.value.trim();if(!source)return null;
+ const own=side===own635,all=catalog635(own),groups=new Map();
+ for(const x of all)for(const code of new Set(x.codes)){
+   if(!groups.has(code))groups.set(code,[]);
+   groups.get(code).push(x);
+ }
+ const normalized=source.replace(/^([ \t]*(?:판매가|정상가|상품가|PRICE)[ \t]*[:：]?[ \t]*)(\d{4,6}),(\d{3})(?=[ \t]*원?[ \t]*\r?$)/gim,'$1$2$3');
+ const rows=rows610(normalized,groups);
+ if(!rows.length||rows.length>8)throw Error(side.name+' · 등록 코드 1~8개를 확인하세요. 코드가 인식되지 않으면 직접 수정하세요.');
+ const host=make('section','','plan585');review635.append(host);
+ host.append(make('strong',side.name+' · 인식한 '+rows.length+'개 제품'));
+ if(normalized!==source)host.append(make('p','판매가의 쉼표 위치를 정리했습니다. 사진과 금액을 확인하세요.','deal-warn'));
+ const inputs=rows.map(({code,amount},i)=>{
+   const pool=groups.get(code);
+   const sel=selectField(host,'dual-model-'+own+'-'+i,(i+1)+' · '+code,[...(pool.length>1?[['','품목 선택']]:[]),...pool.map((x,n)=>[String(n),x.k+' · '+x.m.name])]);
+   const input=numberField(host,'dual-sale-'+own+'-'+i,'할인 전 판매가','확인 필요');
+   if(amount)input.value=amount.toLocaleString('ko-KR');
+   return ()=>{if(!sel.value)throw Error(code+' 품목을 선택하세요.');return {...pool[+sel.value],sale:readCash(input,true)}};
+ });
+ const fees=make('div','','deal-fields');host.append(make('small','전체 견적 기준입니다. 이미 판매가에 포함된 할인은 다시 입력하지 마세요.'),fees);
+ const mods={};
+ for(const [key,title,re] of [['discount','즉시 할인','즉시할인|할인액'],['fee','설치·배송비','설치비|배송비'],['card','카드 청구 할인','청구할인|카드할인'],['expected','원본 결제액 검산','최종결제액|결제합계|오늘결제액']]){
+   const input=numberField(fees,'dual-'+key+'-'+own,title,'선택');
+   const hits=source.normalize('NFKC').split(/\r?\n/).map(l=>l.replace(/\s/g,'').match(new RegExp('^(?:'+re+')[：:]?([0-9,]+)원?$'))).filter(Boolean);
+   if(hits.length===1)input.value=hits[0][1];
+   else if(hits.length>1)host.append(make('small',title+' 여러 건 · 합계를 직접 입력하세요.'));
+   mods[key]=input;
+ }
+ return ()=>{
+   const lines=inputs.map(fn=>fn()),sale=lines.reduce((t,x)=>t+x.sale,0);
+   const values=Object.fromEntries(Object.entries(mods).map(([k,v])=>[k,readCash(v)]));
+   const pay=sale-values.discount+values.fee,net=pay-values.card;
+   if(sale>99999999999||values.discount>sale||net<0)throw Error(side.name+' 금액과 할인 한도를 다시 확인하세요.');
+   if(mods.expected.value.trim()&&pay!==values.expected)throw Error(side.name+' 원본 결제액과 '+money(Math.abs(pay-values.expected))+' 차이 · 할인 중복과 추가 비용을 확인하세요.');
+   return {...values,lines,sale,pay,net};
+ };
+}
+function dualAnalyze635(){
+ resetReview635();
+ if([own635,other635].some(s=>s.text.readOnly)){review635.append(make('p','두 사진을 모두 읽을 때까지 기다려 주세요.'));return}
+ for(const side of [own635,other635]){
+   const raw=side.text.value.toUpperCase();
+   if(!raw.trim()&&!side.img.hidden){
+     review635.append(make('p',side.name+' 사진 원문을 입력하거나 해당 사진을 지워 주세요.','deal-warn'));return;
+   }
+   const codes=new Set(catalog635(side===own635).flatMap(x=>x.codes));
+   for(const token of new Set(raw.match(/[A-Z0-9]+(?:-[A-Z0-9]+)*/g)||[])){
+     if(codes.has(token)||!/[A-Z]/.test(token)||!/\d/.test(token))continue;
+     const candidates=[...codes].filter(c=>near628(token,c));
+     if(!candidates.length)continue;
+     review635.append(make('p',side.name+' · '+token+' 인식 오류 가능성. 사진과 일치하는 코드만 선택하세요.','deal-warn'));
+     for(const code of candidates)review635.append(button(code+'로 수정',()=>{
+       side.text.value=side.text.value.replace(/[A-Z0-9]+(?:-[A-Z0-9]+)*/gi,t=>t.toUpperCase()===token?code:t);
+       dualAnalyze635();
+     }));
+     return;
+   }
+ }
+ let a,b;
+ try{a=readSide635(own635);b=readSide635(other635);if(!a&&!b)throw Error('견적 사진 또는 원문을 입력하세요.')}
+ catch(err){review635.replaceChildren(make('p',err.message,'deal-warn'));return}
+ const result=make('div','','plan585');review635.append(result);
+ function refresh(){
+   result.replaceChildren();
+   try{
+     const sam=a?.(),rival=b?.();
+     for(const [name,q] of [['삼성',sam],['경쟁사',rival]])if(q){
+       balanceRow(result,name+' 오늘 결제액',money(q.pay));
+       balanceRow(result,name+' 청구 할인 후',money(q.net));
+     }
+     let pairs=[];
+     if(sam&&rival){
+       const unused=[...rival.lines];
+       pairs=sam.lines.map(row=>{
+         const j=unused.findIndex(x=>x.k===row.k&&closest(row.k,row.m,{model:x.m}));
+         return j<0?null:unused.splice(j,1)[0];
+       });
+       if(unused.length||pairs.some(x=>!x))throw Error('품목 수 또는 주요 규격이 다릅니다. 양사 차액 비교를 보류합니다.');
+       for(const [i,x] of pairs.entries())result.append(make('p',sam.lines[i].m.name+' ↔ '+x.m.name+' · 삼성 판매가 '+difference(sam.lines[i].sale-x.sale)));
+       balanceRow(result,'삼성 오늘 결제액 차이',difference(sam.pay-rival.pay));
+       balanceRow(result,'삼성 청구 할인 후 차이',difference(sam.net-rival.net));
+       result.append(make('small','입력 기준 예상 차이입니다. 포인트와 보상판매는 포함하지 않았습니다. 실제 수량·설치·카드 조건을 확인하세요.'));
+     }
+     result.append(make('small','원본의 모든 품목이 포함됐는지 확인하세요. 미등록 코드는 합계에서 빠질 수 있습니다.'));
+     if(!sam)result.append(button('경쟁사 모델별 삼성 후보 보기',()=>{
+       const raw=other635.text.value;competitor.open=true;scanBox.open=true;clearScan();analyze605(raw);jumpSales(scanBox);
+     }));
+     else result.append(button(rival?'양사 견적으로 상담 이어가기':'삼성 판매가로 새 견적',()=>{
+       if(!confirm('기존 견적을 교체할까요? 확인한 판매가와 전체 할인·설치비를 반영합니다. 카드 할인은 품목 순서대로 배분하며 포인트와 보상은 별도 입력하세요.'))return;
+       const cap=capField.value;
+       newDeal(sam.lines.map(x=>({k:x.k,v:x.m})));capField.value=cap;
+       let card=sam.card,discount=sam.discount;
+       items.forEach((r,i)=>{
+         const v=sam.lines[i].sale,d=Math.min(discount,v),fee=i===0?sam.fee:0,c=Math.min(card,v-d+fee);
+         for(const [k,n] of Object.entries({sale:v,fee,discount:d,card:c}))r.fields[k].value=n?String(n):'';
+         card-=c;discount-=d;
+       });
+       if(rival){
+         competitor.open=true;
+         rivalPick.value=pairs.length===1?pairs[0].brand+' · '+pairs[0].m.name:'경쟁사 견적';
+         if(pairs.length>1){
+           quoteMode.value='lines';
+           rivalRows.querySelectorAll('input').forEach((el,i)=>{
+             const x=pairs[i];items[i].rival611=x.brand+' · '+x.m.name;
+             el.parentNode.firstChild.textContent=(i+1)+' · '+items[i].rival611+' 판매가';el.value=String(x.sale);
+           });
+         }
+         for(const key of ['sale','discount','fee','card'])otherFields[key].value=rival[key]?String(rival[key]):'';
+       }
+       dealDirty=true;refreshDeal();jumpSales(dealTotal);
+     }));
+   }catch(err){result.append(make('p',err.message,'deal-warn'))}
+ }
+ review635.oninput=refresh;review635.onchange=refresh;refresh();
+}
+dual635.append(button('사진 견적 분석',dualAnalyze635),button('양쪽 자료 지우기',clearPhotos635),review635);
+hub615.append(button('삼성 · 경쟁사 사진 비교',()=>open615(dual635,own635.text)));
+
+
+const names628=[
+ ['김치냉장고',/김치\s*냉장고|김냉|김치플러스/g],['로봇청소기',/로봇\s*청소기|로보청소기|로청|로보락|로보킹|드리미/g],
+ ['냉장고',/냉장고|냉장구|냉장긔|디오스/g],['세탁기·콤보',/세탁기|새탁기|워시콤보|세탁건조기|트롬|워시타워/g],
+ ['건조기',/건조기/g],['에어컨',/에어컨|에어콘|휘센|무풍/g],['공기청정기',/공기청정기|공청기/g],
+ ['청소기',/청소기|다이슨|코드제로/g],['TV',/TV|티비|텔레비전|올레드|QNED|OLED/g],
+ ['식기세척기',/식기세척기|식세기/g],['에어드레서',/에어드레서|스타일러|의류관리기/g],
+ ['스마트폰',/휴대폰|스마트폰|아이폰|갤럭시\s*S\d+/g],['노트북',/노트북|그램\s*프로|갤럭시\s*북/g],
+ ['인덕션',/인덕션/g],['정수기',/정수기/g]
+];
+function near628(s,c){
+ if(s===c||s.length!==c.length||s.length<7)return false;
+ const fold=x=>x.replace(/O/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8');
+ return fold(s)===fold(c)&&[...s].filter((v,i)=>v!==c[i]).length===1;
+}
+function models628(raw){
+ const tokens=raw.match(/[A-Z0-9]+(?:-[A-Z0-9]+)*/g)||[],list=catalog635(false);
+ const hits=list.filter(x=>x.codes.some(c=>tokens.includes(c)));
+ const near=list.filter(x=>!hits.includes(x)&&x.codes.some(c=>tokens.some(s=>near628(s,c))));
+ return {hits,near};
+}
+
+
+function parse629(input){
+ const raw=input.normalize('NFKC').toUpperCase().replace(/(\d),(?=\d{3}(?!\d))/g,'$1').replace(/엘지/g,'LG');
+ let text=raw;
+ const kinds=[],avoid=[];
+ for(const [k,re] of names628){
+   text=text.replace(re,(word,i)=>{
+     const skip=/^\s*(?:은|는|는요|을|를)?\s*(?:제외|빼고|필요\s*없|안\s*사|구매하지|보유)/.test(text.slice(i+word.length));
+     const target=skip?avoid:kinds;
+     if(!target.includes(k))target.push(k);
+     return ' ';
+   });
+ }
+ const {hits,near}=models628(raw);
+ for(const hit of hits)if(!kinds.includes(hit.k)&&hit.k!=='건조기')kinds.push(hit.k);
+ const budget=raw.match(/(\d+(?:\.\d+)?)\s*(천만|백만|만|원)\s*원?/);
+ const cap=budget?Math.round(Number(budget[1])*({'천만':1e7,'백만':1e6,'만':1e4,'원':1}[budget[2]])):0;
+ const target=raw.match(/(\d{2,4})\s*(?:리터|L(?![A-Z]))\s*(이상|이하)?/);
+ const family=Number(raw.match(/(\d+)\s*(?:인(?!치|용)|명|식구)/)?.[1])||0;
+ const area=raw.match(/(\d+(?:\.\d+)?)\s*평/)?.[1]||'';
+ const home=raw.match(/아파트|빌라|원룸|오피스텔|주택/)?.[0]||'';
+ const pet=/강아지|고양이|반려동물|반려견|반려묘/.test(raw)&&!/(반려동물|강아지|고양이)(은|는|가)?\s*없/.test(raw);
+ const visit=/혼수|신혼|결혼/.test(raw)?'혼수':/입주/.test(raw)?'입주':/이사/.test(raw)?'이사':'';
+ const energy=/전기료|전기세|전기요금|에너지|전력/.test(raw);
+ const cleaning=/청소\s*편|자동\s*비움|관리\s*편|위생/.test(raw);
+ const combo=kinds.includes('건조기')||/워시콤보|세탁건조기|세탁.*일체형/.test(raw);
+ const separate=/분리형|별도\s*건조|건조기\s*따로|각각\s*한\s*대/.test(raw);
+ const must=raw.match(/(자동\s*비움|스팀|오토오픈|자동세제|직배수|1등급|무풍|물걸레)\s*(?:은|는|이|가)?\s*(?:필수|꼭|반드시)/)?.[1]?.replace(/\s/g,'')||'';
+ const brand=hits[0]?.brand||raw.match(/LG|다이슨|로보락|애플|드리미|TCL|하이센스/)?.[0]||'';
+ return {raw,kinds:kinds.filter(k=>!avoid.includes(k)),avoid,hits,near,cap,target,family,area,home,pet,visit,energy,cleaning,combo,separate,must,brand};
+}
+
+
+function profile630(p){
+ const notes=[];
+ if(p.combo)notes.push('건조기 자료는 일체형 기준입니다. 세탁과 건조를 한 제품으로 제안하며 별도 건조기 가격은 포함하지 않습니다.');
+ if(p.pet)notes.push('반려동물 털이 주로 쌓이는 바닥과 소파에 맞는 브러시를 확인하세요.');
+ if(p.area||p.home)notes.push('집 전체 평수로 냉방·청정 면적을 정하지 않습니다. 실제 방 면적과 반입 폭을 확인하세요.');
+ if(p.family>=4)notes.push('한 번에 장보는 양과 이불 세탁 빈도를 확인하세요.');
+ if(p.energy)notes.push('에너지 등급과 사용량을 함께 확인하세요. 월 전기료는 사용 환경에 따라 달라집니다.');
+ if(p.brand)notes.push(p.brand+' 견적이 있으면 양사 사진 비교에서 판매 조건을 맞춰 보세요.');
+ return notes;
+}
+function pool630(p,k){
+ const rejected=[],valid=[];
+ for(const m of available(k)){
+   const feats=(m.name+' '+(m.on||[]).join(' ')).replace(/\s/g,'');
+   const specs=m.specs;
+   const reason=k==='세탁기·콤보'&&p.combo&&!(specs.dry>0)?'건조 기능 필요':
+    k==='냉장고'&&p.target&&(!specs.cap||(p.target[2]==='이하'?specs.cap>+p.target[1]:specs.cap<+p.target[1]))?'요청 용량 밖':
+    p.must&&required630(k,p.must)&&!(p.must==='1등급'?specs.eGrade===1:p.must==='자동비움'?/자동.*비움|청정스테이션/.test(feats):feats.includes(p.must))?p.must+' 확인 불가':'';
+   if(reason){rejected.push({m,reason});continue}
+   valid.push({m,k,feats,cost:amount(m)});
+ }
+ return {k,valid,rejected};
+}
+function required630(k,f){
+ return f==='1등급'||f==='무풍'&&k==='에어컨'||['자동세제','오토오픈'].includes(f)&&k==='세탁기·콤보'||
+   f==='직배수'&&k==='로봇청소기'||['스팀','물걸레','자동비움'].includes(f)&&['청소기','로봇청소기'].includes(k);
+}
+
+
+function score631(p,pool){
+ const max=Math.max(1,...pool.valid.map(x=>Number(capacity(x.k,x.m))||0));
+ for(const x of pool.valid){
+   const {m,k,feats}=x,s=m.specs,reasons=[];
+   let score=0;
+   const add=(weight,note)=>{score+=weight;reasons.push(note)};
+   if(p.family>=4&&['냉장고','세탁기·콤보','식기세척기'].includes(k)&&capacity(k,m)>0)add(3*capacity(k,m)/max,'가족 사용량 · '+metric(k).label+' '+capacity(k,m)+metric(k).unit);
+   if((p.home==='원룸'||p.family===1)&&['냉장고','세탁기·콤보'].includes(k)&&capacity(k,m)>0)add(2*(1-capacity(k,m)/max),'소형 용량 우선');
+   if(p.energy&&s.eGrade>0)add(6/s.eGrade,'에너지 '+s.eGrade+'등급');
+   if(p.cleaning||p.pet){
+     const feature=(m.on||[]).find(f=>/청정스테이션|비움|자동세척|물걸레|스팀|자동세제|자동열림|오토오픈|펫/.test(f));
+     if(feature)add(4,feature);
+     if(p.pet&&/펫|털|엉킴/.test(feats))add(3,'반려동물 관련 기능 확인');
+   }
+   if(p.must&&required630(k,p.must))add(1,'필수 조건 · '+p.must);
+   const rival=p.hits.find(z=>z.k===k);
+   if(rival&&closest(k,m,{model:rival.m}))add(3,rival.brand+' 동급 비교 가능');
+   x.score=score;x.reasons=reasons;
+ }
+}
+
+
+function choose632(p,pools){
+ let plans=[{sum:0,score:0,rows:[]}];
+ for(const pool of pools){
+   let high=-Infinity;
+   plans=plans.flatMap(a=>pool.valid.map(x=>({sum:a.sum+x.cost,score:a.score+x.score,rows:[...a.rows,x]})))
+    .sort((a,b)=>a.sum-b.sum||b.score-a.score).filter(a=>{if(a.score<=high)return false;high=a.score;return true});
+ }
+ return {low:plans[0],pick:plans.filter(x=>!p.cap||x.sum<=p.cap).at(-1),ideal:plans.at(-1)};
+}
+
+
+function explain633(host,choice,pools){
+ const list=make('div','','pair635');
+ for(const [i,x] of choice.rows.entries()){
+   const card=make('article','','plan585'),pool=pools[i];
+   card.append(make('strong',x.k+' · '+money(x.cost)),make('p',x.m.name),make('small',price(x.m)[2]),
+     make('p',x.reasons.join(' / ')||'확인된 조건을 충족하는 후보 중 낮은 참고가 우선'));
+   const more=disclosure(card,'선택 이유와 제외 후보');
+   const alt=pool.valid.filter(y=>y.m!==x.m).sort((a,b)=>b.score-a.score||a.cost-b.cost)[0];
+   if(alt)more.append(make('p',alt.m.name+' · '+(alt.score>x.score?'예산을 맞추기 위해 제외':alt.score<x.score?'우선 조건 일치도가 낮음':'같은 우선순위의 다른 가격 후보')+' · '+money(alt.cost)));
+   for(const y of pool.rejected)more.append(make('small',y.m.name+' · '+y.reason));
+   if(!alt&&!pool.rejected.length)more.append(make('small','등록된 참고가가 있는 후보가 한 개입니다.'));
+   list.append(card);
+ }
+ host.append(list);
+}
+
+
+function script634(host,p,best,notes){
+ const panel=disclosure(host,'상담 시간별 멘트');
+ const speech=make('textarea');speech.readOnly=true;speech.rows=8;speech.setAttribute('aria-label','상담 멘트');
+ const tabs=make('div');
+ const lead=(p.visit?p.visit+' 준비로 ':'')+best.rows.map(x=>x.k).join(', ')+' 구성을 살펴봤습니다. 참고 합계는 '+money(best.sum)+'입니다. 설치비와 매장 혜택은 별도로 확인해 드릴게요.';
+ const close=p.cap?'예산에서 가장 중요하게 지키고 싶은 기능은 무엇인가요?':'원하시는 예산을 알려주시면 구성을 조정해 드릴까요?';
+ const detail=best.rows.map(x=>x.k+'는 '+x.m.name+'입니다. '+(x.reasons[0]||'가격과 설치 조건')+'을 중심으로 비교해 보세요.');
+ const demo=best.rows.map(x=>x.k+' · '+(purchaseChecks[x.k]||'설치와 관리 조건')+'을 확인하고 '+(x.m.on?.[0]||'주요 기능')+' 사용법을 함께 살펴볼까요?');
+ const buttons=['30초','1분','3분'].map((label,i)=>button(label,()=>{
+   speech.value=[lead,...(i?detail:[]),...(i===2?[...demo,...notes,'배송과 설치 희망일을 정하고 추가 비용이 생기는 조건도 차례로 확인하겠습니다.']:[]),close].join('\n\n');
+   buttons.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+ }));
+ tabs.append(...buttons);panel.append(tabs,speech,make('small','권장 상담 시간입니다. 시연과 고객 답변 시간을 포함해 조절하세요.'));buttons[0].click();
+}
+
+
+const brief635=make('details','','deal-block dual635'),story635=make('textarea'),result635=make('div');
+brief635.append(make('summary','한 문장으로 맞춤 상담'),make('small','개인정보 없이 품목, 예산, 가족 구성과 꼭 필요한 기능을 알려 주세요. 등록된 제품과 조건 규칙으로 분석합니다.'));
+story635.rows=4;story635.maxLength=900;story635.setAttribute('aria-label','고객 구매 요청');
+const example635='4인 가족이고 34평 아파트로 이사합니다. 강아지를 키우고 냉장고, 세탁기, 건조기, 청소기가 필요합니다. 예산은 1,200만원이고 LG 견적도 받았습니다. 전기료와 청소 편의성을 중요하게 생각합니다.';
+story635.placeholder=example635;
+story635.oninput=()=>result635.replaceChildren();
+function resetBrief635(){story635.value='';result635.replaceChildren();brief635.open=false}
+function run635(){
+ result635.replaceChildren();
+ const p=parse629(story635.value);
+ const say=text=>result635.append(make('p',text));
+ const facts=[p.family?p.family+'인':'',p.area?p.area+'평':'',p.home,p.visit,p.pet?'반려동물':'',p.energy?'전기료':'',p.cleaning?'관리 편의':'',p.must?'필수 '+p.must:'',p.cap?'예산 '+money(p.cap):'예산 미입력'].filter(Boolean);
+ result635.append(make('strong',facts.join(' · ')));
+ if(p.near.length)for(const x of p.near.slice(0,3)){
+   const code=x.codes.find(c=>p.raw.split(/[^A-Z0-9-]+/).some(t=>near628(t,c)));
+   if(code)result635.append(button('유사 코드 확인 · '+x.m.name,()=>{
+     story635.value=story635.value.toUpperCase().replace(/[A-Z0-9-]+/g,t=>near628(t,code)?code:t);run635();
+   }));
+ }
+ if(p.avoid.length)say('제외 · '+p.avoid.join(', '));
+ const keys=[...new Set(p.kinds.map(k=>k==='건조기'?'세탁기·콤보':k))];
+ if(p.combo&&p.separate){say('별도 건조기 자료가 부족합니다. 일체형 허용 여부를 확인하고 다시 입력하세요.');return}
+ if(!keys.length||keys.length>8){say('구매할 품목을 1~8개 입력해 주세요.');return}
+ if(p.must&&!keys.some(k=>required630(k,p.must))){say('필수 기능과 품목을 연결하기 어렵습니다. 적용 품목을 확인하세요.');return}
+ const pools=keys.map(k=>pool630(p,k));
+ const notes=profile630(p);
+ say('추천 대상 · '+keys.join(' / '));
+ for(const x of p.hits.slice(0,3))say('경쟁사 대조 · '+x.brand+' '+x.m.name);
+ for(const note of notes)say(note);
+ for(const pool of pools)score631(p,pool);
+ const missing=pools.filter(x=>!x.valid.length);
+ if(missing.length){
+   for(const pool of missing)say(pool.k+' · 일치 후보 없음. '+[...new Set(pool.rejected.map(x=>x.reason))].join(' / '));
+   say('필수 조건을 유지한 상태입니다. 용량이나 기능을 조정할 수 있는지 확인하세요.');return;
+ }
+ const {pick,low,ideal}=choose632(p,pools),choice=pick||low;
+ result635.append(make('h3',(pick?'추천 참고 합계 ':'필수 조건 최저 합계 ')+money(choice.sum)),make('small','등록 참고가 기준 · 설치비, 카드, 할인, 보상 제외'));
+ if(p.cap)say(pick?'예산 잔액 '+money(p.cap-pick.sum):money(low.sum-p.cap)+' 초과 · 예산을 조정하거나 품목을 나눠 주세요.');
+ if(pick&&ideal.sum>pick.sum)say('우선 기능을 더 반영한 구성은 예산보다 '+money(ideal.sum-p.cap)+' 높아 제외했습니다.');
+ explain633(result635,choice,pools);
+ if(!pick)return;
+ script634(result635,p,pick,notes);
+ result635.append(button('추천을 견적에 반영',()=>{
+   if(!confirm((p.combo?'건조기는 일체형으로 대체됩니다. ':'')+'표시된 품목과 예산을 확인하셨나요? 기존 견적을 참고가로 교체합니다.'))return;
+   newDeal(pick.rows.map(x=>({k:x.k,v:x.m})));
+   capField.value=p.cap?String(p.cap):'';occasion.value=p.visit;
+   items.forEach((row,i)=>{
+     row.fields.sale.value=String(pick.rows[i].cost);row.origin=price(row.v)[2];
+     row.fitGuard={kind:row.kind.value,allowed:new Set(pools[i].valid.map(x=>x.m))};
+   });
+   dealDirty=true;refreshDeal();jumpSales(items.length>1&&p.cap?tier620:dealTotal);
+ }),button('견적 사진 대조 열기',()=>open615(dual635,own635.text)));
+}
+brief635.append(story635,button('구매 조건 분석',run635),button('예시로 체험',()=>{story635.value=example635;run635()}),button('입력 지우기',()=>{story635.value='';story635.oninput();story635.focus()}),result635);
+route625.after(brief635);
+hub615.append(button('한 문장 상담',()=>open615(brief635,story635)));
+
 // deal-init
 if(dealOnly){
  startDeal(requestedModel?[{k:requestedKind,v:requestedModel}]:[{k:dealKinds[0]}]);
@@ -12364,6 +12761,7 @@ function renderHealth(message='',focusId=''){
    if(!x.removed){
      line(x.cat+' · '+productStatus(x.name)+(x.check.verify?' · 세부 모델 확인 필요':''));
      line(x.trust.label);line(reviewLabel(x.m));
+     if(x.name.includes('퀀텀6'))sourceLink(card,'https://price.enuri.com/catalog/136792345','칩셋 대조 · 에누리');
      if(x.rec)sourceLink(card,x.rec[0],'제조사 원문 보기');
      else if(x.brand==='삼성')sourceLink(card,'https://www.samsungsvc.co.kr/download?code='+encodeURIComponent(x.name.split(' ').at(-1)),'삼성전자서비스에서 전체 코드 재검색');
      if(x.pending.length)line('추가 확인 · '+x.pending.join(', '));
