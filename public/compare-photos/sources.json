@@ -478,5 +478,35 @@
     "file": "T30ProOmni.jpg",
     "source": "https://www.ecovacs.com/sg/deebot-robotic-vacuum-cleaner/deebot-t30-pro-omni-black",
     "url": "https://site-static.ecovacs.com/upload/sg/image/product/2024/04/25/085915_2762-DEBBOT-T30-PRO-OMNI-Black-1280x1280.jpg"
+  },
+  "OLED65C6": {
+    "file": "OLED65C6.webp",
+    "source": "https://www.lge.co.kr/product/tvs/oled65c6sna-stand",
+    "url": "https://www.lge.co.kr/kr/images/tvs/md10770863/gallery/medium01.jpg"
+  },
+  "NT960UJH": {
+    "file": "NT960UJH.png",
+    "source": "https://www.samsung.com/sec/galaxybook/galaxy-book6-series/buy/?modelCode=NT960UJH-XD72Y",
+    "url": "https://images.samsung.com/kdp/goods/2026/01/06/0ec656da-a308-401e-b068-9b2d615ef615.png"
+  },
+  "NT960XJG": {
+    "file": "NT960XJG.png",
+    "source": "https://www.samsung.com/sec/support/model/NT960XJG-KD72S/",
+    "url": "https://images.samsung.com/kdp/goods/2026/01/16/6239451c-72c8-4929-b87b-618c0f945708.png"
+  },
+  "NT940XJG": {
+    "file": "NT940XJG.png",
+    "source": "https://www.samsung.com/sec/support/model/NT940XJG-KD72S/",
+    "url": "https://images.samsung.com/kdp/goods/2026/01/20/3ca196ec-b617-4d85-a618-6822be374ee1.png"
+  },
+  "NT760VJG": {
+    "file": "NT760VJG.png",
+    "source": "https://www.samsung.com/sec/galaxybook/galaxy-book6-series/buy/?modelCode=NT760VJG-KD72G",
+    "url": "https://images.samsung.com/kdp/goods/2026/03/05/443f6ae6-0496-4f4a-b07e-562dafbf9bb5.png"
+  },
+  "16T95TP": {
+    "file": "16T95TP.webp",
+    "source": "https://www.lge.co.kr/product/notebook/16t95tp-kd7bk",
+    "url": "https://www.lge.co.kr/kr/images/notebook/md10740837/gallery/medium03.jpg"
   }
 }

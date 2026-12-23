@@ -2057,6 +2057,18 @@ function resetUrlTabInputs() {
     assertTrue(!!quote(), '경쟁사 가격 보류');
     set('other-sale', 3000000);
     assertTrue(root.textContent.includes('220,000원') && !quote().includes('경쟁사'), '경쟁사 차액은 상담에만 표시');
+    set('trade', 200000); set('trade-state', 'included');
+    assertTrue(quote().includes('2,700,000원') && !quote().includes('2,500,000원'), '할인에 포함된 보상 중복 방지');
+    set('trade-state', 'later');
+    assertTrue(quote().includes('2,780,000원') && quote().includes('2,500,000원'), '별도 보상은 결제 후 반영');
+    set('trade', 210000);
+    assertEq(root.querySelector('[data-deal="trade-state"]').value, '', '보상액 수정 시 재확인');
+    set('trade', '');
+    set('rival-mode', 'lines'); set('rival-item-0', 1900000);
+    assertTrue(!root.querySelector('.compare585'), '부분 견적 비교 방지');
+    set('rival-item-1', 1100000);
+    assertTrue(!!root.querySelector('.compare585') && root.querySelector('[data-deal="other-sale"]').readOnly, '제품별 합계 자동 계산');
+    set('rival-mode', ''); set('other-sale', 3000000);
     set('plan-monthly', 250000); set('plan-months', 12);
     assertTrue(quote().includes('3,000,000원'), '할부 총액');
     const coach = root.querySelector('#deal-coach');

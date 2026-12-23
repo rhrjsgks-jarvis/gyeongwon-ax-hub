@@ -990,6 +990,15 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
  #showcase .show-bar button{flex:1}
 }
 </style>
+<style>
+#deal .compare585{width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0;font-size:13.5px;color:#0B1220;font-variant-numeric:tabular-nums}
+#deal .compare585 :is(td,th){position:static;text-align:right;overflow-wrap:anywhere;white-space:normal;padding:9px 4px;border-bottom:1px solid #d7e2f4;background:white}
+#deal .compare585 th:first-child{text-align:left;width:28%}
+#deal .compare585 tr:is(:first-child,:last-child)>*{background:#edf4ff;color:#1428a0;font-weight:700}
+#deal .plan585{padding:12px 0;border-top:1px solid #d7e2f4;line-height:1.6;overflow-wrap:anywhere}
+#deal .plan585 strong{display:block;color:#1428a0}
+#deal .image585{max-width:100%;height:auto;display:block;margin:12px auto}
+</style>
 </head>
 <body>
 <section id="deal" hidden aria-label="실구매가 계산">
@@ -3542,14 +3551,14 @@ const launchPrices = {
   "다나와 출시가 (스탠드)"
  ],
  "비스포크 AI 스팀 울트라 자동급배수 (VR90F01SAG)": [
-  2040000,
-  "https://prod.danawa.com/info/?pcode=108367196",
-  "다나와 출시가 (단품)"
+   2040000,
+   "https://prod.danawa.com/info/?pcode=108367196",
+   "다나와 출시가 (단품) · 다나와 등록월 2026.03"
  ],
  "비스포크 AI 스팀 플러스 자동급배수 (VR80F01ADH)": [
-  1760000,
-  "https://prod.danawa.com/info/?pcode=106758179",
-  "다나와 출시가 (단품)"
+   1760000,
+   "https://prod.danawa.com/info/?pcode=106758179",
+   "다나와 출시가 (단품) · 다나와 등록월 2026.03"
  ],
  "비스포크 AI 스팀 플러스 (VR80F01ADG, 프리스탠딩)": [
   1760000,
@@ -3802,29 +3811,29 @@ const launchPrices = {
   "드리미 출시 정상가"
  ],
  "Galaxy Book6 Pro (16인치) NT960XJG": [
-  4190000,
-  "https://prod.danawa.com/info/?pcode=104224361",
-  "다나와 출시가 · NT960XJG-KD72S (32GB / 1TB)"
+   4190000,
+   "https://prod.danawa.com/info/?pcode=104224361",
+   "다나와 출시가 · NT960XJG-KD72S (32GB / 1TB) · 다나와 등록월 2026.01"
  ],
  "Galaxy Book6 (16인치) NT760VJG": [
-  3190000,
-  "https://prod.danawa.com/info/?pcode=109679627",
-  "다나와 출시가 · NT760VJG-KD72G (32GB / 1TB)"
+   3190000,
+   "https://prod.danawa.com/info/?pcode=109679627",
+   "다나와 출시가 · NT760VJG-KD72G (32GB / 1TB) · 다나와 등록월 2026.04"
  ],
  "LG 그램 Pro 360 AI 2026 (16인치) 16T95TP": [
-  3340000,
-  "https://prod.danawa.com/info/?pcode=103415702",
-  "다나와 출시가 · 16T95TP-KD7BK (32GB / 1TB)"
+   3340000,
+   "https://prod.danawa.com/info/?pcode=103415702",
+   "다나와 출시가 · 16T95TP-KD7BK (32GB / 1TB) · 다나와 등록월 2026.01"
  ],
  "Galaxy Book6 Ultra (16인치) NT960UJH": [
-  5830000,
-  "https://prod.danawa.com/info/?pcode=104224253",
-  "다나와 출시가 · NT960UJH-XD72Y (32GB / 1TB)"
+   5830000,
+   "https://prod.danawa.com/info/?pcode=104224253",
+   "다나와 출시가 · NT960UJH-XD72Y (32GB / 1TB) · 다나와 등록월 2026.01"
  ],
  "Galaxy Book6 Pro (14인치) NT940XJG": [
-  4040000,
-  "https://prod.danawa.com/info/?pcode=104224448",
-  "다나와 출시가 · NT940XJG-KD72S (32GB / 1TB)"
+   4040000,
+   "https://prod.danawa.com/info/?pcode=104224448",
+   "다나와 출시가 · NT940XJG-KD72S (32GB / 1TB) · 다나와 등록월 2026.01"
  ],
  "Galaxy Book5 Pro 360 (16인치) NT960QHA-KC71G": [
   2576000,
@@ -6579,6 +6588,14 @@ Object.assign(photoFiles,{
   "T90 Pro Omni": "T90ProOmni.png",
   "T30 PRO OMNI": "T30ProOmni.jpg"
 });
+Object.assign(photoFiles,{
+  "OLED65C6": "OLED65C6.webp",
+  "NT960UJH": "NT960UJH.png",
+  "NT960XJG": "NT960XJG.png",
+  "NT940XJG": "NT940XJG.png",
+  "NT760VJG": "NT760VJG.png",
+  "16T95TP": "16T95TP.webp"
+});
 function exactPhoto(m){
  if(!m||m.custom)return '';
  const code=manufacturerRecords[m.name]?.[1];
@@ -7081,6 +7098,57 @@ const familySources={
     ]
   ]
 };
+Object.assign(familySources,{
+  "Galaxy Book6 Ultra (16인치) NT960UJH": [
+    "https://www.samsung.com/sec/galaxybook/galaxy-book6-series/buy/?modelCode=NT960UJH-XD72Y",
+    "NT960UJH",
+    [
+      "NT960UJH-XD72Y",
+      "40.6cm · Ultra 7 · 1TB"
+    ]
+  ],
+  "Galaxy Book6 Pro (16인치) NT960XJG": [
+    "https://www.samsung.com/sec/support/model/NT960XJG-KD72S/",
+    "NT960XJG",
+    [
+      "NT960XJG-KD72S",
+      "40.6cm · Ultra X7 · 32GB / 1TB"
+    ]
+  ],
+  "Galaxy Book6 Pro (14인치) NT940XJG": [
+    "https://www.samsung.com/sec/support/model/NT940XJG-KD72S/",
+    "NT940XJG",
+    [
+      "NT940XJG-KD72S",
+      "35.6cm · Ultra X7 · 32GB / 1TB"
+    ]
+  ],
+  "Galaxy Book6 (16인치) NT760VJG": [
+    "https://www.samsung.com/sec/galaxybook/galaxy-book6-series/buy/?modelCode=NT760VJG-KD72G",
+    "NT760VJG",
+    [
+      "NT760VJG-KD72G",
+      "40.6cm · Ultra 7 · 1TB"
+    ]
+  ],
+  "LG 그램 Pro 360 AI 2026 (16인치) 16T95TP": [
+    "https://www.lge.co.kr/product/notebook/16t95tp-kd7bk",
+    "16T95TP",
+    [
+      "16T95TP-KD7BK",
+      "Core Ultra 7 255H · 약 1,399g · 1TB"
+    ]
+  ]
+});
+Object.assign(regionalSources,{
+  "드리미 X60 Master": [
+    "https://ru.dreametech.com/product/robot-pylesos-x60-master/",
+    "X60 Master",
+    [
+      "러시아 · X60 Master 모델명 확인"
+    ]
+  ]
+});
 Object.assign(manufacturerRecords,regionalSources,familySources);
 
 const reviewedFields={
@@ -7096,7 +7164,7 @@ function reviewLabel(m){
  const checkedPower=!m.custom&&lgPowerChecks[manufacturerRecords[m.name]?.[1]];
  if(checkedPower)return '공식 대조 2026.12.22 · 월 소비전력 '+checkedPower+'kWh';
  const rec=!m.custom&&manufacturerRecords[m.name];
- if(rec&&familySources[m.name])return '대표 모델 예시 · '+rec[2][0]+' · 전체 코드와 구성을 확인하세요.';
+ if(rec&&familySources[m.name])return '대표 모델 예시 · '+rec[2].join(' / ')+' · 전체 코드와 구성을 확인하세요.';
  if(rec&&regionalSources[m.name])return '해외 제조사 자료 · '+rec[2][0]+' · 국내 구성과 시험 조건 재확인';
  if(rec&&decemberModels[m.name])return '공식 대조 2026.12.22 · '+rec[2].join(' / ');
  if(rec&&rec[1]==='N95TWU·N95THU')return '공식 대조 2026.12.21 · 사진은 N95TWU 기준 · '+rec[2].join(' / ');
@@ -10353,7 +10421,11 @@ function saleFields(parent,prefix){
  const card=numberField(grid,prefix+'card','카드 청구 할인');
  const earned=numberField(grid,prefix+'earned','적립 예정 포인트 (P)');
  parent.append(grid);
- return {sale,discount,used,fee,card,earned};
+ const trade=numberField(grid,prefix+'trade','반납 보상금','선택');
+ const status=selectField(grid,prefix+'trade-state','보상 반영 방식',[['','미확정 · 제외'],['included','이미 할인에 포함'],['later','반납 후 별도 지급 확정']]);
+ status.onchange=()=>{status.dispatchEvent(new Event('input',{bubbles:true}))};
+ trade.addEventListener('input',()=>status.value='');
+ return {sale,discount,used,fee,card,earned,trade,status};
 }
 function calculateSale(inputs,title){
  const sale=readCash(inputs.sale,true),discount=readCash(inputs.discount),used=readCash(inputs.used);
@@ -10361,7 +10433,11 @@ function calculateSale(inputs,title){
  if(used+discount>sale)throw Error(title+' · 즉시 할인과 사용 포인트가 판매가를 넘습니다.');
  const pay=sale-discount-used+fee;
  if(card>pay)throw Error(title+' · 카드 청구 할인이 결제액을 넘습니다.');
- return {title,sale,discount,used,fee,card,earned,pay,net:pay-card};
+ const stated=readCash(inputs.trade),mode=inputs.status.value;
+ if(mode&&!stated)throw Error(title+' · 보상금 액수를 입력하거나 미확정을 선택하세요.');
+ const trade=mode==='later'?stated:0;
+ if(trade>pay-card)throw Error(title+' · 별도 지급 보상금이 청구 할인 후 금액보다 큽니다.');
+ return {title,sale,discount,used,fee,card,earned,pay,net:pay-card,trade,stated,mode,burden:pay-card-trade};
 }
 const dealKinds=Object.keys(DB).filter(k=>available(k).length);
 const dealLines=byDeal('lines'),dealTotal=byDeal('total'),dealMore=byDeal('more'),dealExport=byDeal('export');
@@ -10424,15 +10500,18 @@ function refreshDeal(){
  dealMore.replaceChildren();dealExport.replaceChildren();
  invoiceJump.disabled=true;renderCoach();
  try{
+   syncPackage585();
    const sales=items.map((row,i)=>{
      const data=calculateSale(row.fields,(i+1)+'번 제품');
      return {...data,title:row.v.name,origin:row.origin};
    });
    const totals={};
-   for(const key of ['sale','discount','used','fee','pay','card','net','earned'])totals[key]=sales.reduce((sum,x)=>sum+x[key],0);
+   for(const key of ['sale','discount','used','fee','pay','card','net','earned','trade'])totals[key]=sales.reduce((sum,x)=>sum+x[key],0);
    const reduction=items.length>1?readCash(packDiscount):0;
    if(reduction>totals.sale-totals.discount-totals.used||reduction>totals.net)throw Error('패키지 할인이 남은 제품 금액 또는 청구 할인 후 부담액보다 큽니다.');
    totals.pay-=reduction;totals.net-=reduction;totals.reduction=reduction;
+   totals.burden=totals.net-totals.trade;
+   if(totals.burden<0)throw Error('별도 보상금과 묶음 할인의 합이 남은 금액을 넘습니다.');
 // deal-package
    dealTotal.append(make('strong',money(totals.pay)));
    balanceRow(dealTotal,'판매가 합계',money(totals.sale));
@@ -10442,15 +10521,29 @@ function refreshDeal(){
    balanceRow(dealTotal,'설치·추가 비용','＋ '+money(totals.fee));
    balanceRow(dealTotal,'카드 청구 할인','− '+money(totals.card));
    balanceRow(dealTotal,'청구 할인 후 부담액',money(totals.net));
+   if(sales.some(s=>s.stated)){
+     balanceRow(dealTotal,'반납 후 별도 지급 확정',money(totals.trade));
+     balanceRow(dealTotal,'보상 반영 후 부담액',money(totals.burden));
+     dealTotal.append(make('small','반납 후 별도 지급 확정액만 한 번 차감합니다. 미확정·이미 포함 금액은 제외하며 오늘 결제액은 달라지지 않습니다.'));
+   }
    balanceRow(dealTotal,'적립 예정',totals.earned.toLocaleString('ko-KR')+'P');
    dealTotal.append(make('small','적립 예정 포인트는 결제액에서 빼지 않습니다. 카드 혜택은 적용 조건을 확인하세요.'));
+   if(items.length>1){
+     const packageInfo=sectionResult('동시 구매 혜택');
+     balanceRow(packageInfo,'품목별 결제액 합계',money(totals.pay+reduction));
+     balanceRow(packageInfo,'묶음 추가 할인',money(reduction));
+     balanceRow(packageInfo,'오늘 결제액',money(totals.pay));
+     packageInfo.append(make('small','구성 변경 시 묶음 할인은 초기화됩니다. 단품에 반영한 할인은 중복 입력하지 마세요.'));
+   }
    let other=null;
-   if(rivalPick.value&&!Object.values(otherFields).some(x=>x.value.trim()))dealTotal.append(make('small','경쟁사 가격 미입력 · 비교 보류'));
+   if(itemized585()&&!otherFields.sale.value)dealTotal.append(make('small','경쟁사 품목별 판매가를 모두 입력하면 합산합니다. 현재 비교 보류'));
+   else if(rivalPick.value&&!Object.values(otherFields).some(x=>x.value.trim()))dealTotal.append(make('small','경쟁사 가격 미입력 · 비교 보류'));
    else if(rivalPick.value){
      other=calculateSale(otherFields,'경쟁사');
      other.title=rivalPick.value;
      const panel=sectionResult('경쟁사와 비교');
      panel.append(make('p',other.title));
+     comparison585(panel,totals,other);
      balanceRow(panel,'경쟁사 결제액',money(other.pay));
      balanceRow(panel,'경쟁사 청구 할인 후',money(other.net));
      balanceRow(panel,'삼성 결제액 차이',difference(totals.pay-other.pay));
@@ -10474,9 +10567,25 @@ const budget=readCash(capField);
      balanceRow(dealTotal,'결제 예산',gap===0?'예산과 동일':money(Math.abs(gap))+(gap<0?' 초과':' 여유'));
    }
    alternatives(sales,totals,budget);
-customerDeal(sales,totals,plans);
+   budgetChoices585(sales,totals,budget);
+customerDeal(sales,totals,plans,other);
 invoiceJump.disabled=false;
 renderCoach({sales,totals,budget,other});
+if(other){
+ const confirmed=otherCheck.value==='yes'&&items.every(x=>x.origin==='직접 입력');
+ const gap=totals.burden-other.burden;
+ const decision=make('div','','plan585');
+ decision.append(make('strong','계약 전 최종 확인'));
+ const text=!confirmed?'동일 구성, 설치비, 카드와 반납 조건을 먼저 확인해 주세요.':
+ totals.used!==other.used?'사용 포인트가 다릅니다. 보유 포인트 사용 전 금액도 함께 살펴보실까요?':
+ gap>0?'입력 조건에서 삼성의 최종 부담액이 '+money(gap)+' 더 높습니다. 필요한 기능을 유지하는 대안도 보시겠어요?':
+ gap<0?'입력 조건에서 삼성의 최종 부담액이 '+money(-gap)+' 더 낮습니다. 적용 조건과 설치 날짜까지 확인할까요?':'최종 부담액이 같습니다. 설치 일정과 필요한 기능을 비교할까요?';
+ decision.append(make('p',text),button(confirmed?'견적 이미지 검토':'비교 조건 확인',()=>{
+   if(confirmed)jumpSales(dealExport);
+   else{competitor.open=true;otherCheck.focus()}
+ }));
+ actions.append(decision);
+}
 const advice=budget&&totals.pay>budget?'예산 초과 · 교체 후보 확인':other&&!otherCheck.value?'경쟁사 견적 조건 확인':items.some(x=>x.origin!=='직접 입력')?'참고가 사용 중 · 판매가 확인':'고객용 견적서 검토';
 const nextStep=button(advice+' →',()=>{
  if(budget&&totals.pay>budget)jumpSales(dealMore.lastElementChild||dealMore);
@@ -10522,14 +10631,33 @@ byDeal('return').onclick=()=>{
 };
 deal.addEventListener('input',e=>{
  if(dealLines.contains(e.target)||packDiscount===e.target){webCheck.value='';otherCheck.value=''}
- if(!e.target.matches('input')||dealMore.contains(e.target))return;
+ if(!e.target.matches('input,select[data-deal$="trade-state"]')||dealMore.contains(e.target))return;
  dealDirty=true;refreshDeal();
 });
 const opts=byDeal('options');
 const competitor=disclosure(opts,'경쟁사 구매조건 비교');
 competitor.append(make('p','같은 구성의 견적을 입력하세요. 여러 품목은 경쟁사 전체 합계로 비교합니다.'));
 const rivalPick=selectField(competitor,'rival','비교 대상',[]);
+const quoteMode=selectField(competitor,'rival-mode','경쟁사 판매가 입력',[['','전체 합계'],['lines','품목별로 합산']]);
+const rivalRows=make('div','','deal-fields');competitor.append(rivalRows);
 const otherFields=saleFields(competitor,'other-');
+quoteMode.onchange=()=>{
+ otherCheck.value='';clearFields(otherFields);dealDirty=true;refreshDeal();
+};
+function itemized585(){return !!rivalPick.value&&items.length>1&&quoteMode.value==='lines'}
+function syncPackage585(){
+ const active=itemized585();
+ quoteMode.parentNode.hidden=!rivalPick.value||items.length<2;
+ rivalRows.hidden=!active;
+ for(const input of rivalRows.querySelectorAll('input'))input.disabled=!active;
+ otherFields.sale.readOnly=active;
+ if(!active)return;
+ const values=Array.from(rivalRows.querySelectorAll('input'));
+ otherFields.sale.value='';
+ if(values.some(x=>!x.value.trim()))return;
+ const total=values.reduce((a,input)=>a+readCash(input,true),0);
+ otherFields.sale.value=total.toLocaleString('ko-KR');
+}
 function clearFields(fields){Object.values(fields).forEach(x=>x.value='')}
 function refreshRivals(){
  const base=[new Option('비교 안 함','')];
@@ -10544,10 +10672,12 @@ function refreshRivals(){
    }
  }
  base.push(new Option('경쟁사 견적 총액 직접 비교','경쟁사 견적'));
+ quoteMode.value='';rivalRows.replaceChildren();
+ items.forEach((x,i)=>numberField(rivalRows,'rival-item-'+i,(i+1)+'번 '+x.kind.value+' 할인 전 판매가','필수'));
  rivalPick.replaceChildren(...base);
  clearFields(otherFields);
 }
-rivalPick.onchange=()=>{otherCheck.value='';clearFields(otherFields);dealDirty=true;refreshDeal()};
+rivalPick.onchange=()=>{quoteMode.value='';rivalRows.querySelectorAll('input').forEach(x=>x.value='');otherCheck.value='';clearFields(otherFields);dealDirty=true;refreshDeal()};
 function setRivalActive(){
  for(const x of Object.values(otherFields))x.disabled=!rivalPick.value;
 }
@@ -10563,6 +10693,33 @@ const terms=['할부','구독'].map((title,index)=>{
  const id=index?'sub-':'plan-';
  return {title,fields:{monthly:numberField(grid,id+'monthly','월 납부액','선택'),months:numberField(grid,id+'months','기간 (개월)','선택'),upfront:numberField(grid,id+'upfront','선납금'),extra:numberField(grid,id+'extra','별도 비용 합계')}};
 });
+function comparison585(panel,a,b){
+ const table=make('table','','compare585');
+ const add=(label,left,right,header=false)=>{
+   const row=table.insertRow();
+   for(const [i,value] of [label,left,right].entries()){
+     const cell=make(header||!i?'th':'td',value);
+     if(header||!i)cell.scope=header?'col':'row';
+     row.append(cell);
+   }
+ };
+ add('항목 · 원','삼성','경쟁사',true);
+ for(const [key,label] of [['sale','판매가'],['discount','즉시 할인'],['reduction','묶음 할인'],['used','사용 포인트'],['fee','설치·추가비'],['pay','결제액'],['card','청구 할인'],['net','청구 후']]){
+   if(key==='reduction'&&!a.reduction)continue;
+   add(label,a[key].toLocaleString('ko-KR'),key==='reduction'?'즉시 할인에 합산':b[key].toLocaleString('ko-KR'));
+ }
+ if(a.trade||b.trade){
+   add('별도 보상',a.trade.toLocaleString('ko-KR'),b.trade.toLocaleString('ko-KR'));
+   add('보상 후 부담',a.burden.toLocaleString('ko-KR'),b.burden.toLocaleString('ko-KR'));
+ }
+ panel.append(table);
+ if(a.trade||b.trade){
+   balanceRow(panel,'삼성 보상 후 부담액 차이',difference(a.burden-b.burden));
+   panel.append(make('small','반납 기기와 별도 보상 지급 시점을 확인하세요. 적립 예정 포인트는 제외됩니다.'));
+ }
+ if(a.used!==b.used)balanceRow(panel,'사용 포인트 차감 전 삼성 결제액 차이',difference((a.pay+a.used)-(b.pay+b.used)));
+ panel.append(make('small',otherCheck.value&&items.every(x=>x.origin==='직접 입력')?'입력한 판매 조건 기준 · 계약 전 적용 여부를 다시 확인하세요.':'비교 조건 확인 전 · 금액 차이만 참고하세요.'));
+}
 function paymentPlans(){
  const results=[];
  for(const {title,fields} of terms){
@@ -10647,7 +10804,84 @@ function alternatives(sales,totals,budget){
  panel.append(make('small','개별 교체 시나리오입니다. 설치 규격과 구매 혜택을 다시 확인하세요.'));
  for(const pick of picks.slice(0,3))compareReplacement(panel,pick.i,sales,totals,pick.k,pick.next,pick.why,budget);
 }
-function customerDeal(sales,totals,plans){
+function budgetChoices585(sales,totals,budget){
+ if(!budget||items.length!==1)return;
+ const row=items[0],k=row.kind.value,selected=row.v,guard=row.fitGuard;
+ const pool=available(k).filter(m=>m!==selected&&(!guard||(guard.kind===k&&guard.allowed.has(m)))&&modelType(k,m)===modelType(k,selected)&&!matchDistance(k,m,selected,'spec').packageMismatch)
+   .map(m=>({m,cost:amount(m)+sales[0].fee})).filter(x=>x.cost<=budget);
+ if(totals.pay<=budget)pool.push({m:selected,cost:totals.pay});
+ pool.sort((a,b)=>a.cost-b.cost);
+ const host=sectionResult('예산 안에서 비교하기');
+ host.append(make('small','현재 견적은 오늘 결제액, 대안은 등록 참고가와 기존 설치비 합계입니다. 할인·반납 보상은 대안에 이월하지 않습니다.'));
+ if(!pool.length){host.append(make('p','같은 유형의 예산 내 후보가 없습니다.'));return}
+ const best=pool.find(x=>x.m===selected)||[...pool].sort((a,b)=>matchDistance(k,selected,a.m,'spec').distance-matchDistance(k,selected,b.m,'spec').distance)[0];
+ const used=new Set();
+ for(const [label,x] of [['추천',best],['가성비',pool.find(v=>v.cost<best.cost)],['프리미엄',pool.find(v=>v.m.grade==='P'&&v.cost>best.cost)]]){
+   if(!x||used.has(x.m))continue;
+   used.add(x.m);
+   const card=make('div','','plan585');
+   card.append(make('strong',label+' · '+money(x.cost)),make('p',x.m.name),make('small',x.m===selected?'현재 견적 · '+sales[0].origin:price(x.m)[2]+' · '+explainGap(k,selected,x.m)));
+   if(x.m!==selected)card.append(button('이 제품의 새 조건 입력',()=>{
+     if(!confirm('현재 견적과 비교 조건을 초기화하고 이 모델의 새 판매가를 입력할까요?'))return;
+     row.model.value=x.m.name;row.model.dispatchEvent(new Event('change'));row.fields.sale.focus();
+   }));
+   host.append(card);
+ }
+ host.append(make('small','같은 유형에서 예산에 맞는 서로 다른 후보만 표시합니다.'));
+}
+function quoteImage585(host,sales,t,other){
+ const include=other&&otherCheck.value==='yes'&&items.every(x=>x.origin==='직접 입력');
+ const imageBox=make('div');
+ const preview=button(include?'양사 견적 이미지 미리보기':'삼성 견적 이미지 미리보기',()=>{
+   imageBox.replaceChildren();
+   const canvas=make('canvas','','image585'),ctx=canvas.getContext('2d');
+   if(!ctx){imageBox.append(make('p','이미지 생성이 지원되지 않습니다. 견적서 저장을 이용하세요.'));return}
+   const lines=[];
+   const row=(label,left='',right='',type='normal')=>lines.push({label,left,right,type});
+   const wrap=(txt)=>{
+     ctx.font='25px Pretendard, sans-serif';
+     let value='';
+     for(const c of txt){
+       if(ctx.measureText(value+c).width>940){row(value);value=''}
+       value+=c;
+     }
+     if(value)row(value);
+   };
+   row('삼성 제품 구성','','','title');
+   sales.forEach((s,i)=>{wrap((i+1)+'. '+s.title);row(s.origin,'',money(s.pay),'sub')});
+   if(include){row('비교 대상','','','title');wrap(other.title)}
+   row('구매 조건',include?'삼성':'',include?'경쟁사':'삼성','title');
+   const financial=(label,key,type='normal')=>row(label,include?money(t[key]):'',money(include?other[key]:t[key]),type);
+   financial('판매가','sale');financial('즉시 할인','discount');
+   if(t.reduction)row('묶음 할인',include?money(t.reduction):'',include?'즉시 할인에 합산':money(t.reduction));
+   financial('사용 포인트 환산','used');financial('설치·추가비','fee');financial('오늘 결제액','pay','accent');
+   financial('카드 청구 할인','card');financial('청구 할인 후','net','accent');
+   if(t.trade||include&&other.trade){financial('반납 후 별도 보상','trade');financial('보상 후 부담액','burden','accent')}
+   row('적립 예정 포인트',include?t.earned.toLocaleString('ko-KR')+'P':'',(include?other:t).earned.toLocaleString('ko-KR')+'P');
+   canvas.width=1080;canvas.height=350+lines.length*64;
+   ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.fillStyle='#1428a0';ctx.fillRect(0,0,1080,146);
+   ctx.fillStyle='white';ctx.font='bold 42px Pretendard, sans-serif';ctx.fillText(include?'구매 조건 비교':'삼성 제품 견적',52,66);
+   ctx.font='24px Pretendard, sans-serif';ctx.fillText(new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})+'   /   상담 시 입력한 금액 기준',52,112);
+   let y=172;
+   for(const line of lines){
+     const accent=line.type==='accent',title=line.type==='title';
+     ctx.fillStyle=accent?'#edf4ff':title?'#f0f8f6':'white';ctx.fillRect(36,y,1008,62);
+     ctx.fillStyle=accent?'#1428a0':title?'#136959':'#0B1220';
+     ctx.font=accent||title?'bold 28px Pretendard, sans-serif':'25px Pretendard, sans-serif';
+     ctx.textAlign='left';ctx.fillText(line.label,54,y+40,line.left?360:line.right?620:968);
+     ctx.textAlign='right';ctx.fillText(line.left,710,y+40,285);ctx.fillText(line.right,1026,y+40,300);y+=64;
+   }
+   ctx.textAlign='left';ctx.fillStyle='#374151';ctx.font='23px Pretendard, sans-serif';
+   ctx.fillText('적립 예정 포인트는 차감하지 않습니다. 반납 후 별도 지급 확정액만 반영했습니다.',52,y+60,968);
+   ctx.fillText('카드 실적, 반납 검수, 설치비와 적용 기간은 계약 전에 확인해 주세요.',52,y+104,968);
+   canvas.setAttribute('aria-label','구매 조건 이미지 미리보기');
+   const save=button('PNG 저장',()=>{const a=make('a');a.download='구매조건-'+(include?'비교':'견적')+'.png';a.href=canvas.toDataURL('image/png');a.click()});
+   imageBox.append(canvas,save,button('미리보기 닫기',()=>{imageBox.replaceChildren();preview.focus()}));
+ });
+ host.append(preview,make('small',include?'양사 금액이 포함됩니다. 고객에게 보여주기 전 내용을 확인하세요.':'양사 판매가를 직접 입력하고 비교 조건을 확인하면 비교 이미지도 만들 수 있습니다.'),imageBox);
+}
+function customerDeal(sales,totals,plans,other){
  const host=make('section','','deal-block');
  const lines=['삼성 제품 구매조건 견적서',new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})];
  sales.forEach((s,i)=>{
@@ -10657,11 +10891,13 @@ function customerDeal(sales,totals,plans){
    if(s.fee)lines.push('설치·추가 비용 +'+money(s.fee));
    if(s.card)lines.push('카드 청구 할인 예정 '+money(s.card));
    if(s.earned)lines.push('적립 예정 '+s.earned.toLocaleString('ko-KR')+'P');
+   if(s.stated)lines.push('반납 보상금 '+money(s.stated)+(s.trade?' · 반납 후 별도 지급':s.mode==='included'?' · 할인에 포함, 추가 차감 없음':' · 미확정, 차감 제외'));
    lines.push('품목 결제액 '+money(s.pay));
  });
  lines.push('','판매가 합계 '+money(totals.sale));
  if(totals.reduction)lines.push('패키지 추가 할인 −'+money(totals.reduction));
  lines.push('예상 결제액 '+money(totals.pay),'카드 청구 할인 예정 '+money(totals.card),'청구 할인 후 부담액 '+money(totals.net),'적립 예정 '+totals.earned.toLocaleString('ko-KR')+'P (결제액 차감 제외)');
+ if(totals.trade)lines.push('반납 후 별도 보상 합계 '+money(totals.trade),'보상 반영 후 부담액 '+money(totals.burden));
  if(plans.length){
    lines.push('','구매 방식별 별도 조건');
    for(const t of plans)lines.push(t.title+' · 월 '+money(t.monthly)+' × '+t.months+'개월 + 선납금 '+money(t.upfront)+' + 별도 비용 '+money(t.extra)+' = 총 '+money(t.total));
@@ -10692,6 +10928,7 @@ function customerDeal(sales,totals,plans){
  const view=button('고객용 제안서 보기',()=>showOffer(items.map(x=>({k:x.kind.value,m:x.v})),{sales,totals,lines}));
  view.className='primary';
  host.querySelector('h2').after(view);
+ quoteImage585(host,sales,totals,other);
  dealExport.append(host);
 }
 const layouts=disclosure(opts,'자주 쓰는 구성');
@@ -10823,6 +11060,12 @@ function compareTalk(label,quote,totals,confirmed){
  balanceRow(voice,'상대 청구 할인 후',money(quote.net));
  balanceRow(voice,'당사 결제액 차이',difference(pay));
  balanceRow(voice,'당사 청구 할인 후 차이',difference(net));
+ if(quote.trade||totals.trade){
+   if(!confirmed||items.some(r=>r.origin!=='직접 입력'))voice.append(make('small','조건 확인 전 · 입력 금액만 비교합니다.'));
+   balanceRow(voice,'별도 반납 보상 후 부담액 차이',difference(totals.burden-quote.burden));
+   voice.append(make('p','반납 제품의 검수 기준과 보상 지급일, 카드 실적을 함께 확인해 드릴까요?','coach-voice'));
+   return;
+ }
  if(!confirmed||quote.used!==totals.used||items.some(r=>r.origin!=='직접 입력')){voice.append(make('p','단순 입력액 비교입니다. 실제 판매가를 직접 입력하고 사용 포인트와 비교 조건을 맞춰 주세요.'));return}
  const talk=pay*net<0?'카드 할인 적용 여부에 따라 유리한 쪽이 달라집니다. 실적과 한도를 충족하실 수 있을까요?':
  net>0?'청구 할인 후 저희 쪽이 '+money(net)+' 더 높습니다. 필요 없는 옵션을 빼거나 같은 용도의 다른 모델을 찾아드릴까요?':
@@ -11046,6 +11289,7 @@ function showOffer(products,invoice=null,focus=0){
    bill.append(make('p','예상 결제액'),make('strong',money(invoice.totals.pay)));
    if(invoice.totals.card)bill.append(make('p','청구 할인 적용 시 '+money(invoice.totals.net)));
    if(invoice.sales.some(x=>x.origin!=='직접 입력'))bill.append(make('p','등록 참고가가 포함된 예상 금액입니다.'));
+   if(invoice.totals.trade)bill.append(make('p','별도 반납 보상 후 '+money(invoice.totals.burden)));
    paper.insertBefore(bill,cards);
    paper.append(make('h3','세부 구매 조건'),make('div',invoice.lines.slice(2).join('\n').trim(),'show-invoice'));
  }
