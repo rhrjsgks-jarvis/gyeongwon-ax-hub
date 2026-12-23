@@ -463,5 +463,20 @@
     "file": "SM-A366NZKAKOO.png",
     "url": "https://images.samsung.com/kdp/goods/2025/05/27/581bd1d2-185d-44a6-9c3c-b3cf8907cd48.png",
     "source": "https://www.samsung.com/sec/smartphones/galaxy-a36-5g-a366/SM-A366NZKAKOO/"
+  },
+  "N95TWU·N95THU": {
+    "file": "N95TWU.webp",
+    "source": "https://www.lge.co.kr/product/vacuum-cleaners/n95twu",
+    "url": "https://www.lge.co.kr/kr/images/vacuum-cleaners/md10730839/gallery/medium12.jpg"
+  },
+  "T90 Pro Omni": {
+    "file": "T90ProOmni.png",
+    "source": "https://www.ecovacs.com/us/shop/deebot-robotic-vacuum-cleaner/deebot-t90-pro-omni",
+    "url": "https://site-static.ecovacs.com/upload/us/image/product/2026/02/28/054338_3895$deebot-t90-black-new-arrival-920x920-5.png"
+  },
+  "T30 PRO OMNI": {
+    "file": "T30ProOmni.jpg",
+    "source": "https://www.ecovacs.com/sg/deebot-robotic-vacuum-cleaner/deebot-t30-pro-omni-black",
+    "url": "https://site-static.ecovacs.com/upload/sg/image/product/2024/04/25/085915_2762-DEBBOT-T30-PRO-OMNI-Black-1280x1280.jpg"
   }
 }

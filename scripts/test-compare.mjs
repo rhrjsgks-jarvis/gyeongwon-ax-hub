@@ -2197,6 +2197,23 @@ function resetUrlTabInputs() {
     el('form').reset();
     console.log('[61] 한 줄 상담 검증');
   }
+  {
+    const el=id=>window.document.getElementById('fit-'+id);
+    const run=q=>{el('ask').value=q;el('now').click()};
+    el('form').reset();
+    run('네 식구 냉장고 최소 850리터 최대 900리터 폭 1미터 350만 원');
+    assertEq(el('form').elements.space.value,'1000','미터 단위 설치 폭');
+    assertEq(el('result').querySelectorAll('.pick575').length,2,'양쪽 용량 경계와 예산 적용');
+    assertTrue(el('result').querySelectorAll('.reasons575 li').length<=3,'선택 근거 최대 세 가지');
+    run('H876GBB031 350만원');
+    assertTrue(el('result').querySelector('.visual575').textContent.includes('H876GBB031'),'시각화의 비교 모델 고정');
+    run('냉장고 월 15만원');
+    assertTrue(!el('result').textContent&&el('parsed').textContent.includes('총예산'),'월 납부액을 총액에서 분리');
+    run('냉장고 900L 이상 850L 이하');
+    assertTrue(!el('result').textContent,'모순되는 용량 범위 차단');
+    el('form').reset();
+    console.log('[62] 복합 조건과 시각적 비교 검증');
+  }
   console.log('[21] 전체 추천 순서 · 제품 유형 · 출고가 처리 검사 완료');
   console.log(ok ? 'ALL PASS' : 'SOME FAILED');
   process.exit(ok ? 0 : 1);
