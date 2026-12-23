@@ -563,5 +563,20 @@
     "source": "https://kr.roborock.com/blogs/roborock-kr/comparison-of-roborock-s8-pro-ultra-and-s7-max-ultra",
     "url": "https://cdn.shopify.com/s/files/1/0332/8016/3885/files/rnb20230702_2_600x600.png?v=1690029518",
     "file": "S8-Pro-Ultra.jpg"
+  },
+  "V8 Slim Fluffy+": {
+    "source": "https://www.dyson.com.sg/dyson-v8-slim-fluffy-plus-outlet",
+    "url": "https://dyson-h.assetsadobe2.com/is/image/content/dam/dyson/leap-petite-global/dynamic-media/vacuums/sticks/v8-slim-fluffy/primary/285k_V8Slim_Fluffy_ProductImage.png?fmt=png-alpha&wid=560",
+    "file": "dyson47.png"
+  },
+  "V12 Detect Slim": {
+    "source": "https://www.dyson.co.kr/v12-detect-slim-yellow-nickel-hepa",
+    "url": "https://dyson-h.assetsadobe2.com/is/image/content/dam/dyson/leap-petite-global/markets/korea/products/floorcare/sticks/v12/V12Nickel-HEPA.png?fmt=png-alpha&wid=560",
+    "file": "dyson48.png"
+  },
+  "Gen5detect Complete": {
+    "source": "https://www.dyson.co.kr/dyson-gen5detect-blue-copper",
+    "url": "https://dyson-h.assetsadobe2.com/is/image/content/dam/dyson/leap-petite-global/dynamic-media/vacuums/sticks/418/primary/Primary_SV23_Direct_BlueCopper.png?fmt=png-alpha&wid=560",
+    "file": "dyson50.png"
   }
 }

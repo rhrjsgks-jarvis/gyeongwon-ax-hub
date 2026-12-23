@@ -2151,6 +2151,23 @@ function resetUrlTabInputs() {
     set('sale', 9000000);set('sale', 9000000,1);set('budget',15000000);
     action605('예산 대안 적용');
     assertTrue(quote().includes('9,000,000원') && !quote().includes('18,000,000원'),'유지 품목 실판매가 보존');
+    analyze605('모델명 | 수량 | 판매가 | 할인액 | 결제액\nS834MEE111 | 1 | 2,100,000 | 30,000 | 2,070,000\nT873MEE111 | 2 | 1,900,000 | 0 | 3,800,000');
+    assertEq(scan615(0).value,'2,100,000','판매가 열 식별');
+    assertEq(scan615(1).value,'','복수 수량 자동 반영 방지');
+    analyze605('S834MEE111\n판매가 2,200,000\nT873MEE111\n판매가 1,800,000');
+    assertEq(scan615(1).value,'1,800,000','다음 줄 판매가');
+    action605('확인한 품목을 패키지로 비교');
+    assertTrue(coach.textContent.includes('패키지 품목별 강점과 주의점'),'다품목 사양 안내');
+    set('channel','sms');
+    assertTrue(message().includes('참고가 포함')&&!message().includes('S834MEE111'),'문자 참고가 표시와 내부 문구 제외');
+    set('channel','chat');
+    assertTrue(message().includes('안녕하세요')&&!message().includes('경쟁사'),'카카오톡 초안');
+    set('budget',20000000);
+    const amounts625=Array.from(root.querySelectorAll('.cards620 strong'),el=>Number(el.textContent.replace(/\D/g,'')));
+    assertTrue(amounts625.length>=2&&amounts625.every((n,i)=>!i||n>amounts625[i-1]),'다른 가격대의 구성만 제안');
+    set('budget',1);
+    assertTrue(root.querySelector('.cards620').textContent.includes('초과'),'예산 초과 명시');
+
 
     const name = Array.from(root.querySelector('[data-deal="model"]').options).find(o => o.value.includes('RM70F90M1GD')).value;
     win.close();
