@@ -2113,6 +2113,30 @@ function resetUrlTabInputs() {
     assertTrue(root.querySelector('#deal-dock button:last-child').disabled, '새 견적에서 견적서 이동 잠금');
     set('sale', 1500000);
     assertTrue(!root.querySelector('#deal-dock button:last-child').disabled, '유효 금액 입력 후 견적 이동');
+    const action605 = label => [...root.querySelectorAll('button')].find(b=>b.textContent===label).click();
+    const analyze605 = text => {
+      root.querySelector('[aria-label="견적 내용 직접 입력"]').value=text;
+      action605('입력 내용 분석');
+    };
+    analyze605('S834MEE111\n판매가 2,400,000\n설치비 30,000\n즉시할인 80,000\n최종 합계 2,350,000');
+    assertTrue(root.textContent.includes('이 모델과 비교'), '등록 경쟁사 코드 추천');
+    for(const [value,target] of [[2400000,'0'],[30000,'3'],[80000,'1'],[2350000,'']]){
+      set('scan-value',value);
+      assertEq(root.querySelector('[data-deal="scan-target"]').value,target,'금액 후보 분류 '+value);
+    }
+    assertTrue(quote().includes('1,500,000원'),'견적 분석만으로 금액 변경 금지');
+    analyze605('S834MEE111X\n판매가 2000000\n설치비 2000000');
+    assertTrue(!root.textContent.includes('이 모델과 비교'),'유사 코드 자동 연결 방지');
+    assertEq(root.querySelector('[data-deal="scan-target"]').value,'','같은 금액 중복 분류 방지');
+    for(const key of ['small','family','pet','cook']){
+      set('environment',key);
+      assertTrue(root.textContent.includes('이 조합으로 새 견적'),'생활환경 '+key);
+    }
+    action605('임시 저장');set('draft-slot','2');set('sale',1300000);action605('임시 저장');
+    set('draft-slot','1');action605('견적 불러오기');
+    assertTrue(quote().includes('1,500,000원'),'저장 위치별 복원');
+    action605('임시 견적 삭제');set('draft-slot','2');action605('견적 불러오기');
+    assertTrue(quote().includes('1,300,000원'),'다른 저장 위치 유지');
     const name = Array.from(root.querySelector('[data-deal="model"]').options).find(o => o.value.includes('RM70F90M1GD')).value;
     win.close();
     for (const mode of ['checkout=1','desk=1&standalone=1&visit=입주','mode=db']) {

@@ -533,5 +533,25 @@
     "file": "X60-Master.png",
     "source": "https://ru.dreametech.com/product/robot-pylesos-x60-master/",
     "url": "https://admin.ru.dreametech.com/api/media/file/X60-Master-Black----.png?w=2048"
+  },
+  "75QNED85": {
+    "file": "75QNED85.webp",
+    "source": "https://www.lge.co.kr/product/tvs/75qned85aka-stand",
+    "url": "https://www.lge.co.kr/kr/images/tvs/md10543855/gallery/medium01.jpg"
+  },
+  "85U8Q": {
+    "source": "https://it.hisense.com/prodotti/tv/tv-miniled-uled/TV-SET-85U8Q-HSN/p/000000000020016168",
+    "url": "https://c.hgecdn.net/export/401072_1200x1200.webp",
+    "file": "85U8Q.webp"
+  },
+  "S8 MaxV Ultra": {
+    "source": "https://kr.roborock.com/pages/roborock-s8-maxv-ultra",
+    "url": "https://kr.roborock.com/cdn/shop/files/S8_MaxV_Ultra_White_ID.png?v=1751612815",
+    "file": "S8-MaxV-Ultra.png"
+  },
+  "S9 MaxV Ultra": {
+    "source": "https://kr.roborock.com/pages/roborock-s9-maxv-ultra",
+    "url": "https://kr.roborock.com/cdn/shop/files/S9_MaxV_Ultra_White_ID.png?v=1758799753",
+    "file": "S9-MaxV-Ultra.png"
   }
 }
