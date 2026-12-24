@@ -2183,6 +2183,14 @@ function resetUrlTabInputs() {
     assertTrue(dual.textContent.includes('같은 코드')&&!dual.querySelector('.sheet644'),'중복 페이지 합산 금지');
     own635.value='삼성스토어\nRM90H91B1W\n제품 판매가 3000000\n즉시할인 100000\n카드할인 200000\n월실적 300000\n캐시백 50000\n사은품가액 5000\n보상판매 10000';
     action605('사진 견적 분석');
+    action605('3안 다시 계산');
+    assertTrue(dual.querySelector('.grid661').textContent.includes('가성비형')&&dual.textContent.includes('묶음 가격 분석'),'경쟁 견적 패키지');
+    set('cap661',7000000);action605('3안 다시 계산');
+    assertEq(dual.querySelectorAll('.grid661 article').length,3,'서로 다른 세 가지 제안');
+    set('swap661-0-0','1');
+    assertTrue(dual.querySelector('.grid661').textContent.includes('교체 전'),'교체 내역 표시');
+    set('cap661',100);action605('3안 다시 계산');
+    assertTrue(dual.querySelector('.grid661').textContent.includes('초과'),'예산 부족 경고');
     const sheet=dual.querySelector('.sheet644').textContent;
     const target655=()=>dual.querySelector('.target650').textContent;
     assertTrue(target655().includes('추가 조정 필요액70,000원'),'오늘 결제 목표');
