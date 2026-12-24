@@ -2187,6 +2187,8 @@ function resetUrlTabInputs() {
     assertTrue(dual.querySelector('.grid661').textContent.includes('가성비형')&&dual.textContent.includes('묶음 가격 분석'),'경쟁 견적 패키지');
     set('cap661',7000000);action605('3안 다시 계산');
     assertEq(dual.querySelectorAll('.grid661 article').length,3,'서로 다른 세 가지 제안');
+    assertEq(dual.querySelectorAll('.invite669 input').length,4,'공개 후보 선택');
+    assertTrue(root.textContent.includes('현재 견적으로 함께 보기'),'매장 상담 진입');
     set('swap661-0-0','1');
     assertTrue(dual.querySelector('.grid661').textContent.includes('교체 전'),'교체 내역 표시');
     set('cap661',100);action605('3안 다시 계산');

@@ -1042,6 +1042,37 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
 #deal .pair635 input,#deal .pair635 textarea,#deal .pair635 img{width:100%;max-width:100%;box-sizing:border-box}
 #deal .pair635 img{max-height:280px;object-fit:contain}
 #deal .dual635{overflow-wrap:anywhere}
+dialog.room675{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;border:0;padding:0;background:#f4f6fa;color:#0b1220;overflow:auto;overscroll-behavior:contain;line-height:1.6;overflow-wrap:anywhere}
+.room675::backdrop{background:#f4f6fa}
+.room675 header{position:sticky;top:0;z-index:2;background:#1428a0;color:white;display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 4%}
+.room675>section{max-width:1120px;margin:auto;padding:20px 4% 100px}
+.room675 :is(button,select){box-sizing:border-box;font:inherit;cursor:pointer;color:#1428a0;background:white;border:1px solid #ccd9eb;border-radius:10px;min-height:44px;padding:9px 12px;max-width:100%}
+.room675 :is(button[aria-pressed=true],button.primary675){background:#1428a0;color:white}
+.room675 button:disabled{opacity:.5;cursor:default}
+.room675 :is(article,details){background:white;border-radius:14px;padding:16px;margin:12px 0;min-width:0}
+.room675 summary{cursor:pointer;font-weight:700}
+.room675 .strip675{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.room675 .plans675{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:16px 0}
+.room675 .plans675 button{text-align:left;padding:16px}
+.room675 .plans675 strong{display:block;font-size:clamp(20px,3vw,28px)}
+.room675 .plans675 small{color:inherit;display:block}
+.room675 meter{display:block;width:100%;height:16px;accent-color:#00a98f}
+.room675 .products675{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:10px}
+.room675 .products675 details{padding:8px 0}
+.room675 .matrix675>div{display:grid;gap:6px;border-bottom:1px solid #e6ebf4;padding:10px 0}
+.room675 .matrix675 strong{grid-column:1/-1;color:#1428a0}
+.room675 .matrix675 span{min-width:0;overflow-wrap:anywhere}
+.room675 .matrix675>div:first-child{background:#eef4ff;padding:10px;border-radius:10px}
+.room675 select{width:100%}
+.room675 img{display:block;object-fit:contain;width:100%;height:155px}
+.room675 .deal-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #edf1f6}
+.room675 .deal-row b{text-align:right}
+#deal .invite669{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px;background:#eef4ff;border-radius:14px}
+#deal .invite669 small{width:100%}
+#deal .invite669 label{display:flex;gap:6px;align-items:center}
+#deal .invite669 input{width:20px;height:20px}
+#deal .quick667{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:8px;margin:12px 0}
+#deal .quick667 button{background:#1428a0;color:white;min-height:48px}
 #deal .grid661{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:10px}
 #deal .grid661 article{min-width:0;overflow-wrap:anywhere}
 #deal .grid661 select{display:block;width:100%;margin:4px 0 12px}
@@ -12118,7 +12149,7 @@ function eventView613(){
 
 
 const hub615=make('section','','start615');
-hub615.append(make('strong','상담 시작'),make('small','견적 사진을 읽거나 고객 상황에 맞는 구성부터 선택하세요.'));
+hub615.append(make('strong','상담 시작'),make('small','사진이나 요청으로 제안받거나 현재 견적으로 고객과 함께 비교하세요.'));
 const launch615=make('div');
 const open615=(box,field)=>{box.open=true;jumpSales(box);field?.focus()};
 launch615.append(begin605,button('제품 직접 선택',()=>items[0].kind.focus()),button('예산 · 생활환경',()=>open615(life603,environment)),button('혼수 · 입주 · 이사',()=>open615(event613)),button('저장 견적 불러오기',()=>open615(drafts,slot602)));
@@ -12716,6 +12747,173 @@ function options660(rival,limit){
 }
 
 
+
+function room668(plans,pools,limit,commit){
+ const room=make('dialog','','room675'),bar=make('header'),body=make('section');
+ room.setAttribute('aria-label','고객과 함께 비교');
+ const sum=p=>p.rows.reduce((n,x)=>n+x.cost,0);
+ const viewers=plans.map(p=>({label:p.label,rows:p.rows.slice(),initial:p.rows.slice(),liked:false}));
+ let at=0,only=false;
+ const close=()=>{room.close();room.remove()};
+ function exit(){
+   if(confirm('고객 화면을 닫고 상담사 화면으로 돌아갈까요? 이 화면에서 변경한 구성은 저장되지 않습니다.'))close();
+ }
+ room.oncancel=e=>{e.preventDefault();exit()};
+ room.addEventListener('keydown',e=>e.stopPropagation());
+ bar.append(make('strong','삼성 가전  /  함께 고르기'),button('상담사로 돌아가기',exit));
+ room.append(bar,body);document.body.append(room);room.showModal();
+ function draw(){
+   body.replaceChildren();
+   const p=viewers[at];
+   body.append(make('small','등록 참고가 기준 · 설치비와 할인은 별도입니다.'));
+
+   const tabs=make('div','','plans675');
+   const max=Math.max(limit,...viewers.map(sum));
+   viewers.forEach((v,i)=>{
+     if(only&&!v.liked)return;
+     const tab=button('',()=>{at=i;draw()});
+     tab.setAttribute('aria-pressed',String(i===at));
+     const n=sum(v),meter=make('meter');meter.max=max;meter.value=n;meter.setAttribute('aria-label',v.label+' 구성 금액');
+     tab.append(make('span',(v.liked?'★ ':'')+v.label),make('strong',money(n)),meter,
+       make('small',limit?money(Math.abs(limit-n))+(n>limit?' 예산 초과':' 예산 여유'):'참고 합계'),
+       make('small',i===at?'현재 선택':'선택한 안보다 '+difference(n-sum(p))));
+     tabs.append(tab);
+   });
+   body.append(tabs);
+   const active=viewers.filter(v=>!only||v.liked);
+   if(active.length>1){
+     const compare=disclosure(body,'후보별 주요 사양 나란히 보기');
+     p.rows.forEach((x,i)=>{
+       const block=make('div','','matrix675');
+       const row=(label,values)=>{
+         const line=make('div');
+         line.style.gridTemplateColumns='repeat('+values.length+',minmax(0,1fr))';
+         line.append(make('strong',label));
+         for(const v of values)line.append(make('span',v));
+         block.append(line);
+       };
+       row((i+1)+' · '+x.k,active.map(v=>v.label));
+       row('모델',active.map(v=>v.rows[i].m.name));
+       row('참고가',active.map(v=>money(v.rows[i].cost)));
+       for(const it of DB[x.k].specItems){
+         if(it.key==='price')continue;
+         const data=active.map(v=>specDisplay(it,specValue(v.rows[i].m,it.key)));
+         if(data.some(v=>v!=='미확인'))row(it.label,data);
+       }
+       compare.append(block);
+     });
+   }
+   const actions=make('div','','strip675');body.append(actions);
+
+
+   const cards=make('div','','products675');body.append(cards);
+   p.rows.forEach((x,i)=>{
+     const card=make('article'),choices=pools[i].valid;
+     const src=exactPhoto(x.m);
+     if(src){const image=make('img');image.src=src;image.alt=x.m.name;image.onerror=()=>image.hidden=true;card.append(image)}
+     card.append(make('small',(i+1)+' · '+x.k),make('h3',x.m.name),make('strong',money(x.cost)));
+     const select=selectField(card,'customer671-'+i,'제품 바꾸기',choices.map((c,j)=>[String(j),c.m.name+' · '+money(c.cost)]));
+     select.value=String(choices.indexOf(x));select.disabled=choices.length<2;
+     select.onchange=()=>{p.rows[i]=choices[+select.value];draw();room.querySelector('[data-deal="customer671-'+i+'"]').focus({preventScroll:true})};
+     const specs=disclosure(card,'제품 사양');
+     for(const it of DB[x.k].specItems){
+       const v=specValue(x.m,it.key);
+       if(it.key!=='price'&&v!=null)balanceRow(specs,it.label,specDisplay(it,v));
+     }
+     cards.append(card);
+     const original=p.initial[i];
+     if(x!==original){
+       card.append(make('p','처음 선택한 제품보다 '+difference(x.cost-original.cost)));
+       const diff=disclosure(card,'변경 전후 비교');diff.open=true;
+       diff.append(make('small',original.m.name+' → '+x.m.name));
+       let count=0;
+       for(const it of DB[x.k].specItems){
+         if(it.key==='price')continue;
+         const prev=specDisplay(it,specValue(original.m,it.key)),next=specDisplay(it,specValue(x.m,it.key));
+         if(prev!==next){count++;balanceRow(diff,it.label,prev+' → '+next)}
+       }
+       if(!count)diff.append(make('small','등록된 사양 차이 없음 · 세부 옵션은 별도 확인'));
+       card.append(button('이 제품 되돌리기',()=>{p.rows[i]=original;draw()}));
+     }
+   });
+
+   if(p.rows.some((x,i)=>x!==p.initial[i])){
+     actions.append(button('구성 전체 복원',()=>{p.rows=p.initial.slice();draw()}));
+     body.append(make('p','최초 구성 대비 '+difference(sum(p)-sum({rows:p.initial}))));
+   }
+
+   const like=button(p.liked?'★ 관심 해제':'☆ 관심 구성 담기',()=>{
+     p.liked=!p.liked;
+     if(only&&!p.liked){const i=viewers.findIndex(v=>v.liked);if(i<0)only=false;else at=i}
+     draw();
+   });
+   like.setAttribute('aria-pressed',String(p.liked));
+   const saved=viewers.filter(v=>v.liked);
+   const filter=button(only?'전체 구성 보기':'관심 구성만 보기 ('+saved.length+')',()=>{
+     only=!only;if(only&&!p.liked)at=viewers.indexOf(saved[0]);draw();
+   });
+   filter.disabled=!saved.length;
+   actions.prepend(like,filter);
+
+   const delivery=disclosure(body,'상담 마무리 · 전달자료');
+   const options=selectField(delivery,'send674','전달 범위',[['one','현재 선택한 구성'],...(saved.length?[['liked','관심 구성 전체 ('+saved.length+')']]:[])]);
+   const bundle=make('div');delivery.append(bundle);
+   function prepare(){bundle.replaceChildren();send664(bundle,options.value==='liked'?saved:[p],limit,sum,true)}
+   options.onchange=prepare;prepare();
+   const done=button('선택한 구성으로 견적 시작',()=>{
+     if(!confirm((limit&&sum(p)>limit?'예산 초과 구성입니다. ':'')+'상담사와 함께 확인해 주세요. 기존 견적과 사진을 지우고 현재 구성의 참고가로 시작합니다. 설치비와 할인은 다시 입력하세요.'))return;
+     close();commit(p);
+   });
+   done.className='primary675';body.append(done);
+
+ }
+ draw();
+}
+
+
+function invite669(host,plans,pools,limit,commit){
+ const group=make('div','','invite669'),note=make('small','고객에게 보여줄 구성을 선택하세요. 원본 견적, 내부 목표가와 상담 메모는 제외됩니다.');
+ const checks=plans.map(p=>{
+   const label=make('label'),input=make('input');input.type='checkbox';input.checked=true;
+   label.append(input,document.createTextNode(' '+p.label));group.append(label);return input;
+ });
+ const budget=make('input'),label=make('label');budget.type='checkbox';
+ label.append(budget,document.createTextNode('예산 공개'));group.append(label);
+ group.prepend(note);
+ group.append(button('선택한 구성 함께 보기',()=>{
+   const visible=plans.filter((_,i)=>checks[i].checked);
+   if(!visible.length){note.textContent='공개할 구성을 한 개 이상 선택하세요.';return}
+   room668(visible,pools,budget.checked?limit:0,commit);
+ }));
+ host.append(group);
+}
+
+
+function apply675(plan,limit,pools){
+ newDeal(plan.rows.map(x=>({k:x.k,v:x.m})));capField.value=limit?String(limit):'';
+ items.forEach((row,i)=>{
+   row.fields.sale.value=String(plan.rows[i].cost);row.origin=price(row.v)[2];
+   row.fitGuard={kind:row.kind.value,allowed:new Set(pools[i].valid.map(x=>x.m))};
+ });
+ dealDirty=true;refreshDeal();jumpSales(dealTotal);
+}
+function current675(){
+ let limit;
+ try{limit=readCash(capField)}catch(e){alert(e.message);capField.focus();return}
+ const pools=[],rows=[];
+ for(const row of items){
+   const k=row.kind.value,g=row.fitGuard;
+   const valid=available(k).filter(m=>m===row.v||((!g||g.kind===k&&g.allowed.has(m))&&modelType(k,m)===modelType(k,row.v)&&!deferComparison(m,matchDistance(k,m,row.v,'spec'))))
+     .map(m=>({k,m,cost:amount(m)}));
+   const match=valid.find(x=>x.m===row.v);
+   if(!match){alert('등록 참고가가 있는 모델을 먼저 선택하세요.');row.model.focus();return}
+   rows.push(match);pools.push({valid});
+ }
+ if(!rows.length){jumpSales(dealLines);return}
+ if(!confirm('현재 모델과 희망 예산을 공개합니다. 금액은 등록 참고가로 표시됩니다. 입력한 판매가·할인·설치비는 기존 고객 시연에서 확인하세요.'))return;
+ room668([{label:'선택 구성',rows}],pools,limit,plan=>apply675(plan,limit,pools));
+}
+
 function proposals661(result,rival){
  const panel=disclosure(result,'고객 예산별 3안 비교');
  for(const event of ['input','change'])panel.addEventListener(event,e=>e.stopPropagation());
@@ -12735,6 +12933,8 @@ function proposals661(result,rival){
    const sum=p=>p.rows.reduce((t,x)=>t+x.cost,0);
    const focus=selectField(area,'focus663','구매 결정 기준',[['price','예산'],['spec','사용 편의'],['move','입주 일정'],['family','가족 상의']]);
    area.insertBefore(focus.parentNode,grid);
+   const invite=make('div');area.insertBefore(invite,grid);
+   invite669(invite,plans,pools,limit,p=>apply675(p,limit,pools));
    focus.onchange=update;
    const draw=[];
    for(const [j,plan] of plans.entries()){
@@ -12789,17 +12989,42 @@ function proposals661(result,rival){
 }
 
 
-function send664(host,plans,limit,sum){
- const lines=['삼성 가전 구성 안내','희망 예산 '+money(limit)];
+function send664(host,plans,limit,sum,customer=false){
+ const lines=['삼성 가전 구성 안내',limit?'희망 예산 '+money(limit):'제품별 등록 참고가'];
  for(const p of plans){
    const n=sum(p),updated=p.rows.some((x,i)=>x!==p.initial[i]);
-   lines.push('',p.label+(updated?' (변경)':'')+' · '+money(n)+' · '+money(Math.abs(limit-n))+(limit<n?' 초과':' 여유'));
+   lines.push('',p.label+(updated?' (변경)':'')+' · '+money(n)+(limit?' · '+money(Math.abs(limit-n))+(limit<n?' 초과':' 여유'):''));
    p.rows.forEach(x=>lines.push(x.m.name+' · '+money(x.cost)));
  }
  lines.push('','등록 참고가 기준 · 설치비와 할인은 별도입니다.','구매 전 판매가와 설치 조건을 확인해 주세요.');
  const msg=lines.join('\n'),copy=button('카카오톡 안내문 복사',()=>{}),status=make('small');
  bindCopy(copy,status,msg);
  const preview=disclosure(host,'고객 전달용 구성표');
+ if(customer){
+   preview.open=true;
+   preview.append(button('후보별 사양·금액 한 파일로 저장',()=>{
+     const doc=document.implementation.createHTMLDocument('삼성 가전 구성 안내');
+     const style=make('style','body{margin:24px auto;padding:0 5%;max-width:840px;font:15px/1.65 sans-serif;overflow-wrap:anywhere}h1,h2{color:#1428a0}article{break-inside:avoid;border-top:1px solid #ccd9eb;padding:10px 0}p{white-space:pre-line}');
+     const charset=make('meta');charset.setAttribute('charset','utf-8');doc.head.prepend(charset);
+     const meta=make('meta');meta.name='viewport';meta.content='width=device-width,initial-scale=1';
+     doc.head.append(meta,style);
+     doc.body.append(make('h1','삼성 가전 구성 안내'),make('p',msg));
+     plans.forEach(plan=>{
+       doc.body.append(make('h2',plan.label+' · '+money(sum(plan))));
+       for(const x of plan.rows){
+         const article=make('article');article.append(make('strong',x.m.name+' · '+money(x.cost)));
+         for(const it of DB[x.k].specItems){
+           const v=specValue(x.m,it.key);
+           if(it.key!=='price'&&v!=null)article.append(make('div',it.label+' · '+specDisplay(it,v)));
+         }
+         doc.body.append(article);
+       }
+     });
+     const a=make('a');a.download='삼성_최종후보.html';
+     a.href=URL.createObjectURL(new Blob(['<!doctype html>',doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));
+     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   }));
+ }
  const text=make('div',msg);text.style.whiteSpace='pre-wrap';
  preview.append(text,copy,status,button('구성표 이미지 저장',()=>{
    const canvas=make('canvas');canvas.width=1080;
@@ -12929,7 +13154,8 @@ function dualAnalyze635(){
  review635.oninput=refresh;review635.onchange=refresh;refresh();
 }
 dual635.append(button('사진 견적 분석',dualAnalyze635),button('양쪽 자료 지우기',clearPhotos635),review635);
-hub615.append(button('삼성 · 경쟁사 사진 비교',()=>open615(dual635,own635.text)));
+const photo666=button('삼성 · 경쟁사 사진 비교',()=>open615(dual635,own635.text));
+hub615.append(photo666);
 dual635.append(make('small','양쪽 견적을 분석하면 목표가 계산, 모델 변경, 반론 대응과 고객용 비교표를 이용할 수 있습니다.'));
 
 
@@ -13137,7 +13363,9 @@ function run635(){
 }
 brief635.append(story635,button('구매 조건 분석',run635),button('예시로 체험',()=>{story635.value=example635;run635()}),button('입력 지우기',()=>{story635.value='';story635.oninput();story635.focus()}),result635);
 route625.after(brief635);
-hub615.append(button('한 문장 상담',()=>open615(brief635,story635)));
+const quick667=make('div','','quick667');
+quick667.append(photo666,button('한 문장 상담',()=>open615(brief635,story635)),button('현재 견적으로 함께 보기',current675));
+launch615.before(quick667);
 
 // deal-init
 if(dealOnly){
