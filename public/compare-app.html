@@ -1042,6 +1042,14 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
 #deal .pair635 input,#deal .pair635 textarea,#deal .pair635 img{width:100%;max-width:100%;box-sizing:border-box}
 #deal .pair635 img{max-height:280px;object-fit:contain}
 #deal .dual635{overflow-wrap:anywhere}
+#deal .chart647{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:6px}
+#deal .chart647>div,#deal .target650{background:#eef4ff;padding:12px;border-radius:10px}
+#deal .chart647>div:nth-child(2){background:#f4f6f8}
+#deal .chart647>div:last-child{background:#fff3df}
+#deal .chart647 small{display:block;margin-top:5px}
+#deal .dual635 input,#deal .dual635 select{max-width:100%;box-sizing:border-box}
+#deal .target650 label{display:block;margin-bottom:8px}
+#deal .target650 .deal-row:last-of-type{font-weight:700;border-top:1px solid #bbcdeb;padding-top:8px}
 #deal .sheet644{white-space:pre-wrap;line-height:1.75;background:white;color:#1428a0;padding:14px}
 #deal .dual635 button{margin:6px 4px 6px 0;white-space:normal}
 #deal .dual635 .deal-block{min-width:0}
@@ -12326,6 +12334,8 @@ function readSide635(side){
  const inputs=rows.map(({code,amount},i)=>{
    const pool=groups.get(code);
    const sel=selectField(host,'dual-model-'+own+'-'+i,(i+1)+' · '+code,[...(pool.length>1?[['','품목 선택']]:[]),...pool.map((x,n)=>[String(n),x.k+' · '+x.m.name])]);
+   const flags=[!amount?'판매가 직접 확인':'',pool.length>1?'모델 선택 필요':''].filter(Boolean);
+   host.append(make('small',flags.length?flags.join(' · '):'코드 일치 · 판매가 후보를 원본과 확인',flags.length?'deal-warn':''));
    const input=numberField(host,'dual-sale-'+own+'-'+i,'할인 전 판매가','확인 필요');
    if(amount)input.value=amount.toLocaleString('ko-KR');
    return ()=>{if(!sel.value)throw Error(code+' 품목을 선택하세요.');return {...pool[+sel.value],sale:readCash(input,true)}};
@@ -12348,7 +12358,7 @@ function readSide635(side){
    const pay=sale-values.discount+values.fee,net=pay-values.card;
    if(sale>99999999999||values.discount>sale||net<0)throw Error(side.name+' 금액과 할인 한도를 다시 확인하세요.');
    if(mods.expected.value.trim()&&pay!==values.expected)throw Error(side.name+' 원본 결제액과 '+money(Math.abs(pay-values.expected))+' 차이 · 할인 중복과 추가 비용을 확인하세요.');
-   return {...values,lines,sale,pay,net};
+   return {...values,lines,sale,pay,net,verified:!!mods.expected.value.trim()};
  };
 }
 
@@ -12413,6 +12423,175 @@ function advice643(sam,rival,pairs){
 }
 
 
+
+function metrics647(a,b){
+ const rows=[];
+ for(const it of DB[a.k].specItems){
+   if(it.key==='price'||it.score===false||!['high','low'].includes(it.better))continue;
+   const x=specValue(a.m,it.key),y=specValue(b.m,it.key);
+   if(![x,y].every(n=>Number.isFinite(n)&&n>0))continue;
+   const tag=x===y?'동등':(it.better==='low'?x<y:x>y)?'삼성 우위':'타사 우위';
+   rows.push({tag,label:it.label,x:specDisplay(it,x),y:specDisplay(it,y)});
+ }
+ return rows;
+}
+function chart647(host,a,b){
+ const rows=metrics647(a,b);
+ const chart=make('div','','chart647');
+ for(const tag of ['삼성 우위','동등','타사 우위']){
+   const matched=rows.filter(x=>x.tag===tag);
+   const col=make('div');col.append(make('strong',tag+' '+matched.length));
+   for(const row of matched)col.append(make('small',row.label+' · '+row.x+' / '+row.y));
+   chart.append(col);
+ }
+ host.append(chart,make('small','삼성 / '+b.brand+' 순서 · 비교 가능한 수치만 표시합니다. 항목 수는 종합 점수가 아닙니다.'));
+}
+
+
+function gap648(panel,a,b){
+ const detail=disclosure(panel,'가격 차이가 생긴 이유');
+ for(const [label,n] of [['판매가',a.sale-b.sale],['즉시 할인 영향',b.discount-a.discount],['설치·배송비',a.fee-b.fee],['오늘 결제액 차이',a.pay-b.pay],['카드 할인 영향',b.card-a.card],['카드 적용 후 차이',a.net-b.net]]){
+   balanceRow(detail,label,(n>0?'+':n<0?'−':'')+money(Math.abs(n)));
+ }
+ detail.append(make('small','삼성에서 경쟁사를 뺀 금액입니다. 음수는 삼성 부담액을 낮추는 항목입니다.'));
+}
+
+
+function budget649(panel,sam,rival,pairs){
+ const section=disclosure(panel,'예산 안에서 모델 바꾸기');
+ const cap=numberField(section,'limit649','할인 전 판매가 한도','원');
+ cap.value=rival.sale.toLocaleString('ko-KR');
+ section.append(make('small','경쟁사 판매가를 기본 한도로 사용합니다. 같은 제품은 현재 견적가, 교체 제품은 등록 참고가입니다. 설치비와 혜택은 다시 확인하세요.'));
+ const out=make('div');
+ const pools=pairs.map((x,i)=>{
+   const original=sam.lines[i];
+   const valid=available(x.k).flatMap(m=>{
+     const fit=closest(x.k,m,{model:x.m})?.fit.distance;
+     if(!Number.isFinite(fit))return [];
+     return [{k:x.k,m,cost:m===original.m?original.sale:amount(m),score:-fit}];
+   });
+   return {valid};
+ });
+ function render(){
+   out.replaceChildren();
+   let limit;
+   try{limit=readCash(cap,true)}catch(e){out.append(make('p',e.message,'deal-warn'));return}
+   if(pools.some(p=>!p.valid.length)){out.append(make('p','유사 규격 제품이 부족합니다.'));return}
+   const {pick,low}=choose632({cap:limit},pools);
+   if(!pick){
+     out.append(make('p','유사 규격 최저 합계 '+money(low.sum)+' · '+money(low.sum-limit)+' 초과','deal-warn'));return;
+   }
+   balanceRow(out,'규격 유사도 우선 구성',money(pick.sum));
+   balanceRow(out,'기존 삼성 판매가 대비',difference(pick.sum-sam.sale));
+   balanceRow(out,'예산 잔액',money(limit-pick.sum));
+   const changed=pick.rows.some((x,i)=>x.m!==sam.lines[i].m);
+   for(const [i,x] of pick.rows.entries()){
+     const old=sam.lines[i];
+     out.append(make('p',(i+1)+'. '+x.m.name+' · '+money(x.cost)));
+     if(x.m===old.m){out.append(make('small','기존 모델 유지'));continue}
+     out.append(make('small',old.m.name+'에서 변경 · '+difference(x.cost-old.sale)+' · '+price(x.m)[2]));
+     const changes=disclosure(out,'교체 전후 기능과 규격 · '+x.k);
+     let count=0;
+     for(const it of DB[x.k].specItems){
+       if(it.key==='price')continue;
+       const a=specDisplay(it,specValue(old.m,it.key)),b=specDisplay(it,specValue(x.m,it.key));
+       if(a!==b){changes.append(make('p',it.label+' · '+a+' → '+b));count++}
+     }
+     if(!count)changes.append(make('p','등록 사양에 차이가 없습니다. 옵션과 설치 조건은 별도 확인하세요.'));
+   }
+   if(changed)out.append(button('예산 구성으로 새 견적',()=>{
+     if(!confirm('기존 견적과 사진을 지웁니다. 카드·설치·할인은 이관되지 않습니다. 변경 사양을 확인하셨나요?'))return;
+     newDeal(pick.rows.map(x=>({k:x.k,v:x.m})));capField.value=String(limit);
+     items.forEach((row,i)=>{row.fields.sale.value=String(pick.rows[i].cost);row.origin=pick.rows[i].m===sam.lines[i].m?'입력 견적가':price(row.v)[2]});
+     dealDirty=true;refreshDeal();jumpSales(dealTotal);
+   }));
+ }
+ cap.oninput=()=>out.replaceChildren();section.append(button('예산 구성 계산',render),out);render();
+}
+
+
+function target650(panel,a,b){
+ const area=make('div','','target650');
+ const basis=selectField(area,'basis650','비교 기준',[['pay','오늘 결제액'],['net','카드 조건 충족 후']]);
+ const margin=numberField(area,'margin650','경쟁사보다 낮출 금액','동일가 목표는 0');
+ const out=make('div');area.append(out);panel.append(area);
+ function update(){
+   out.replaceChildren();
+   try{
+     const goal=b[basis.value]-readCash(margin),current=a[basis.value];
+     if(goal<0)throw Error('목표 차액이 경쟁사 부담액을 초과합니다.');
+     balanceRow(out,'삼성 현재 부담액',money(current));
+     balanceRow(out,'경쟁사 부담액',money(b[basis.value]));
+     balanceRow(out,'삼성 목표 상한',money(goal));
+     balanceRow(out,current>goal?'추가 조정 필요액':'목표 충족 · 여유액',money(Math.abs(current-goal)));
+     out.append(make('small','상담용 계산입니다. 실제 할인 가능 여부와 카드 적용 조건을 다시 확인하세요.'));
+   }catch(e){out.append(make('p',e.message,'deal-warn'))}
+ }
+ basis.onchange=margin.oninput=update;update();
+}
+
+
+function coach651(panel,a,b,pairs){
+ const guide=disclosure(panel,'고객별 질문과 반론 대응');
+ const type=selectField(guide,'type651','고객 우선순위',[['price','예산 중심'],['family','가족·수납'],['energy','전기료'],['move','혼수·입주']]);
+ const rows=pairs.flatMap((x,i)=>metrics647(a.lines[i],x).map(r=>({...r,k:x.k})));
+ const point=make('p');
+ function show(){
+   const data=rows.find(r=>(type.value==='energy'?/에너지|소비전력/:/용량|수납|인용|크기/).test(r.label));
+   const fact=data?data.k+' '+data.label+'은 삼성 '+data.x+', 경쟁사 '+data.y+'입니다. ':'';
+   point.textContent=({price:'오늘 결제액은 '+(a.pay===b.pay?'양사가 같습니다.':'삼성이 '+money(Math.abs(a.pay-b.pay))+(a.pay>b.pay?' 더 높습니다.':' 더 낮습니다.'))+' 카드 실적 없이 지키고 싶은 한도가 있으세요?',family:fact+'평소 가장 많이 보관하거나 한 번에 처리하는 양을 알려 주실 수 있을까요?',energy:fact+'사용 시간과 시험 조건을 확인한 뒤 전기료를 비교해 드릴까요?',move:'입주일과 반입 경로를 알려 주시면 설치 공간과 추가 비용부터 확인하겠습니다.'})[type.value];
+ }
+ type.onchange=show;guide.append(point);show();
+ return guide;
+}
+
+
+function channel652(guide,pairs){
+ const channel=selectField(guide,'channel652','견적 출처',[['general','기타·미확인'],['lg','LG 베스트샵'],['mart','하이마트'],['web','온라인 최저가']]);
+ const text=other635.text.value;
+ channel.value=/하이\s*마트|HIMART/i.test(text)?'mart':/온라인|최저가/.test(text)?'web':/베스트\s*샵|BEST\s*SHOP/i.test(text)?'lg':'general';
+ const tip=make('p');
+ function show(){
+   tip.textContent=({general:'같은 수량과 설치 조건인지 먼저 확인하겠습니다.',lg:'비교하는 '+pairs[0].k+'의 세부 모델과 여러 품목을 함께 구입할 때의 할인 유지 조건을 살펴볼까요?',mart:'여러 브랜드를 함께 구매할 때 적용되는 혜택과 카드별 실적을 나누어 확인해 드릴까요?',web:'동일 모델의 배송 지역, 설치비, 기존 제품 철거비와 쿠폰 적용 후 결제 화면을 함께 확인해 볼까요?'})[channel.value];
+ }
+ channel.onchange=show;guide.append(tip);show();
+}
+
+
+function objections653(guide,a,b,pairs){
+ const other=pairs.flatMap((x,i)=>metrics647(a.lines[i],x)).find(x=>x.tag==='타사 우위');
+ for(const [title,answer] of [
+   ['다른 곳이 더 싸요',a.pay>b.pay?'오늘 결제액은 경쟁사가 '+money(a.pay-b.pay)+' 저렴합니다. 필요한 기능을 유지하면서 예산에 맞는 모델을 찾아볼까요?':'현재 입력한 오늘 결제액 기준으로는 삼성이 더 비싸지 않습니다. 추가 혜택이 빠졌는지 함께 확인하겠습니다.'],
+   ['카드를 만들고 싶지 않아요','카드 청구 할인을 제외하면 삼성 '+money(a.pay)+', 경쟁사 '+money(b.pay)+'입니다. 즉시 할인에도 카드 조건이 있는지 확인하겠습니다.'],
+   ['타사 기능이 더 좋아 보여요',other?other.label+'에서 경쟁사가 유리합니다. 삼성 '+other.x+', 경쟁사 '+other.y+'입니다. 이 항목을 최우선으로 보시나요?':'꼭 필요한 기능을 말씀해 주시면 두 모델의 지원 여부를 확인하겠습니다.'],
+   ['가족과 상의하고 싶어요','결제 금액과 조건별 차이를 비교표로 정리해 드리겠습니다. 가족분이 중요하게 보시는 기능도 함께 확인할까요?']
+ ])disclosure(guide,title).append(make('p',answer));
+}
+
+
+function sheet654(preview,lines){
+ const style=make('style', '.sheet644{font:13.5px/1.65 sans-serif;overflow-wrap:anywhere;background:white;color:#0b1220;padding:12px}.sheet644 h2{border-bottom:3px solid #1428a0;padding-bottom:8px;color:#1428a0}.sheet644 section{break-inside:avoid;margin:12px 0;border:1px solid #ccd9eb;padding:12px;border-radius:10px}.sheet644 strong{display:block;color:#1428a0;margin-bottom:6px}.sheet644 div{padding:3px 0}.sheet644 div+div{border-top:1px solid #e6ebf4}');
+ preview.append(style,make('h2',lines[0]),make('small',lines[1]+' · '+lines[2]));
+ let block=null;
+ for(const line of lines.slice(3)){
+   if(!line){block=null;continue}
+   if(!block){block=make('section');preview.append(block);block.append(make('strong',line));}
+   else block.append(make('div',line));
+ }
+}
+
+
+function strategy655(result,a,b,pairs){
+ const panel=disclosure(result,'경쟁 견적 대응 · 목표가와 상담 전략');
+ panel.open=true;
+ for(const event of ['input','change'])panel.addEventListener(event,e=>e.stopPropagation());
+ target650(panel,a,b);
+ gap648(panel,a,b);
+ budget649(panel,a,b,pairs);
+ const guide=coach651(panel,a,b,pairs);
+ channel652(guide,pairs);objections653(guide,a,b,pairs);
+}
+
 function report644(result,sam,rival,pairs){
  const lines=['견적 비교표',new Date().toLocaleDateString('ko-KR'),'입력한 견적 기준 · 판매가와 혜택 조건은 매장 확인 필요'];
  for(const [label,q] of [['삼성',sam],['경쟁사',rival]]){
@@ -12427,14 +12606,13 @@ function report644(result,sam,rival,pairs){
    lines.push('',(i+1)+'. '+x.k,'삼성 '+a.m.name+'  '+money(a.sale),x.brand+' '+x.m.name+'  '+money(x.sale),...facts640(a,x));
  });
  const panel=disclosure(result,'고객용 비교표 미리보기');
- const body=lines.join('\n'),preview=make('div',body,'sheet644');panel.append(preview);
+ const body=lines.join('\n'),preview=make('div','','sheet644');sheet654(preview,lines);panel.append(preview);
  panel.append(button('비교표 인쇄 · PDF 저장',()=>{
    const popup=window.open('','_blank');
    if(!popup){panel.append(make('small','팝업을 허용하거나 아래에서 파일을 저장하세요.'));return}
    popup.opener=null;
    const d=popup.document;d.title='견적 비교표';
-   const style=d.createElement('style');style.textContent='body{font:13.5px/1.7 sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:#1428a0;margin:8mm} @page{margin:14mm}';
-   d.head.append(style);d.body.textContent=body;popup.focus();popup.print();
+   const page=d.createElement('style');page.textContent='@page{margin:12mm}';d.head.append(page);d.body.append(d.importNode(preview,true));popup.focus();popup.print();
  }),button('비교표 텍스트 저장',()=>{
    const url=URL.createObjectURL(new Blob(['\ufeff',body],{type:'text/plain;charset=utf-8'}));
    const link=make('a');link.href=url;link.download='견적비교표.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -12479,6 +12657,8 @@ function dualAnalyze635(){
      result.append(make('h3','3. 결제 조건 비교와 상담'));
      for(const [name,q] of [['삼성',sam],['경쟁사',rival]])if(q){
        balanceRow(result,name+' 오늘 결제액',money(q.pay));
+       result.append(make('small',q.verified?'입력한 원본 합계와 일치':'원본 합계 미검산 · 누락된 품목이 없는지 확인하세요.',q.verified?'':'deal-warn'));
+       if(q.card&&!q.spend)result.append(make('small','카드 할인 조건 확인 필요 · 월 실적 미입력','deal-warn'));
        balanceRow(result,name+' 청구 할인 후',money(q.net));
        result.append(make('small',name+' '+terms641(q)+' / 캐시백·보상·사은품은 차감하지 않음 · 미입력 금액은 0원'));
 
@@ -12491,10 +12671,12 @@ function dualAnalyze635(){
        for(const [i,x] of pairs.entries())result.append(make('p',sam.lines[i].m.name+' ↔ '+x.m.name+' · 삼성 판매가 '+difference(sam.lines[i].sale-x.sale)));
        pairs.forEach((x,i)=>{
          const detail=disclosure(result,(i+1)+' · '+x.k+' 사양과 기능 비교');
+         chart647(detail,sam.lines[i],x);
          facts640(sam.lines[i],x).forEach(t=>detail.append(make('p',t)));
        });
        balanceRow(result,'삼성 오늘 결제액 차이',difference(sam.pay-rival.pay));
        balanceRow(result,'삼성 청구 할인 후 차이',difference(sam.net-rival.net));
+       strategy655(result,sam,rival,pairs);
        report644(result,sam,rival,pairs);
        const coach=disclosure(result,'가격 차이 상담 가이드');
        for(const line of advice643(sam,rival,pairs).split('\n'))coach.append(make('p',line));
@@ -12534,6 +12716,7 @@ function dualAnalyze635(){
 }
 dual635.append(button('사진 견적 분석',dualAnalyze635),button('양쪽 자료 지우기',clearPhotos635),review635);
 hub615.append(button('삼성 · 경쟁사 사진 비교',()=>open615(dual635,own635.text)));
+dual635.append(make('small','양쪽 견적을 분석하면 목표가 계산, 모델 변경, 반론 대응과 고객용 비교표를 이용할 수 있습니다.'));
 
 
 const names628=[

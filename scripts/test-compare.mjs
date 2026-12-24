@@ -2184,6 +2184,17 @@ function resetUrlTabInputs() {
     own635.value='삼성스토어\nRM90H91B1W\n제품 판매가 3000000\n즉시할인 100000\n카드할인 200000\n월실적 300000\n캐시백 50000\n사은품가액 5000\n보상판매 10000';
     action605('사진 견적 분석');
     const sheet=dual.querySelector('.sheet644').textContent;
+    const target655=()=>dual.querySelector('.target650').textContent;
+    assertTrue(target655().includes('추가 조정 필요액70,000원'),'오늘 결제 목표');
+    set('margin650',30000);
+    assertTrue(target655().includes('추가 조정 필요액100,000원'),'목표 차액 조정');
+    set('basis650','net');
+    assertTrue(target655().includes('여유액100,000원'),'카드 기준 목표 달성');
+    set('margin650',3000000);
+    assertTrue(target655().includes('초과합니다'),'음수 목표 차단');
+    set('limit649',100);action605('예산 구성 계산');
+    assertTrue(dual.textContent.includes('유사 규격 최저 합계'),'한도 초과 설명');
+    assertTrue(!sheet.includes('반론')&&!sheet.includes('목표 상한')&&dual.querySelector('.chart647').textContent.includes('동등'),'고객용 분리와 시각 비교');
     assertTrue(sheet.includes('2,700,000원')&&sheet.includes('캐시백 50,000원')&&sheet.includes('사은품 5,000원')&&!sheet.includes('삼성스토어'),'비교표 조건 분리와 원문 제외');
     assertTrue(dual.textContent.includes('규격 우선')&&dual.textContent.includes('유리한 쪽이 바뀝니다'),'구성 추천 및 역전 설명');
     own635.value+='\n카드할인 200000';action605('사진 견적 분석');
