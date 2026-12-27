@@ -1150,7 +1150,28 @@ dialog.room675{background:#f2f5fb;font-size:15px}
 </style>
 </head>
 <body>
+<style>@media(min-width:700px){
+#deal{max-width:1380px;font-size:15px;padding-inline:22px}
+#deal [aria-label="통합 상담 가이드"]{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;color:#1428a0}
+#deal [aria-label="통합 상담 가이드"]>:not(div),#deal [aria-label="통합 상담 가이드"]>div:last-of-type{grid-column:1/-1}
+#deal [aria-label="통합 상담 가이드"]>div>button:only-child{text-align:left;width:100%;margin:0}
+#deal .pair635.cards725{grid-template-columns:repeat(2,minmax(0,1fr))}
+}</style>
+<style>@media(min-width:980px){#deal .deal-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}}
+@media(min-width:700px){#deal .plan585{padding:16px;min-width:0}#deal .plan585>strong{font-size:17px}}</style>
+<style>#deal button.zoom725{display:block;width:100%;background:white;padding:4px;border:0}
+#deal .zoom725 img{height:clamp(120px,17vw,225px)}</style>
+<style>@media(min-width:700px){.photo-pair{gap:20px}.photo-pair figure{padding:14px;border:1px solid #d4dfef;border-radius:14px;background:white;color:#1428a0}
+.photo-pair img,.photo-pair .no-photo{height:clamp(210px,28vw,340px)}
+.photo-pair figcaption{font-weight:700;font-size:15px}}</style>
+<style>#deal #summary725{display:none}
+@media(min-width:700px){#deal #summary725:not([hidden]){display:block;position:sticky;top:0;z-index:8;width:100%;background:#122f79;color:white;font-size:15px;padding:12px;margin:0 0 10px;box-shadow:0 4px 14px #142c5521}
+#deal :is(input,select,textarea,summary,.deal-block){scroll-margin-top:72px}}</style>
+<style>#deal [aria-pressed=true]{background:#e0efff;color:#1428a0;border-color:#2456bc}
+@media(pointer:coarse){#deal :is(button,summary,select){min-height:46px;touch-action:manipulation}#deal :is(input,select,textarea){font-size:15px}}
+#deal button:focus-visible{outline:3px solid #1580cc;outline-offset:2px}</style>
 <section id="deal" hidden aria-label="실구매가 계산">
+ <button type="button" id="summary725" hidden></button>
  <div class="deal-head">
   <h1 tabindex="-1">실구매가 계산</h1>
   <button id="deal-return" type="button">상담으로 돌아가기</button>
@@ -10744,10 +10765,57 @@ packDiscount.value='';
 resetComparison();
 // deal-structure
 }
+const paper725=`@page{size:A4;margin:14mm}
+*{box-sizing:border-box}body{margin:0;background:#edf2f9;color:#1428a0;font:15px/1.65 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+nav{display:flex;justify-content:center;gap:12px;padding:12px;position:sticky;top:0;background:#122f79}
+button{font:inherit;font-weight:bold;background:white;border:0;border-radius:10px;color:#1428a0;padding:10px 20px}
+main{max-width:210mm;margin:16px auto;background:white;padding:clamp(16px,5vw,14mm)}
+header{font-weight:bold;white-space:pre-wrap;color:#1428a0}
+h1{font-size:1.85em;margin:6px 0 16px;border-bottom:3px solid;padding-bottom:12px}
+h2{font-size:1.2em;margin:22px 0 8px;break-after:avoid}
+p{margin:8px 0;white-space:pre-wrap;break-after:avoid}
+article{border:1px solid #8796ae;margin-top:10px;padding:12px;break-inside:avoid}
+aside{height:19mm;border-block:1px solid #8693a8;break-inside:avoid}
+footer{margin-top:18px;font-size:.92em}
+@media print{body,header{color:black;background:white;font-size:11pt}nav{display:none}main{margin:0;padding:0;max-width:none}}`;
+function preview725(rows){
+ const popup=window.open('','_blank');
+ if(!popup){alert('안내서를 보려면 팝업을 허용해 주세요.');return}
+ popup.opener=null;
+ const d=popup.document;d.title='배송 및 설치 준비 안내서';d.documentElement.lang='ko';
+ function add(el,tag,text){
+   const n=d.createElement(tag);n.textContent=text;el.append(n);return n;
+ }
+ const meta=add(d.head,'meta','');meta.name='viewport';meta.content='width=device-width,initial-scale=1';
+ add(d.head,'style',paper725);
+ const bar=add(d.body,'nav','');
+ add(bar,'button','인쇄 · PDF 저장').onclick=()=>popup.print();
+ add(bar,'button','닫기').onclick=()=>popup.close();
+ const sheet=add(d.body,'main','');
+ add(sheet,'header','SAMSUNG   /   고객용     ·     '+new Date().toLocaleDateString('ko-KR'));
+ add(sheet,'h1',d.title);
+ add(sheet,'p','설치 예정일 __________________       매장 연락처 __________________');
+ add(sheet,'h2','01    배송 전 함께 확인해 주세요');
+ for(const q of ['현관·중문과 엘리베이터의 폭과 높이를 확인해 주세요.','기존 제품 철거와 수거 여부, 배송 차량 출입 방법을 확인해 주세요.','특수 운반이나 추가 공사가 필요하면 작업 전 비용과 범위를 문의해 주세요.'])add(sheet,'div','□  '+q);
+ add(sheet,'h2','02    제품별 설치 공간을 기록해 주세요');
+ add(sheet,'p','아래 빈칸은 직접 측정한 공간입니다. 제품 규격과 필요한 여유 공간은 모델별 설치 설명서와 대조해 주세요.');
+ rows.forEach(({k,m},i)=>{
+   const block=add(sheet,'article','');
+   add(block,'strong',(i+1)+'. '+k+'   ·   '+m.name);
+   const note=/냉장|에어드레서/.test(k)?'문이 열리는 방향과 주변 수납장 간격':/세탁|건조|식기|정수/.test(k)?'급수·배수 위치와 설치 방식':/TV|티비/.test(k)?'벽걸이 또는 스탠드 방식과 설치 위치':/에어컨/.test(k)?'실외기 자리와 배관 경로, 타공 필요 여부':/청소/.test(k)?'충전기 자리와 전원 위치':/인덕션/.test(k)?'상판 타공 규격과 전기 설비 점검 필요 여부':'전원 위치와 사용 공간';
+   add(block,'div','□  '+note+' 확인');
+   add(block,'div','가로 __________   ×   높이 __________   ×   깊이 __________ mm');
+ });
+ add(sheet,'h2','03    추가 확인 및 메모');
+ add(sheet,'aside','');
+ add(sheet,'footer','이 자료는 설치 준비용 체크리스트입니다. 실제 설치 가능 여부와 추가 비용은 현장 조건에 따라 달라질 수 있습니다.');
+}
 function refreshDeal(){
  try{calculate605()}finally{flow605();eventView613();progress625()}
 }
 function calculate605(){
+ const strip=document.getElementById('summary725');
+ if(strip)strip.hidden=true;
  setRivalActive();
  dealTotal.replaceChildren(make('h2','예상 결제액'));
  dealMore.replaceChildren();dealExport.replaceChildren();
@@ -10824,6 +10892,11 @@ const budget=readCash(capField);
    budgetChoices585(sales,totals,budget);
 customerDeal(sales,totals,plans,other);
 invoiceJump.disabled=false;
+if(strip){
+ const gap=budget-totals.pay;
+ strip.textContent='예상 결제액 '+money(totals.pay)+(budget?'   ·   '+(gap<0?'예산 초과 ':'예산 잔액 ')+money(Math.abs(gap)):'');
+ strip.hidden=false;
+}
 renderCoach({sales,totals,budget,other});
 if(other){
  const confirmed=otherCheck.value==='yes'&&items.every(x=>x.origin==='직접 입력');
@@ -13412,9 +13485,15 @@ function choose632(p,pools){
 
 
 function explain633(host,choice,pools){
- const list=make('div','','pair635');
+ const list=make('div','','pair635 cards725');
  for(const [i,x] of choice.rows.entries()){
    const card=make('article','','plan585'),pool=pools[i];
+   const src=exactPhoto(x.m);
+   if(src){
+     const zoom=button('',()=>zoomPhoto(x.m)),img=make('img');
+     zoom.className='zoom725';zoom.setAttribute('aria-label',x.k+' 사진 확대');
+     img.alt=x.m.name;img.onerror=()=>zoom.remove();img.src=src;zoom.append(img);card.append(zoom);
+   }
    card.append(make('strong',x.k+' · '+money(x.cost)),make('p',x.m.name),make('small',price(x.m)[2]),
      make('p',x.reasons.join(' / ')||'확인된 조건을 충족하는 후보 중 낮은 참고가 우선'));
    const more=disclosure(card,'선택 이유와 제외 후보');
@@ -13451,6 +13530,9 @@ const example635='4인 가족이고 34평 아파트로 이사합니다. 강아�
 story635.placeholder=example635;
 story635.oninput=()=>result635.replaceChildren();
 function resetBrief635(){story635.value='';result635.replaceChildren();brief635.open=false}
+function paperButton725(getRows){
+ return button('설치 준비 안내서 · 미리보기',()=>preview725(getRows()));
+}
 function guide715(p,host){
  const questions=[];
  if(!p.kinds.length)questions.push('이번에 꼭 구입할 품목은 무엇인가요?');
@@ -13551,6 +13633,7 @@ function run635(){
  }
  if(pick&&ideal.sum>pick.sum)say('우선 기능을 더 반영한 구성은 예산보다 '+money(ideal.sum-p.cap)+' 높아 제외했습니다.');
  explain633(result635,choice,pools);
+ result635.append(paperButton725(()=>choice.rows));
  if(!pick)return;
  script634(result635,p,pick,notes);
  result635.append(button('추천을 견적에 반영',()=>{
@@ -13571,6 +13654,9 @@ quick667.append(photo666,button('한 문장 상담',()=>open615(brief635,story63
 launch615.before(quick667);
 
 // deal-init
+const summary725=document.getElementById('summary725');
+if(summary725)summary725.onclick=()=>jumpSales(dealTotal);
+if(dealLines&&dealLines.parentElement)dealLines.parentElement.append(paperButton725(()=>items.map(row=>({k:row.kind.value,m:row.v}))));
 if(dealOnly){
  startDeal(requestedModel?[{k:requestedKind,v:requestedModel}]:[{k:dealKinds[0]}]);
  if(requestedName&&!requestedModel){
