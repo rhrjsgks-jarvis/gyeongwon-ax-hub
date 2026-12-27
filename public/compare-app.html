@@ -11410,6 +11410,7 @@ function center745(source,sales,t,brand=''){
    if(spec&&v>0)line(info,spec.label,v+(spec.unit||''));
    put(info,'small',size755(m));
  }
+ const photoTasks785=pending.slice();
  const quote=sheet('제품별 사용 전 확인',false);
  for(const {k,m} of rows){
    const a=put(quote,'article');put(a,'h3',m.name);
@@ -11668,6 +11669,82 @@ function center745(source,sales,t,brand=''){
    put(info,'small','제품군 공통 안내입니다. 세부 절차와 관리 주기는 해당 모델 설명서를 우선하세요.');
  }
  rows.forEach(guide775);
+ const cover=sheet('우리 집 가전 안내책자 표지',false);
+ cover.className='home785';
+ main.insertBefore(cover,proposal);
+ cover.querySelector('h2').textContent='우리 집 가전 안내책자';
+ put(cover,'b','설치 공간  ·  '+rows.length+'개 제품','lead785');
+ put(cover,'small','제품별 예상 공간입니다. 인쇄 전에 실제 설치 장소로 바꿔 주세요.','edit785');
+ const rooms=put(cover,'div','','rooms785');
+ const visit=sheet('배송 당일과 설치 후 점검',false);
+ main.insertBefore(visit,delivery);
+ put(visit,'b','방문 예정일  ______ 년  ____ 월  ____ 일     /     시간  __________');
+ put(visit,'h3','01   배송 전에 준비해 주세요');
+ checks(visit,['차량 출입과 승강기 이용 시간을 확인했나요?','기존 제품 철거와 수거 여부를 확인하고 이동 경로를 비웠나요?']);
+ put(visit,'h3','02   설치 담당자와 함께 확인하세요');
+ checks(visit,['주문한 모델과 색상, 구성품, 외관을 확인했나요?','설치 위치와 문을 여는 방향, 주변 가구와의 간격을 확인했나요?']);
+ put(visit,'h3','03   설치가 끝나면 직접 확인하세요');
+ checks(visit,['담당자와 함께 시운전하고 표시창에 이상이 없는지 확인했나요?','기본 조작과 관리 방법을 안내받았나요?']);
+ put(visit,'aside','확인이 더 필요한 제품과 재방문 약속');
+ const calendar=sheet('제품별 관리 일정과 설명서 QR',false);
+ main.insertBefore(calendar,usage);
+ put(calendar,'p','QR을 스캔하거나 제품명을 눌러 설명서를 확인하세요. 모델별 관리 주기와 사용 환경에 맞춰 다음 점검일을 적어 두세요.');
+ const areas={'주방':['냉장고','김치냉장고','인덕션','식기세척기','정수기'],'세탁실':['세탁기·콤보','건조기'],'거실':['TV','공기청정기','로봇청소기'],'드레스룸':['에어드레서']};
+ const photos=Array.from(proposal.querySelectorAll('article'));
+ const manuals=usage.querySelectorAll('.manual775 a:first-child img');
+ rows.forEach(({k,m},i)=>{
+   const card=put(rooms,'article'),pic=put(card,'div','','pic785');
+   pending.push(Promise.all(photoTasks785).then(()=>{
+     const image=photos[i].querySelector('img');
+     if(image)pic.append(image.cloneNode());else pic.textContent=k;
+   }));
+   const info=put(card,'div');
+   const select=put(info,'select');
+   select.setAttribute('aria-label',(i+1)+'번 '+k+' 설치 공간');
+   for(const room of [...Object.keys(areas),'안방','작은방','다용도실','베란다','기타','공간 미정'])put(select,'option',room);
+   select.value=Object.keys(areas).find(room=>areas[room].includes(k))||'공간 미정';
+   const label=put(info,'b',select.value,'room785');
+   put(info,'h3',(i+1)+'. '+m.name);
+   put(info,'small',size755(m));
+   put(info,'p',installNote745(k));
+   const entry=put(calendar,'article','','entry785');
+   const qr=manuals[i].parentElement.cloneNode(true);
+   entry.append(qr);
+   const body=put(entry,'div'),place=put(body,'b');
+   select.onchange=()=>{label.textContent=select.value;place.textContent=(i+1)+'  /  '+select.value+' · '+k};
+   select.onchange();
+   link775(body,m.name,qr.href);
+   if(!model755(m))put(body,'small','설명서 검색 · 본체 라벨의 전체 모델명을 입력하세요.');
+   put(body,'p',(tips775[k]||fallback775)[2]);
+   put(body,'b','최근 관리  ____ / ____ / ____     ·     다음 점검  ____ / ____ / ____');
+ });
+ if(rows.length<=3){
+   const memo=put(cover,'aside');
+   put(memo,'b','설치 전 상담 메모');
+   put(memo,'p','설치 위치를 바꿀 제품이나 현장에서 확인할 사항을 적어 주세요.');
+   for(let n=0;n<3;n++)put(memo,'div').style.cssText='height:12mm;border-bottom:1px solid #b9c6d6';
+ }
+ const bundle=put(nav,'button','우리 집 안내책자 선택','bundle785');
+ jump.after(bundle);
+ bundle.onclick=()=>{
+   for(const x of docs)x.check.checked=[cover,install,visit,calendar,usage].includes(x.page);
+   sync();cover.scrollIntoView();
+ };
+ put(d.head,'style',`
+ button.bundle785{background:#bce6ff;color:#102b6c;font-weight:bold}
+ .home785 .lead785{font-size:1.15em}
+ .rooms785 article,.entry785{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;align-items:center;color:#152d51}
+ .pic785{display:grid;place-items:center;background:#f3f7fc;padding:6px;border-radius:12px}
+ .pic785 img,.entry785 img{display:block;width:100%;height:110px}
+ .rooms785 select{min-height:44px;border:1px solid #abc4eb;border-radius:10px;background:#edf5ff;color:#123f9a;padding:0 12px;font:inherit}
+ .rooms785 h3,.entry785 p,.rooms785 p{margin:6px 0}
+ .room785{display:none}.entry785 a{display:block;color:#1428a0;font-weight:bold}
+ @media screen and (max-width:560px){.rooms785 article,.entry785{grid-template-columns:80px minmax(0,1fr);gap:10px}}
+ @media print{.room785{display:block}.rooms785 select,.home785 .edit785{display:none}
+ .rooms785 article,.entry785{color:black;grid-template-columns:26mm 1fr;font-size:10pt;padding:10px 0}
+ .home785 h2{font-size:24pt;margin:10mm 0}.home785 .rooms785 article{padding:5mm 0;font-size:11pt}.pic785 img,.entry785 img{height:26mm}.entry785 a{color:black;text-decoration:none}}
+ `);
+
  const onlyGuide=put(nav,'button','사용 가이드만 선택');
  onlyGuide.onclick=()=>{
    for(const x of docs)x.check.checked=x.page===usage;
