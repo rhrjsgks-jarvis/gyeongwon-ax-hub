@@ -10713,6 +10713,7 @@ function calculateSale(inputs,title){
 }
 const dealKinds=Object.keys(DB).filter(k=>available(k).length);
 const dealLines=byDeal('lines'),dealTotal=byDeal('total'),dealMore=byDeal('more'),dealExport=byDeal('export');
+let focus815=0;
 let items=[],dealDirty=false,returnPoint=null;
 function addLine(k=dealKinds[0],initial=null){
  const box=make('div','','deal-line'),head=make('div','','deal-row');
@@ -10735,6 +10736,7 @@ function addLine(k=dealKinds[0],initial=null){
  row.fields=saleFields(box,'');
  row.fields.sale.addEventListener('input',()=>row.origin='직접 입력');
  function choose(){
+   row.session815=null;
    row.v=row.pool[product.selectedIndex];
    row.origin='직접 입력';
    const ref=price(row.v);
@@ -11253,11 +11255,12 @@ function profile765(k,m){
 }
 const manual775='https://www.samsung.com/sec/support/user-manuals-and-guide/';
 const generalQR775='iVBORw0KGgoAAAANSUhEUgAAAKQAAACkAQAAAAAxzrjsAAABbElEQVR4nO1XsZHDMAwDc+nBDbz/WN4AnAB/UL7LVx+WYeGILiAcBEJOGe81jz9eAt+3/9Khqnqmu6rmNEtK0gYv3DSu02zgPgEUUUZr1J1m8+QL95DU/xHe+abUA+g+6y2+Piwpg/1qPscto4Bo+qrJBgvz9gRigB4CqrNe4QubsZpA2MGlrSVcCRDD2FA2WcFVIANtGQ7tJb6mJDjm1RFiAbeMYZ/lDRbUupb80PC8mhYuZ5B3dGAksGhRpLb0dYCpgMcSaz6TDUnhTOSx5QdmLIKeaVO6NX3JCBCL7fnXOSnm2H7tu6UvQGWCD/Wz0Y5/eaMNJjDdamjJv0qkJR94vLHC95HHSAlL3I3O/C3db+xkemSeRnsFFz6FaBFkcy1/ET8kz+NebuavmVBP/p7ZWPIZkoxK/hpVWe197xBzXV0jY7bOjThX5vFabqJNfX18ACo/S/dbRQb16NxvR5MV3Pf6/m/5rc/1/QH05RUgYLOqwQAAAABJRU5ErkJggg==';
-function center745(source,sales,t,brand=''){
+function center745(source,sales,t,brand='',target815=null){
  const rows=source.slice();
  const w=window.open('','_blank');
  if(!w){alert('출력센터를 사용하려면 팝업을 허용해 주세요.');return}
  w.opener=null;
+ watch815(w);
  const d=w.document;d.title='고객용 통합 출력센터';d.documentElement.lang='ko';
  function put(host,tag,value='',cls=''){
    const el=d.createElement(tag);el.textContent=value;el.className=cls;host.append(el);return el;
@@ -11932,12 +11935,15 @@ function center745(source,sales,t,brand=''){
  put(nav,'small','인쇄 창에서 PDF로 저장할 수 있습니다. 제품을 변경하면 출력센터를 다시 열어 주세요.').style.color='white';
  put(nav,'footer','');
  sync();
+ if(target815===-1)bundle.click();
+ else if(target815!==null){jump.click();tabs.children[target815]?.click()}
 
 }
 function preview725(rows){
  const popup=window.open('','_blank');
  if(!popup){alert('안내서를 보려면 팝업을 허용해 주세요.');return}
  popup.opener=null;
+ watch815(popup);
  const d=popup.document;d.title='배송 및 설치 준비 안내서';d.documentElement.lang='ko';
  function add(el,tag,text){
    const n=d.createElement(tag);n.textContent=text;el.append(n);return n;
@@ -12099,6 +12105,7 @@ dealTotal.append(nextStep);
  }
 }
 function newDeal(lines){
+ focus815=0;
  clearPhotos635();resetBrief635();
  notice595.textContent="";environment.value="";lifeResult.replaceChildren();life603.open=false;
  items=[];dealLines.replaceChildren();
@@ -13097,24 +13104,17 @@ const amounts594=fields=>Object.values(fields).map(x=>x.value);
 function restore594(fields,values){
  Object.values(fields).forEach((x,i)=>x.value=values[i]||'');
 }
-function save594(){
- try{
-   if(sessionStorage.getItem(draftKey())&&!confirm('선택한 저장 위치의 기존 견적을 교체할까요?'))return;
+function snapshot815(){
    const rows=items.map(x=>({k:x.kind.value,name:x.v.name,values:amounts594(x.fields),origin:x.origin,rival611:x.rival611}));
    const data={rows,at:Date.now(),cap:capField.value,bundle:packDiscount.value,rival:rivalPick.value,mode:quoteMode.value,
      lines:amounts594(rivalRows.querySelectorAll('input')),other:amounts594(otherFields),web:amounts594(webFields),
      plans:terms.map(t=>amounts594(t.fields)),controls:amounts594(coachControls)};
-   sessionStorage.setItem(draftKey(),JSON.stringify(data));slots602();
-   notice595.textContent=rows.length+'개 제품 임시 저장 완료 · '+new Date(data.at).toLocaleTimeString('ko-KR');
- }catch{notice595.textContent='이 브라우저에서는 임시 저장을 사용할 수 없습니다.'}
+   return data;
 }
-function load594(){
- try{
-   const data=JSON.parse(sessionStorage.getItem(draftKey()));
-   if(!data){notice595.textContent='저장된 견적이 없습니다.';return}
+function apply815(data){
    const rows=data.rows.map(x=>({k:x.k,v:available(x.k).find(m=>m.name===x.name)}));
    if(!rows.length||rows.length>8||rows.some(r=>!r.v))throw Error();
-   if(dealDirty&&!confirm('현재 입력을 임시 견적으로 교체할까요?'))return;
+
    newDeal(rows);
    items.forEach((x,i)=>{restore594(x.fields,data.rows[i].values);x.origin=data.rows[i].origin});
    capField.value=data.cap;packDiscount.value=data.bundle;
@@ -13131,6 +13131,21 @@ function load594(){
    restore594(webFields,data.web);restore594(coachControls,data.controls);
    terms.forEach((t,i)=>restore594(t.fields,data.plans[i]));
    dealDirty=true;refreshDeal();
+}
+function save594(){
+ try{
+   if(sessionStorage.getItem(draftKey())&&!confirm('선택한 저장 위치의 기존 견적을 교체할까요?'))return;
+   const data=snapshot815(),rows=data.rows;
+   sessionStorage.setItem(draftKey(),JSON.stringify(data));slots602();
+   notice595.textContent=rows.length+'개 제품 임시 저장 완료 · '+new Date(data.at).toLocaleTimeString('ko-KR');
+ }catch{notice595.textContent='이 브라우저에서는 임시 저장을 사용할 수 없습니다.'}
+}
+function load594(){
+ try{
+   const data=JSON.parse(sessionStorage.getItem(draftKey()));
+   if(!data){notice595.textContent='저장된 견적이 없습니다.';return}
+   if(dealDirty&&!confirm('현재 입력을 임시 견적으로 교체할까요?'))return;
+   apply815(data);
    notice595.textContent=new Date(data.at).toLocaleString('ko-KR')+' 견적 복원 · 판매가, 보상금, 추천 조건과 비교 조건을 다시 확인하세요.';
  }catch{notice595.textContent='저장된 모델이나 견적 형식을 확인할 수 없습니다.'}
 }
@@ -14912,6 +14927,158 @@ if(dealLines&&dealLines.parentElement)dealLines.parentElement.append(button('고
  if(!selected.every(Boolean)){alert('등록 참고가와 필수 조건을 확인한 모델만 비교할 수 있습니다.');return}
  present735(selected,pools);
 }));
+
+const windows815=new Set();
+function watch815(w){
+ for(const old of windows815)if(old.closed)windows815.delete(old);
+ windows815.add(w);
+}
+function key815(){return 'axhub.workspace815.'+(sessionStorage.getItem('axhub_store')||'local')}
+function saved815(){
+ const key=key815(),data=JSON.parse(sessionStorage.getItem(key)||'null');
+ if(data&&Date.now()-data.at>7200000){sessionStorage.removeItem(key);return null}
+ return data;
+}
+function workspace815(){
+ if(!items.length)return;
+ const modal=make('dialog');modal.id='workspace815';modal.setAttribute('aria-label','상담 작업실');
+ const style=make('style',`
+ #workspace815{margin:auto;width:min(1180px,97vw);height:94dvh;max-height:none;max-width:none;border:0;border-radius:20px;background:#f3f6fc;color:#12274c;padding:0;font:15px/1.5 system-ui;word-break:keep-all;overflow-wrap:anywhere}
+ #workspace815::backdrop{background:#061a3ac2}
+ #workspace815[open]{display:flex;flex-direction:column}
+ #workspace815 *{box-sizing:border-box}
+ #workspace815 .bar815{background:#102d69;color:white;padding:14px 22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ #workspace815 .bar815 b{margin-right:auto;font-size:20px}
+ #workspace815 button{cursor:pointer;background:white;color:#16336b;border:1px solid #cfdaee;padding:10px 14px;min-height:44px;border-radius:11px;font:inherit;font-weight:650;white-space:normal}
+ #workspace815 button[aria-pressed=true],#workspace815 .primary815{background:#164dcc;color:white;border-color:#164dcc}
+ #workspace815 .layout815{display:grid;grid-template-columns:31% minmax(0,1fr);min-height:0;flex:1}
+ #workspace815 .left815,#workspace815 .right815{overflow:auto;padding:20px;min-width:0}
+ #workspace815 .right815{background:white;padding:24px}
+ #workspace815 .left815>button{display:block;width:100%;text-align:left;margin-bottom:8px}
+ #workspace815 small{font-size:13px;display:block;color:inherit;margin:5px 0}
+ #workspace815 .group815{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+ #workspace815 .group815 button{flex:auto}
+ #workspace815 h2{font-size:22px;color:#102d69;margin:8px 0}
+ #workspace815 h3{font-size:17px;margin:14px 0 6px}
+ #workspace815 .box815{padding:15px;border:1px solid #d8e3f5;border-radius:14px;margin:12px 0;background:#f7faff;display:flow-root}
+ #workspace815 .photo815{float:right;width:28%;height:142px;object-fit:contain;margin-left:10px}
+ #workspace815 textarea{width:100%;background:white;padding:12px;border:1px solid #abbfdf;border-radius:10px;font:inherit;color:inherit}
+ #workspace815 .end815{color:#963323}
+ #workspace815 .status815{background:#deebff;color:#123874;padding:10px 20px}
+ #workspace815 .status815:empty{display:none}
+ #workspace815 button:disabled{opacity:.55}
+ #workspace815 .layout815{padding-bottom:env(safe-area-inset-bottom)}
+ @media(max-width:720px){#workspace815 .layout815{display:block;overflow:auto}#workspace815 .left815,#workspace815 .right815{padding:12px;overflow:visible}#workspace815 .bar815{padding:10px}#workspace815 .bar815 b{font-size:16px}#workspace815 button{font-size:14px;padding:8px}}
+ `);
+ const bar=make('div','','bar815'),layout=make('div','','layout815'),left=make('div','','left815'),right=make('div','','right815'),status=make('div','','status815');
+ status.setAttribute('role','status');
+ const group=()=>make('div','','group815'),box=()=>make('div','','box815');
+ let view='제품 정보';
+ const tasks=['기능 안내','설치 조건 확인','고객 질문 해결'];
+ function draw(){
+   focus815=Math.min(focus815,items.length-1);
+   const row=items[focus815],k=row.kind.value,m=row.v;
+   const state=r=>r.session815??={note:'',done:[false,false,false]};
+   const current=state(row);
+   const total=items.reduce((n,r)=>n+state(r).done.filter(Boolean).length,0);
+   left.replaceChildren(make('b','선택 제품 '+items.length+'개  ·  확인 '+total+' / '+items.length*3));
+   const progress=make('progress');progress.max=items.length*3;progress.value=total;progress.style.cssText='width:100%;margin:10px 0;accent-color:#184bc2';progress.setAttribute('aria-label','상담 진행률');left.append(progress);
+   items.forEach((r,i)=>{
+     const b=button((i+1)+'  '+r.kind.value,()=>{focus815=i;draw();if(innerWidth<=720)right.scrollIntoView()});
+     b.append(make('small',r.v.name),make('small',tasks.filter((_,j)=>!state(r).done[j]).join(' · ')||'모두 확인'));
+     b.setAttribute('aria-pressed',String(i===focus815));left.append(b);
+   });
+   const storage=group();
+   storage.append(button('이 탭에 보관',save),button('이어서 상담',restore));
+   left.append(storage,make('small','메뉴 이동 전 보관하세요. 최근 1건을 2시간 동안 복원합니다. 사진·인식 원문·추천 필터는 제외됩니다.'));
+   const end=button('상담 종료 및 초기화',finish);end.className='end815';left.append(end);
+   right.replaceChildren(make('small','상담사 전용   /   '+k),make('h2',m.name));
+   const tabs=group();
+   for(const label of ['제품 정보','타사 비교','설치 환경','대안 제품']){
+     const b=button(label,()=>{view=label;draw()});b.setAttribute('aria-pressed',String(view===label));tabs.append(b);
+   }
+   right.append(tabs);
+   const info=box();right.append(info);
+   if(view==='제품 정보'){
+     const src=exactPhoto(m);
+     if(src){const img=make('img','','photo815');img.alt=k;img.decoding='async';img.src=src;info.append(img)}
+     info.append(make('b',size755(m)),make('p',showFeatures(m).join(' · ')),make('p',benefit(k,m)),make('small',installNote745(k)));
+   }else if(view==='타사 비교'){
+     const best=closest(k,m,null);
+     if(best)info.append(make('b',best.brand+' · '+best.c.name),make('p','유사 사양 기준 · '+best.fit.common.map(key=>DB[k].specItems.find(t=>t.key===key)?.label||key).join(' · ')));
+     info.append(make('p',evidence(k,m,best)));
+   }else if(view==='설치 환경'){
+     info.append(make('b',installNote745(k)));diagram755(info,m);
+     info.append(button('설치 사전 진단 열기',()=>center745(products(),null,null,'',focus815)));
+   }else{
+     const pool=available(k).filter(x=>x!==m&&!items.some(r=>r.v===x)).map(x=>({x,fit:matchDistance(k,m,x,'spec')})).filter(t=>!deferComparison(m,t.fit)&&t.fit.common.includes(mainKey(k))).sort((a,b)=>a.fit.distance-b.fit.distance).slice(0,3);
+     info.append(make('b',pool.length?'주요 사양이 비슷한 삼성 제품 · 추천 조건 재확인 필요':'비교 가능한 대안이 없습니다.'));
+     const replace=x=>{
+         if(!confirm('선택 제품의 입력 금액과 확인 상태, 묶음 할인 및 비교 조건을 초기화합니다. 요청 메모는 유지합니다. 교체할까요?'))return;
+         row.model.value=x.name;row.model.dispatchEvent(new Event('change'));
+         row.session815={note:current.note,done:[false,false,false]};dealDirty=true;view='제품 정보';draw();
+         status.textContent='제품을 교체했습니다. 견적 조건과 설치 규격을 다시 확인하세요.';
+     };
+     for(const {x} of pool){
+       info.append(make('h3',x.name),make('small',size755(x)),button('이 제품으로 교체',()=>replace(x)));
+     }
+     const choices=row.pool.filter(x=>!items.some(r=>r.v===x));
+     if(choices.length){
+       const select=make('select');select.setAttribute('aria-label','직접 교체할 모델');
+       select.style.cssText='width:100%;min-height:46px;border:1px solid #bacbe4;border-radius:8px;margin:8px 0;font:inherit;color:inherit';
+       select.add(new Option('직접 선택 · 유사 사양 미확인',''));
+       choices.forEach(x=>select.add(new Option(x.name,x.name)));
+       const change=button('선택한 모델로 교체',()=>replace(choices[select.selectedIndex-1]));change.disabled=true;
+       const detail=make('small');
+       select.onchange=()=>{change.disabled=!select.selectedIndex;detail.textContent=select.selectedIndex?size755(choices[select.selectedIndex-1]):''};
+       info.append(make('h3','같은 품목에서 직접 선택'),select,detail,change);
+     }
+   }
+   const controls=group();
+   tasks.forEach((title,i)=>{
+     const b=button((current.done[i]?'✓ ':'○ ')+title,()=>{current.done[i]=!current.done[i];dealDirty=true;status.textContent='변경 내용을 유지하려면 다시 보관하세요.';draw()});
+     b.setAttribute('aria-pressed',String(current.done[i]));controls.append(b);
+   });
+   const note=make('textarea');note.rows=2;note.maxLength=300;note.value=current.note;note.placeholder='제품별 요청사항을 적어 주세요. 이름·연락처 등 개인정보는 제외하세요.';note.setAttribute('aria-label','제품별 요청 메모');
+   note.oninput=()=>{current.note=note.value;dealDirty=true;status.textContent='변경 내용을 유지하려면 다시 보관하세요.'};
+   right.append(make('h3','확인 항목과 요청 메모'),controls,note);
+   right.scrollTop=0;
+ }
+ const products=()=>items.map(r=>({k:r.kind.value,m:r.v}));
+ function save(){
+   try{
+     if(saved815()&&!confirm('이 탭에 보관한 상담을 현재 내용으로 교체할까요?'))return;
+     const data=snapshot815();data.focus=focus815;data.review=items.map(r=>r.session815);
+     sessionStorage.setItem(key815(),JSON.stringify(data));status.textContent='이 탭에 보관했습니다. 메뉴 이동 후 실구매가 계산 → 상담 작업실 → 이어서 상담을 선택하세요.';
+   }catch{status.textContent='보관하지 못했습니다. 브라우저 저장 설정을 확인하세요.'}
+ }
+ function restore(){
+   try{
+     const data=saved815();
+     if(!data){status.textContent='이 탭에 보관된 상담이 없습니다.';return}
+     if(!confirm('현재 견적과 사진을 지우고 보관한 상담을 불러올까요?'))return;
+     if(!Number.isInteger(data.focus)||data.focus<0||data.focus>=data.rows.length||data.review.length!==data.rows.length||
+       !data.review.every(x=>typeof x.note==='string'&&Array.isArray(x.done)&&x.done.length===3))throw Error();
+     apply815(data);
+     items.forEach((r,i)=>r.session815=data.review[i]);focus815=data.focus;view='제품 정보';draw();
+     status.textContent='상담을 불러왔습니다. 금액과 추천 조건을 다시 확인하세요.';
+   }catch{status.textContent='보관된 모델과 데이터 형식을 확인하세요.'}
+ }
+ function finish(){
+   if(!confirm('현재 상담, 사진, 요청 메모와 이 탭의 작업실 보관본을 지울까요? 별도로 저장한 임시 견적 5칸은 유지됩니다.'))return;
+   try{sessionStorage.removeItem(key815())}catch{status.textContent='보관본 삭제 여부를 확인할 수 없습니다.';return}
+   for(const w of windows815)if(!w.closed)w.close();
+   windows815.clear();modal.close();focus815=0;newDeal([{k:dealKinds[0]}]);eraseTag();window.scrollTo(0,0);
+   if(dealOnly)location.replace(location.pathname+'?checkout=1');
+ }
+ bar.append(make('b','상담 작업실'),button('고객 화면',()=>showOffer([products()[focus815]])),button('안내책자',()=>center745(products(),null,null,'',-1)),button('견적 복귀',()=>modal.close()));
+ layout.append(left,right);modal.append(style,bar,status,layout);document.body.append(modal);
+ modal.onclose=()=>modal.remove();draw();modal.showModal();
+}
+const launch815=button('상담 작업실',workspace815);
+launch815.style.cssText='background:#143da5;color:white;padding:12px 20px;min-height:46px;border-radius:12px;font-weight:bold';
+byDeal('jump').before(launch815);
+
 if(dealOnly){
  startDeal(requestedModel?[{k:requestedKind,v:requestedModel}]:[{k:dealKinds[0]}]);
  if(requestedName&&!requestedModel){
