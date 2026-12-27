@@ -11,7 +11,7 @@
  *   Enter 를 그냥 누르면 지금처럼 통합검색이다 — 자동완성이 검색을 대신하지 않는다.
  * - 칸이 비었거나 후보가 없으면 아무것도 띄우지 않는다.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import { rankSuggest, type Sug } from '../lib/suggest'
@@ -53,7 +53,7 @@ export default function SearchBox({
   const keyboard = useRef(false)
   const wrap = useRef<HTMLDivElement>(null)
 
-  const items = list && open ? rankSuggest(list, value) : []
+  const items = useMemo(() => list && open ? rankSuggest(list, value) : [], [list, open, value])
 
   useEffect(() => { setHi(-1); keyboard.current = false }, [value, open])
   useEffect(() => {
@@ -66,12 +66,13 @@ export default function SearchBox({
       listEl.scrollTop = row.offsetTop + row.offsetHeight - listEl.clientHeight
   }, [hi])
   useEffect(() => {
+    if (!open) return
     const off = (e: MouseEvent) => { if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false) }
     document.addEventListener('mousedown', off)
     return () => document.removeEventListener('mousedown', off)
-  }, [])
+  }, [open])
 
-  const warm = () => { if (!list) loadSuggest().then(setList) }
+  const warm = () => { if (!list) loadSuggest().then(rows => { if (wrap.current && rows.length) setList(rows) }) }
   const go = (s: Sug) => { setOpen(false); router.push(s[2]) }
 
   return (
@@ -89,7 +90,7 @@ export default function SearchBox({
           value={value}
           onChange={(e) => { onChange(e.target.value); setOpen(true); warm() }}
           // 눌렀을 때는 받아만 둔다 — /search 는 검색어가 든 채 자동 포커스라 열면 결과를 덮는다
-          onFocus={warm}
+          onFocus={autoFocus ? undefined : warm}
           onKeyDown={(e) => {
             if (e.nativeEvent.isComposing || e.keyCode === 229 || !items.length) return
             if (e.key === 'Enter' && keyboard.current && hi >= 0 && items[hi]) {

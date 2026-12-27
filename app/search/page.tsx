@@ -185,10 +185,12 @@ function SearchResults() {
   useEffect(() => { setInput(q); setOpenKey(null) }, [q])
 
   useEffect(() => {
-    fetch('/search-index.json')
+    const controller = new AbortController()
+    fetch('/search-index.json', { signal: controller.signal })
       .then((r) => r.json())
       .then((d) => setIndex(d.entries || []))
-      .catch(() => setIndex([]))
+      .catch(() => { if (!controller.signal.aborted) setIndex([]) })
+    return () => controller.abort()
   }, [])
 
   // 상세 스펙 파일은 사용자가 실제로 펼칠 때만 받는다(첫 진입 로딩량을 줄이기 위함).
@@ -257,7 +259,19 @@ function SearchResults() {
     const conds = parseQuery(q)
     if (!conds.length) return { conds, groups: [], per: [], dropped: [] as string[], soft: [] as string[] }
 
-    const per = conds.map((c) => ({ c, n: index.filter((e) => hits(e.kw, c)).length }))
+    // 조건 완화 시에도 같은 키워드를 다시 분석하지 않는다. 긴 입력은 메모리 사용을 제한한다.
+    const masks = new Map<Condition, Uint8Array>()
+    const per = conds.map(c => {
+      const mask = masks.size < 32 ? new Uint8Array(index.length) : null
+      let n = 0
+      index.forEach((e, i) => {
+        if (hits(e.kw, c)) { n++; if (mask) mask[i] = 1 }
+      })
+      if (mask) masks.set(c, mask)
+      return { c, n }
+    })
+    const matches = (terms: Condition[], e: Entry, i: number) =>
+      terms.every(c => masks.get(c)?.[i] ?? hits(e.kw, c))
 
     /*
      * **앱 안에 없는 말은 조건에서 뺀다.** 자연어로 물으면 "수원은 어느 물류센터야" 처럼
@@ -271,7 +285,7 @@ function SearchResults() {
     const live = per.filter((x) => x.n > 0).map((x) => x.c)
     const dropped = per.filter((x) => !x.n).map((x) => x.c.raw)
     const missingFixed = dropped.some(fixedSearchTerm)
-    let all = !missingFixed && live.length ? index.filter((e) => live.every((c) => hits(e.kw, c))) : []
+    let all = !missingFixed && live.length ? index.filter((e, i) => matches(live, e, i)) : []
 
     /*
      * **0건인 조건만 빼는 것으로는 모자란다.** 뜻 없는 조각이 **하필 한 건에 걸리면**
@@ -288,11 +302,11 @@ function SearchResults() {
       for (const c of live) {
         if (fixedSearchTerm(c.raw)) continue
         const rest = live.filter((x) => x !== c)
-        const n = index.filter((e) => rest.every((r) => hits(e.kw, r))).length
+        const n = index.reduce((n, e, i) => n + Number(matches(rest, e, i)), 0)
         if (n > 0 && (!pick || n > pick.n)) pick = { raw: c.raw, rest, n }
       }
       if (pick) {
-        all = index.filter((e) => pick!.rest.every((r) => hits(e.kw, r)))
+        all = index.filter((e, i) => matches(pick!.rest, e, i))
         soft.push(pick.raw)
       }
     }

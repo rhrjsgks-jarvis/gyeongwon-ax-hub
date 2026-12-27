@@ -463,7 +463,7 @@
  * v317 (2026-12-12) — 첫 화면 「이달 혜택 · 고객 질문 바로가기 · 자료 점검 현황」과 미니앱 6곳 위
  * 「최신화 표시」 한 줄을 더했다. 첫 화면이 바뀌므로 캐시 판을 올린다. 이 파일의 동작은 그대로다.
  */
-const CACHE_VERSION = 'axhub-v795';
+const CACHE_VERSION = 'axhub-v805';
 const RUNTIME = `${CACHE_VERSION}-runtime`;
 
 // stale-while-revalidate 대상 — 모듈 미니앱과 검색 인덱스
@@ -504,7 +504,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => !k.startsWith(CACHE_VERSION)).map((k) => caches.delete(k))
+        keys.filter((k) => /^axhub-v\d+-/.test(k) && !k.startsWith(CACHE_VERSION + "-")).map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
       .then(() => warmOpenClients())
@@ -522,7 +522,7 @@ self.addEventListener('activate', (e) => {
 const ASSET_REF = /\/(?:_next\/static|vendor|_split)\/[^"'()\s<>]+/g;
 function warmOpenClients() {
   return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) =>
-    caches.open(RUNTIME).then((cache) => Promise.all(cs.map((c) => {
+    caches.open(RUNTIME).then((cache) => Promise.all([...new Map(cs.map(c => [c.url, c])).values()].map((c) => {
       let u; try { u = new URL(c.url); } catch { return null; }
       if (u.origin !== self.location.origin || u.pathname.startsWith('/api/')) return null;
       const req = new Request(u.pathname + u.search, { mode: 'same-origin' });
