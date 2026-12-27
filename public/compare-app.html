@@ -10778,6 +10778,172 @@ article{border:1px solid #8796ae;margin-top:10px;padding:12px;break-inside:avoid
 aside{height:19mm;border-block:1px solid #8693a8;break-inside:avoid}
 footer{margin-top:18px;font-size:.92em}
 @media print{body,header{color:black;background:white;font-size:11pt}nav{display:none}main{margin:0;padding:0;max-width:none}}`;
+function installNote745(k){return /냉장|에어드레서/.test(k)?'문이 열리는 방향과 주변 수납장 간격':/세탁|건조|식기|정수/.test(k)?'급수·배수 위치와 설치 방식':/TV|티비/.test(k)?'벽걸이 또는 스탠드 방식과 설치 위치':/에어컨/.test(k)?'실외기 자리와 배관 경로, 타공 필요 여부':/청소/.test(k)?'충전기 자리와 전원 위치':/인덕션/.test(k)?'상판 타공 규격과 전기 설비 점검 필요 여부':'전원 위치와 사용 공간';}
+function center745(source,sales,t,brand=''){
+ const rows=source.slice();
+ const w=window.open('','_blank');
+ if(!w){alert('출력센터를 사용하려면 팝업을 허용해 주세요.');return}
+ w.opener=null;
+ const d=w.document;d.title='고객용 통합 출력센터';d.documentElement.lang='ko';
+ function put(host,tag,value='',cls=''){
+   const el=d.createElement(tag);el.textContent=value;el.className=cls;host.append(el);return el;
+ }
+ const meta=put(d.head,'meta');meta.name='viewport';meta.content='width=device-width,initial-scale=1';
+ const date=new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});
+ const nav=put(d.body,'nav'),main=put(d.body,'main');
+ put(nav,'b','SAMSUNG');put(nav,'h1',d.title);
+ put(nav,'p',rows.length+'개 제품 · '+(t?'구매 견적 기준':'참고가 기준'));
+ const docs=[],pending=[];
+ function sheet(title,on=true){
+   const label=put(nav,'label'),check=put(label,'input');
+   check.type='checkbox';check.checked=on;check.onchange=sync;
+   put(label,'span',title);
+   const page=put(main,'section');
+   put(page,'header','SAMSUNG     /     '+date);
+   put(page,'h2',title);
+   docs.push({check,page});return page;
+ }
+ function line(host,name,value){
+   const block=put(host,'div','','line');put(block,'span',name);put(block,'strong',value);return block;
+ }
+ function basis745(s,m){
+   if(s.origin==='직접 입력')return '직접 입력가';
+   return s.origin===price(m)[2]&&s.sale===amount(m)?'참고가 적용 · '+price(m)[2]:'견적 입력가 · 판매 조건 확인 필요';
+ }
+ const proposal=sheet('맞춤 가전 제안서');
+ for(const [index,{k,m,cost}] of rows.entries()){
+   const a=put(proposal,'article','','product');
+   const src=exactPhoto(m);
+   if(src)pending.push((async()=>{
+     try{
+       const photo=new Image();photo.src=src;await photo.decode();
+       const c=document.createElement('canvas'),scale=Math.min(1,700/Math.max(photo.width,photo.height));
+       c.width=Math.round(photo.width*scale);c.height=Math.round(photo.height*scale);
+       c.getContext('2d').drawImage(photo,0,0,c.width,c.height);
+       const img=d.createElement('img');img.alt=k;img.src=c.toDataURL();a.prepend(img);await img.decode();
+     }catch{put(a,'small','사진 미제공')}
+   })());
+   const info=put(a,'div');put(info,'b',k);put(info,'h3',m.name);
+   put(info,'p',(m.on||[]).filter(v=>typeof v==='string'&&v.length<50).slice(0,3).join(' · '));
+   line(info,t?'할인 전 판매가':'등록 참고가',money(cost));
+   put(info,'small',t?basis745(sales[index],m):price(m)[2]);
+ }
+ line(proposal,t?'할인 전 판매가 합계':'참고가 합계',money(rows.reduce((v,x)=>v+x.cost,0))).classList.add('sum');
+ put(proposal,'small','구매 혜택과 설치비를 적용하기 전 금액입니다.');
+ const quote=sheet(t?'구매 견적서':'참고 견적서');
+ rows.forEach(({m,cost},i)=>{
+   const a=put(quote,'article');put(a,'h3',(i+1)+'. '+m.name);
+   line(a,t?'판매가':'참고가',money(cost));
+   if(!t){put(a,'small',price(m)[2]);return}
+   const s=sales[i];put(a,'small',basis745(s,m));
+   for(const [label,n] of [['즉시 할인',-s.discount],['사용 포인트 환산',-s.used],['설치·추가 비용',s.fee]])if(n)line(a,label,(n<0?'− ':'+ ')+money(Math.abs(n)));
+   line(a,'품목 결제액',money(s.pay));
+ });
+ if(t){
+   const a=put(quote,'article');
+   if(t.reduction)line(a,'묶음 추가 할인','− '+money(t.reduction));
+   line(a,'예상 결제액',money(t.pay)).classList.add('sum');
+   if(t.card){line(a,'카드 청구 할인 예정',money(t.card));line(a,'청구 할인 후 부담액',money(t.net))}
+   if(t.trade){line(a,'반납 후 별도 지급',money(t.trade));line(a,'보상 반영 후 부담액',money(t.burden))}
+   put(a,'small','청구 할인과 반납 후 별도 지급액은 오늘 결제액에서 차감하지 않았습니다.');
+ }else{
+   line(quote,'참고가 합계',money(rows.reduce((v,x)=>v+x.cost,0))).classList.add('sum');
+   put(quote,'p','실제 결제액은 판매 조건과 설치 비용에 따라 달라집니다. 할인과 추가 비용은 포함되지 않았습니다.');
+ }
+ const install=sheet('제품별 설치 준비');
+ put(install,'p','설치할 공간을 직접 측정해 기록하세요. 모델별 설치 설명서에서 필요한 여유 공간도 확인해 주세요.');
+ const groups=new Map();
+ rows.forEach(({k,m},i)=>{
+   const key=installNote745(k);
+   if(!groups.has(key))groups.set(key,[]);
+   groups.get(key).push((i+1)+'. '+m.name);
+ });
+ function checks(host,lines){
+   for(const q of new Set(lines))put(host,'p','□  '+q,'check');
+ }
+ const delivery=sheet('배송 및 추가 비용');
+ put(delivery,'h3','배송 예정일 ____________________');
+ checks(delivery,['현관과 중문, 엘리베이터의 폭과 높이를 확인했나요?','차량 출입과 엘리베이터 사용 예약이 필요한가요?','기존 제품의 철거와 수거를 요청하셨나요?']);
+ put(delivery,'h3','추가 작업 전 확인할 사항');
+ checks(delivery,['사다리차 등 특수 운반이 필요한가요?','별도 작업의 범위와 예상 비용을 안내받으셨나요?']);
+ if(t)line(delivery,'현재 견적에 포함한 설치·추가 비용',money(t.fee));
+ put(delivery,'p','현장 조건에 따라 비용이 달라질 수 있습니다. 작업 전에 포함 비용과 별도 비용을 구분해 확인해 주세요.');
+ put(delivery,'aside','추가 작업 및 예상 비용');
+ const benefit=sheet('구매 혜택 확인',!!(t&&(t.card||t.earned||sales.some(s=>s.stated))));
+ if(t){
+   if(t.card)line(benefit,'예정 청구 할인',money(t.card));
+   if(t.earned)line(benefit,'적립 예정',t.earned.toLocaleString('ko-KR')+'P');
+   sales.forEach((s,i)=>{
+     if(s.stated)line(benefit,rows[i].m.name+' · '+(s.trade?'반납 후 별도 지급':s.mode==='included'?'이미 할인에 포함':'미확정 · 차감 제외'),money(s.stated));
+   });
+ }
+ put(benefit,'p','아래 항목은 적용 여부를 확인하기 위한 목록입니다. 구매 조건에 해당하는 내용만 기록하세요.');
+ checks(benefit,['카드 종류와 실적 조건, 청구 할인 시점','포인트 적립일과 사용 기한','반납 대상 모델과 수거·검수 조건','행사 신청 방법과 증빙 서류']);
+ put(benefit,'aside','신청 기한과 지급 예정일');
+ const care=sheet('구독 및 케어 확인',false);
+ checks(care,['가입 상품명과 계약 기간','월 납부액과 총 납부액','관리 주기와 소모품 제공 범위','중도 해지 조건과 계약 종료 시 처리 방식']);
+ put(care,'aside','계약서에서 확인한 사항');
+ put(care,'small','실제 가입 조건은 해당 계약서에서 확인해 주세요.');
+ for(const [note,names] of groups){
+   put(install,'h3','□ '+note+' 확인');
+   for(const name of names){
+     const a=put(install,'article');put(a,'b',name);
+     put(a,'p','가로 ________ × 높이 ________ × 깊이 ________ mm');
+   }
+ }
+ put(install,'small','설치 가능 여부는 현장 점검이 필요합니다.');
+ const compare=sheet('삼성·타사 제품 비교',false);
+ for(const {k,m} of rows){
+   const pair=closest(k,m,null,brand?{brand}:null);
+   const a=put(compare,'article');put(a,'h3',k);
+   if(!pair){put(a,'p',m.name+' · 비교 조건에 맞는 타사 모델이 없습니다.');continue}
+   for(const [name,v] of [['삼성',m],[pair.brand,pair.c]]){
+     put(a,'b',name+' · '+v.name);
+     const spec=metric(k);
+     if(spec&&capacity(k,v)>0)line(a,spec.label,capacity(k,v)+(spec.unit||''));
+     line(a,'등록 참고가',amount(v)>0?money(amount(v)):'확인 필요');
+     put(a,'small',price(v)[2]);
+   }
+ }
+ put(compare,'small','공통 사양 기준으로 선정한 제품입니다. 가격 출처와 판매 조건이 다를 수 있습니다.');
+ put(d.head,'style',`
+ @page{size:A4;margin:14mm}
+ *{box-sizing:border-box}body{margin:0;background:#edf1f8;color:#1428a0;font:15px/1.55 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+ nav{position:fixed;left:0;top:0;bottom:0;overflow:auto;background:#102b6c;color:white;width:292px;padding:24px}
+ h1{font-size:22px;margin:8px 0}nav p{color:#deebff}label,button{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer}
+ label{border-bottom:1px solid #ffffff38}input{width:20px;height:20px;accent-color:#7fd6fa}
+ button{border:1px solid #a2bbe7;border-radius:10px;background:transparent;color:inherit;justify-content:center;width:100%;font:inherit;margin:10px 0}
+ button.primary{background:white;color:#1428a0;font-weight:bold}button:disabled{opacity:.5}
+ main{margin-left:292px;padding:22px}section{max-width:210mm;margin:0 auto 24px;background:white;padding:clamp(16px,4vw,50px);border-radius:10px}
+ header{color:#1428a0;letter-spacing:1px;font-weight:700}
+ h2{font-size:1.7em;margin:10px 0 18px;padding-bottom:12px;border-bottom:2px solid}
+ h3{font-size:1.05em;margin:14px 0 8px;break-after:avoid}
+ article,.check,aside,.line{break-inside:avoid}
+ article{border-bottom:1px solid #aabbce;padding:14px 0}article h3{margin-top:0}
+ .product,.line{display:flex;align-items:center;gap:14px}.product div{flex:1;min-width:0}
+ img{width:26%;height:140px;object-fit:contain}.line{justify-content:space-between;padding:4px 0}.line strong{white-space:nowrap}
+ .sum{margin:14px 0;font-size:1.15em;border-top:2px solid;padding-top:12px}
+ small{display:block;color:#1428a0;margin:8px 0}aside{margin:22px 0;border:1px solid;padding:14px;min-height:34mm}
+ @media screen and (max-width:960px){nav{position:static;width:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}nav>*:not(label):not(button){grid-column:1/-1}nav p,h1{margin:0}main{margin:0;padding:12px}}
+ @media screen and (max-width:540px){body{font-size:13.5px}.product{display:block}img{width:100%}.line{flex-wrap:wrap;gap:4px}input{flex-shrink:0}}
+ @media print{nav{display:none}body,header,small{background:white;color:black}body{font-size:11pt}main,section{margin:0;padding:0;max-width:none}section{break-after:page}section:not(:has(~ section:not([hidden]))){break-after:auto}img{height:34mm}h2{break-after:avoid}}
+ `);
+ const count=put(nav,'p');count.setAttribute('aria-live','polite');
+ const print=put(nav,'button','인쇄 · PDF 저장','primary');
+ const close=put(nav,'button','닫기');close.onclick=()=>w.close();
+ let ready=false;
+ function sync(){
+   const selected=docs.filter(({check})=>check.checked);
+   for(const {check,page} of docs)page.hidden=!check.checked;
+   count.textContent=selected.length?'선택 문서 '+selected.length+'개':'출력할 문서를 선택하세요';
+   print.disabled=!ready||!selected.length;
+ }
+ print.onclick=()=>w.print();
+ put(nav,'small','PDF는 인쇄 창에서 저장 대상을 선택하세요. 변경된 견적은 출력센터를 다시 열어 반영하세요.').style.color='white';
+ put(nav,'footer','');
+ sync();Promise.all(pending).then(()=>{ready=true;sync()});
+
+}
 function preview725(rows){
  const popup=window.open('','_blank');
  if(!popup){alert('안내서를 보려면 팝업을 허용해 주세요.');return}
@@ -10802,7 +10968,7 @@ function preview725(rows){
  rows.forEach(({k,m},i)=>{
    const block=add(sheet,'article','');
    add(block,'strong',(i+1)+'. '+k+'   ·   '+m.name);
-   const note=/냉장|에어드레서/.test(k)?'문이 열리는 방향과 주변 수납장 간격':/세탁|건조|식기|정수/.test(k)?'급수·배수 위치와 설치 방식':/TV|티비/.test(k)?'벽걸이 또는 스탠드 방식과 설치 위치':/에어컨/.test(k)?'실외기 자리와 배관 경로, 타공 필요 여부':/청소/.test(k)?'충전기 자리와 전원 위치':/인덕션/.test(k)?'상판 타공 규격과 전기 설비 점검 필요 여부':'전원 위치와 사용 공간';
+   const note=installNote745(k);
    add(block,'div','□  '+note+' 확인');
    add(block,'div','가로 __________   ×   높이 __________   ×   깊이 __________ mm');
  });
@@ -10891,6 +11057,7 @@ const budget=readCash(capField);
    if(budget&&totals.pay>budget)recover612(sales,totals,budget);
    budgetChoices585(sales,totals,budget);
 customerDeal(sales,totals,plans,other);
+dealTotal.append(button('통합 출력센터',()=>center745(items.map((r,i)=>({k:r.kind.value,m:r.v,cost:sales[i].sale})),sales,totals)));
 invoiceJump.disabled=false;
 if(strip){
  const gap=budget-totals.pay;
@@ -13640,6 +13807,7 @@ function present735(original,pools,brand=''){
    put(main,'small','설치 공간과 반입 경로를 확인해 주세요. 모델 변경은 이 제안서에만 적용됩니다.');
  }
  const foot=put(d.body,'footer');
+ action(foot,'통합 출력센터',()=>center745(rows, null, null, brand));
  action(foot,'설치 준비 안내서',()=>preview725(rows));
  action(foot,'제안서 인쇄 · PDF 저장',async()=>{
    await Promise.all(Array.from(d.images,img=>img.ready735));
