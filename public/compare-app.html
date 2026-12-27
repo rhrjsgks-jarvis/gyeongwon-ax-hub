@@ -13530,6 +13530,123 @@ const example635='4인 가족이고 34평 아파트로 이사합니다. 강아�
 story635.placeholder=example635;
 story635.oninput=()=>result635.replaceChildren();
 function resetBrief635(){story635.value='';result635.replaceChildren();brief635.open=false}
+function present735(original,pools,brand=''){
+ const win=window.open('','_blank');
+ if(!win){alert('고객용 화면을 열려면 팝업을 허용해 주세요.');return}
+ win.opener=null;
+ const d=win.document;d.title='우리 집 가전 제안서';d.documentElement.lang='ko';
+ function put(host,tag,value='',cls=''){
+   const e=d.createElement(tag);e.className=cls;e.textContent=value;host.append(e);return e;
+ }
+ function action(host,name,fn){
+   const b=put(host,'button',name);b.type='button';b.onclick=fn;return b;
+ }
+ const meta=put(d.head,'meta');meta.name='viewport';meta.content='width=device-width,initial-scale=1';
+ const head=put(d.body,'header');
+ put(head,'b','SAMSUNG');
+ action(head,'닫기',()=>win.close());
+ const main=put(d.body,'main');
+ const rows=original.slice();
+ put(d.head,'style',`
+ *{box-sizing:border-box}body{margin:0;color:#1428a0;background:#f2f5fa;font:15px/1.5 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+ header,main,footer{max-width:1180px;margin:auto;padding:16px 4%}
+ header,footer,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ header b{letter-spacing:2px;color:#1428a0;font-size:22px;margin-right:auto}
+ h1,h2,p{margin:0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-1px}
+ .line{justify-content:space-between;margin:0 0 16px}.line strong{font-size:22px;color:#1428a0}
+ button,select{font:inherit;font-weight:600;background:white;border:1px solid #bdcbe4;border-radius:10px;padding:11px 16px;color:#1428a0;max-width:100%;cursor:pointer}
+ button[aria-pressed=true],footer button:first-child{color:white;background:#123ca8;border-color:#123ca8}
+ button:disabled{color:#5b6476;background:#e8ebf0;cursor:default}
+ section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0}
+ article{background:white;border-radius:14px;padding:22px;min-width:0;break-inside:avoid}
+ article:only-child{grid-column:1/-1}article b{font-size:22px}article strong{display:block;color:#1428a0;font-size:22px;margin:8px 0}
+ img{display:block;width:100%;height:clamp(156px,23vh,260px);object-fit:contain;margin:10px auto}
+ small{display:block;color:#1428a0;font-size:13.5px;margin-top:6px}
+ select{width:100%;margin-top:12px}
+ aside{padding-top:16px;border-top:1px solid #ced8e7}footer{padding-top:0}
+ @media(max-width:660px){section{grid-template-columns:1fr}button,select{padding:10px;font-size:13.5px}article{padding:16px}}
+ @page{size:A4;margin:12mm}
+ @media print{body{background:white;font-size:10pt}button,select,nav,footer{display:none}article{padding:10px;border:1px solid #aaa}img{height:38mm}section{display:block}article{margin-bottom:10px}header,main{padding:0}small{font-size:9pt}}
+ `);
+ function card(box,k,m,label,cost){
+   const a=put(box,'article');put(a,'b',label);
+   const src=exactPhoto(m);
+   if(src){
+     const img=put(a,'img');img.alt=m.name;
+     img.ready735=(async()=>{
+       try{
+         const source=new Image();source.src=src;await source.decode();
+         const canvas=document.createElement('canvas');
+         const scale=Math.min(1,960/Math.max(source.width,source.height));
+         canvas.width=Math.round(source.width*scale);canvas.height=Math.round(source.height*scale);
+         canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
+         img.src=canvas.toDataURL();await img.decode();
+       }catch{img.replaceWith('사진 미등록')}
+     })();
+   }
+   put(a,'p',m.name);
+   put(a,'strong',cost>0?money(cost):'가격 확인 필요');
+   put(a,'small',price(m)[2]);
+   const details=DB[k].specItems.filter(t=>[mainKey(k),'dry','eGrade'].includes(t.key)&&Number.isFinite(m.specs[t.key])&&m.specs[t.key]>0);
+   put(a,'p',details.map(t=>t.label+' '+m.specs[t.key]+(t.unit||'')).join(' · '));
+   const features=(m.on||[]).filter(x=>typeof x==='string'&&x.length<50).slice(0,3);
+   if(features.length)put(a,'small',features.join(' · '));
+   return a;
+ }
+ let compare=-1;
+ function compareView(host,i){
+   const {k,m,cost}=rows[i],pair=closest(k,m,null,brand?{brand}:null);
+   const box=put(host,'section');
+   card(box,k,m,'삼성 · '+k,cost);
+   if(pair)card(box,k,pair.c,pair.brand+' · '+k,amount(pair.c));
+   else put(box,'article',(brand?brand+' ':'')+'비교 조건에 맞는 제품이 없습니다.');
+   put(host,'small','공통 사양이 가까운 모델입니다. 가격 기준과 포함된 서비스가 다를 수 있습니다.');
+ }
+ const choices=pools.map(pool=>pool.valid.slice().sort((a,b)=>a.cost-b.cost));
+ const plans=[choices.map(list=>list[0]),original,choices.map(list=>list.filter(x=>x.m.grade==='P').sort((a,b)=>b.score-a.score)[0])];
+ const total=list=>list.reduce((v,x)=>v+x.cost,0);
+ const same=(a,b)=>a.every((x,i)=>x?.m===b[i]?.m);
+ function draw(){
+   main.replaceChildren();
+   const line=put(main,'div','','line');
+   put(line,'h1','우리 집 가전 제안서');
+   put(line,'strong','참고가 합계 '+money(total(rows)));
+   const nav=put(main,'nav');
+   plans.forEach((plan,i)=>{
+     const valid=plan.every(Boolean);
+     const b=action(nav,['실속형','균형형','프리미엄형'][i]+(valid?'  '+money(total(plan)):' · 구성 불가'),()=>{
+       rows.splice(0,rows.length,...plan);compare=-1;draw();
+     });
+     b.disabled=!valid;b.setAttribute('aria-pressed',String(valid&&same(plan,rows)));
+   });
+   put(main,'small','실속형은 낮은 가격순, 균형형은 처음 선택한 구성입니다. 프리미엄형은 모든 품목에 해당 등급이 있을 때 선택할 수 있습니다.');
+   const delta=total(rows)-total(original);
+   put(main,'p','처음 구성 대비 '+difference(delta)+' · 설치비와 구매 혜택을 적용하기 전 참고가입니다.');
+   const box=put(main,'section');
+   rows.forEach(({k,m,cost},i)=>{
+     const a=card(box,k,m,k,cost);
+     const select=put(a,'select');select.setAttribute('aria-label',k+' 모델 변경');
+     for(const x of choices[i]){
+       const opt=put(select,'option',x.m===m?'모델 변경':difference(x.cost-cost)+' · '+x.m.name);
+       opt.selected=x.m===m;
+     }
+     select.onchange=()=>{rows[i]=choices[i][select.selectedIndex];draw();main.querySelectorAll('select')[i].focus()};
+     action(a,compare===i?'비교 닫기':'타사와 비교',()=>{
+       compare=compare===i?-1:i;draw();
+       if(compare>=0)main.querySelector('aside').scrollIntoView();
+     });
+   });
+   if(compare>=0)compareView(put(main,'aside'),compare);
+   put(main,'small','설치 공간과 반입 경로를 확인해 주세요. 모델 변경은 이 제안서에만 적용됩니다.');
+ }
+ const foot=put(d.body,'footer');
+ action(foot,'설치 준비 안내서',()=>preview725(rows));
+ action(foot,'제안서 인쇄 · PDF 저장',async()=>{
+   await Promise.all(Array.from(d.images,img=>img.ready735));
+   if(!win.closed)win.print();
+ });
+ draw();
+}
 function paperButton725(getRows){
  return button('설치 준비 안내서 · 미리보기',()=>preview725(getRows()));
 }
@@ -13633,6 +13750,7 @@ function run635(){
  }
  if(pick&&ideal.sum>pick.sum)say('우선 기능을 더 반영한 구성은 예산보다 '+money(ideal.sum-p.cap)+' 높아 제외했습니다.');
  explain633(result635,choice,pools);
+ result635.append(button('고객용으로 보기',()=>present735(choice.rows,pools,p.brand)));
  result635.append(paperButton725(()=>choice.rows));
  if(!pick)return;
  script634(result635,p,pick,notes);
@@ -13657,6 +13775,16 @@ launch615.before(quick667);
 const summary725=document.getElementById('summary725');
 if(summary725)summary725.onclick=()=>jumpSales(dealTotal);
 if(dealLines&&dealLines.parentElement)dealLines.parentElement.append(paperButton725(()=>items.map(row=>({k:row.kind.value,m:row.v}))));
+if(dealLines&&dealLines.parentElement)dealLines.parentElement.append(button('고객용 참고가 비교',()=>{
+ const pools=items.map(row=>{
+   const k=row.kind.value,guard=row.fitGuard;
+   const valid=available(k).filter(m=>!guard||guard.kind===k&&guard.allowed.has(m)).map(m=>({k,m,cost:amount(m),score:0})).filter(x=>x.cost>0);
+   return {valid};
+ });
+ const selected=items.map((row,i)=>pools[i].valid.find(x=>x.m===row.v));
+ if(!selected.every(Boolean)){alert('등록 참고가와 필수 조건을 확인한 모델만 비교할 수 있습니다.');return}
+ present735(selected,pools);
+}));
 if(dealOnly){
  startDeal(requestedModel?[{k:requestedKind,v:requestedModel}]:[{k:dealKinds[0]}]);
  if(requestedName&&!requestedModel){
