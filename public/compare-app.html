@@ -1346,10 +1346,10 @@ dialog.room675{background:#f2f5fb;font-size:15px}
       <div id="health-count" role="status"></div>
       <div class="health-grid">
        <label>자료 상태<select id="health-filter">
-        <option value="all">전체</option><option value="missing">사양 추가 확인</option>
+        <option value="all">전체</option><option value="missing">사양 추가 확인</option><option value="blank686">사양 공란</option><option value="test686">시험·설치 조건</option>
         <option value="trust2">자료 A · 대조 기록</option><option value="trust1">자료 B · 추가 확인</option><option value="trust0">자료 C · 원문·모델·판매 확인</option>
         <option value="origin">제조사 링크 없음</option><option value="photo">사진 없음</option>
-        <option value="date">가격 시점 점검</option><option value="status">판매 상태 점검</option>
+        <option value="date">가격 시점 점검</option><option value="status">판매 상태 점검</option><option value="new689">최근 3개월 출시</option>
         <option value="change">기준 대비 변경</option><option value="issue">검토할 제보</option>
        </select></label>
        <label>브랜드<select id="health-brand"><option value="">모든 브랜드</option></select></label>
@@ -2600,7 +2600,7 @@ const DB = {
       ],
       '에코백스':[
         { name:'에코백스 디봇 T90 Pro Omni', 
-          on:['직배수','70℃ 온수 물걸레세척','자동먼지비움','회전식 물걸레','AI 장애물회피','30,000Pa 흡입력(제조사 발표)'],
+          on:['롤러형 물걸레','자동먼지비움','AI 장애물회피','30,000Pa 흡입력(미국 제조사 발표)'],
           specs:{ as:1, docktype:3 , pa:30000} },
         { name:'에코백스 디봇 T30 PRO OMNI', 
           on:['11,000Pa 흡입력(제조사 발표)','트루엣지 물걸레 벽면 확장','제로탱글(엉킴방지)','70℃ 온수 물걸레세척+온풍건조','9mm 물걸레 리프팅'],
@@ -4604,7 +4604,9 @@ function rankedModels(cat,sam,brand,mode){
     if(brand && b!==brand) return;
     models.forEach((m,i)=>rows.push({b,i,m,...matchDistance(cat,sam,m,mode)}));
   });
-  const eligible=rows.filter(r=>!r.incompatible);
+  const valid691=rows.filter(r=>!r.incompatible&&!needsModelCheck(DB[cat].competitors[r.b][r.i])&&!discontinuedModels.has(DB[cat].competitors[r.b][r.i].name));
+  const samePackage=valid691.filter(r=>!r.packageMismatch);
+  const eligible=samePackage.length?samePackage:valid691;
   const comparable=eligible.filter(r=>r.common.length && !r.differentSize && r.gap!==null &&
     (!fitKeys[cat] || r.common.includes(fitKeys[cat])));
   const priced=!needsModelCheck(sam)&&mode!=='spec' && comparable.length>0;
@@ -6597,6 +6599,16 @@ const checked616={
   "디오스 AI 오브제컬렉션 김치톡톡 4도어 491L(1등급) Z490MEEF11": "판매 중 표시",
   "LG 디오스 오브제컬렉션 인덕션 빌트인(와이드존) BEF3AMB4": "품절 표시"
 };
+function availability689(name){
+ if(discontinuedModels.has(name))return '단종 확인';
+ if(modelWarnings689(name))return '품번 확인';
+ if(historicalPrice({name},'reference'))return '과거 가격·품절 기록';
+ const month=basisMonth([0,'',releaseMonths[name]]);
+ if(!month)return '출시월 미확인';
+ const now=new Date(),age=(now.getFullYear()-Number(month.slice(0,4)))*12+now.getMonth()+1-Number(month.slice(5));
+ return age<0?'출시 예정일 확인':age<3?'최근 3개월 출시':age>=24?'출시 2년 이상':'판매 여부 별도 확인';
+}
+function modelWarnings689(name){return needsModelCheck({name})||name.endsWith('RQ32C7B84AP')}
 function productStatus(name){
  const month=releaseMonths[name];
  const history=historicalPrice({name},'reference');
@@ -6610,12 +6622,14 @@ function provenance(p,model){
  p.append(' / '+productStatus(model.name));
  const name=model.name,record=manufacturerRecords[name];
  if(record)sourceLink(p,record[0],'제조사 제품 정보');
+ else if(listing690(name))sourceLink(p,listing690(name),'판매처 모델 정보');
  if(name.endsWith(' WD524VC'))p.append(' · 유사 품번 WD524VCT 가격 제외');
  for(const [label,entry] of [['출고가',launchPrices[name]],['참고가',referencePrices[name]]]){
   if(!entry)continue;
   const date=entry[2]?.match(/20[0-9]{2}[.년-] ?[0-9]{1,2}/)?.[0];
   sourceLink(p,entry[1],label+' 자료 · '+(date||'확인일 미기록'));
  }
+ if(needsPriceReview(name))p.append(' · '+priceNotes688(name).join(' / '));
  if(reviewedListings[name])p.append(' · 출시가 조사 2026-12-20');
 }
 function inspectRecord(cat,m){
@@ -6623,7 +6637,7 @@ function inspectRecord(cat,m){
  for(const it of DB[cat].specItems){
   const v=m.specs[it.key];
   if(it.key==='price'||it.custom&&!m.custom)continue;
-  if(it.key==='eGrade'&&!m.custom&&/\((86MRGB96BKA|OLED97G6KNA)\)$/.test(m.name)){excluded.push(it.label+' 비대상');continue}
+  if(it.key==='eGrade'&&!m.custom&&/\((86MRGB96BKA|OLED97G6KNA|86QNED86BKA)\)$/.test(m.name)){excluded.push(it.label+' 비대상');continue}
   if(v==='없음'||v==='비대상'){excluded.push(it.label+' '+v);continue}
   if(v==='미공개'){unpublished.push(it.label);continue}
   if(!knownSpec(v)||!String(v).trim()||typeof v==='number'&&(!Number.isFinite(v)||v<0)){
@@ -6780,6 +6794,11 @@ Object.assign(photoFiles,{
   "iPhone 17 Pro": "iphone635.png",
   "iPhone 17 Pro Max": "iphone635.png"
 });
+function listing690(name){
+ if(name.endsWith('AR60F15D12WS'))return 'https://www.galleria.co.kr/goods/initDetailGoods.action?goods_no=2505237983';
+ if(name.endsWith('AF90H19D27SRS'))return 'https://emart.ssg.com/item/itemView.ssg?itemId=1000817565758&salestrNo=6005&siteNo=6001';
+ return '';
+}
 function exactPhoto(m){
  if(!m||m.custom)return '';
  const code=manufacturerRecords[m.name]?.[1];
@@ -7232,14 +7251,14 @@ const regionalSources={
     "https://www.ecovacs.com/us/shop/deebot-robotic-vacuum-cleaner/deebot-t90-pro-omni",
     "T90 Pro Omni",
     [
-      "미국 · 30,000Pa"
+      "미국 · 30,000Pa · 4,000mAh · 충전 2.5시간 · 마루 저소음 흡입 140분 (2026.12.27)"
     ]
   ],
   "에코백스 디봇 T30 PRO OMNI": [
     "https://www.ecovacs.com/sg/deebot-robotic-vacuum-cleaner/deebot-t30-pro-omni-black",
     "T30 PRO OMNI",
     [
-      "싱가포르 블랙 · 11,000Pa"
+      "싱가포르 블랙 · 11,000Pa · 5,200mAh · 충전 3.1시간 · 작동 290분 (2026.12.27)"
     ]
   ],
   "드리미 X60 Ultra": [
@@ -7384,6 +7403,7 @@ const reviewedFields={
 };
 const lgPowerChecks={H876GBB031:43.7,S834MEE111:40.2,T873MEE111:43.7,H876GBB011:43.7,M876GBB231:43};
 function reviewLabel(m){
+ if(!m.custom&&m.name.endsWith('(86QNED86BKA)'))return '공식 대조 2026.12.27 · LG 스탠드·벽걸이 에너지소비효율등급 비대상';
  const checkedPower=!m.custom&&lgPowerChecks[manufacturerRecords[m.name]?.[1]];
  if(checkedPower)return '공식 대조 2026.12.22 · 월 소비전력 '+checkedPower+'kWh';
  const rec=!m.custom&&manufacturerRecords[m.name];
@@ -9560,7 +9580,10 @@ function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg
 ;(()=>{
 function price(m){
  const ref=referencePrices[m.name];
- if(ref?.[0]>0&&!historicalPrice(m,'reference'))return ref;
+ if(ref?.[0]>0&&!historicalPrice(m,'reference')){
+   const notes=priceNotes688(m.name).filter(x=>x.startsWith('참고가'));
+   return notes.length?[ref[0],ref[1],ref[2]+' · '+notes.join(' / ')]:ref;
+ }
  const launch=launchPrices[m.name];
  return launch?.[0]>0?[launch[0],launch[1],'출고가 · '+launch[2]]:null;
 }
@@ -9674,7 +9697,7 @@ function closest(k,m,rival,context=null){
      if(!deferComparison(m,fit)&&fit.common.includes(mainKey(k)))matches.push({brand,c,fit});
    }
  }
- const best=rival?matches.find(x=>x.c===rival.model):matches.sort((a,b)=>a.fit.distance-b.fit.distance)[0];
+ const best=rival?matches.find(x=>x.c===rival.model):matches.sort((a,b)=>a.fit.distance-b.fit.distance||b.fit.common.length-a.fit.common.length||sourceGrade(k,b.c).rank-sourceGrade(k,a.c).rank)[0];
  return best;
 }
 function evidence(k,m,best){
@@ -9703,6 +9726,9 @@ function benefit(k,m){
   공기청정기:'문을 닫고 쓰는 방이 있나요? 실제 사용할 공간을 기준으로 면적을 보세요.',
   에어드레서:'두꺼운 외투가 많으신가요? 옷의 두께에 따라 한 번에 관리할 수 있는 수량이 달라져요.',
   스마트폰:'영상이나 게임을 자주 쓰시나요? 배터리 용량과 실제 사용 시간은 다를 수 있어요.',
+  정수기:'얼음이나 온수를 자주 사용하시나요? 급수관과 냉장고 문 열림 공간도 확인해 주세요.',
+  인덕션:'큰 냄비를 함께 쓰시나요? 화구 간격과 기존 상판 타공 치수를 비교해 보세요.',
+  건조기:'세탁물 한 번 분량을 바로 건조하시나요? 건조 용량과 문 열림 공간을 같이 보세요.',
   노트북:'매일 들고 다니시나요? 화면 크기와 무게를 함께 비교해 보세요.'
  };
  return it.label+' '+(Number.isFinite(v)?v+it.unit:'미확인')+' · '+ask[k];
@@ -13205,6 +13231,14 @@ function dualAnalyze635(){
        pairs.forEach((x,i)=>{
          const detail=disclosure(result,(i+1)+' · '+x.k+' 사양과 기능 비교');
          chart647(detail,sam.lines[i],x);
+         detail.append(make('p',benefit(x.k,sam.lines[i].m)));
+         const evidence693=disclosure(detail,'비교 근거와 확인 조건');
+         for(const item of [sam.lines[i],x]){
+           const info=make('p',item.m.name+' · '+reviewLabel(item.m));
+           provenance(info,item.m);evidence693.append(info);
+           const check=inspectRecord(item.k,item.m);
+           if(check.missing.length||check.conditional.length)evidence693.append(make('small','확인 필요 · '+[...check.missing,...check.conditional].join(', ')));
+         }
          facts640(sam.lines[i],x).forEach(t=>detail.append(make('p',t)));
        });
        balanceRow(result,'삼성 오늘 결제액 차이',difference(sam.pay-rival.pay));
@@ -13524,10 +13558,13 @@ function catalogRows(){
        const pending=[...check.missing,...check.conditional];
        const tags=[];
        if(pending.length)tags.push('missing');
+       if(check.missing.length)tags.push('blank686');
+       if(check.conditional.length)tags.push('test686');
        if(!rec)tags.push('origin');
+       if(availability689(name)==='최근 3개월 출시')tags.push('new689');
        if(!exactPhoto(m))tags.push('photo');
        if(needsPriceReview(name))tags.push('date');
-       if(discontinuedModels.has(name)||historicalPrice(m,'reference')||productStatus(name).includes('2년 경과')||check.verify)tags.push('status');
+       if(discontinuedModels.has(name)||historicalPrice(m,'reference')||productStatus(name).includes('2년 경과')||check.verify||modelWarnings689(name))tags.push('status');
        const trust=sourceGrade(cat,m,check);
        tags.push('trust'+trust.rank);
        rows.push({id,cat,brand,name,m,pending,rec,check,tags,trust});
@@ -13540,16 +13577,22 @@ function basisMonth(entry){
  const match=String(entry?.[2]||'').match(/(20\d{2})[.년/-]\s*(0?[1-9]|1[0-2])(?!\d)/);
  return match?match[1]+'-'+match[2].padStart(2,'0'):'';
 }
-function needsPriceReview(name){
- const now=new Date();
- const entries=[launchPrices[name],referencePrices[name]].filter(Boolean);
- return !entries.length||entries.some(item=>{
-   const date=basisMonth(item);
-   if(!date||!item[1]?.startsWith('https://')||!(item[0]>0))return true;
-   const age=now.getFullYear()*12+now.getMonth()+1-Number(date.slice(0,4))*12-Number(date.slice(5));
-   return age<0||item===referencePrices[name]&&age>=3;
- });
+function priceNotes688(name,now=new Date()){
+ const issues=[];
+ for(const [label,e] of [['출고가',launchPrices[name]],['참고가',referencePrices[name]]]){
+   if(!e)continue;
+   const month=basisMonth(e);
+   if(!Number.isSafeInteger(e[0])||e[0]<=0)issues.push(label+' 금액 확인');
+   if(!e[1]?.startsWith('https://'))issues.push(label+' 근거 링크 확인');
+   if(!month){issues.push(label+' 기준월 없음');continue}
+   const age=(now.getFullYear()-Number(month.slice(0,4)))*12+now.getMonth()+1-Number(month.slice(5));
+   if(age<0)issues.push(label+' 미래 기준월');
+   if(label==='참고가'&&age>=3)issues.push('참고가 '+age+'개월 경과');
+ }
+ if(!launchPrices[name]&&!referencePrices[name])issues.push('가격 자료 미등록');
+ return issues;
 }
+function needsPriceReview(name){return priceNotes688(name).length>0}
 function catalogSnapshot(rows){
  return rows.map(({id,cat,brand,name,m,rec})=>({
    id,cat,brand,name,사양:m.specs,특징:m.on,등급:m.grade,가격:[launchPrices[name],referencePrices[name]],
@@ -13624,12 +13667,20 @@ function renderHealth(message='',focusId=''){
  const current=scope.filter(x=>!x.removed);
  const list=scope.filter(x=>filter==='all'?!x.removed:x.tags.includes(filter));
  const counts=healthEl('count');counts.replaceChildren();
- for(const [key,title] of [['all','등록'],['missing','사양 확인'],['origin','링크 없음'],['photo','사진 없음'],['date','가격 시점'],['status','판매 상태'],['trust2','자료 A'],['trust1','자료 B'],['trust0','자료 C'],['change','변경'],['issue','제보 대기']]){
+ for(const [key,title] of [['all','등록'],['missing','사양 확인'],['blank686','사양 공란'],['test686','조건 확인'],['origin','링크 없음'],['photo','사진 없음'],['date','가격 시점'],['status','판매 상태'],['new689','최근 출시'],['trust2','자료 A'],['trust1','자료 B'],['trust0','자료 C'],['change','변경'],['issue','제보 대기']]){
    const count=key==='all'?current.length:scope.filter(x=>x.tags.includes(key)).length;
    const b=action(counts,title+' '+(key==='change'&&!baseline?'—':count),()=>{healthEl('filter').value=key;renderHealth()});
    b.setAttribute('aria-pressed',String(filter===key));
  }
  const tools=healthEl('tools');tools.replaceChildren();
+ action(tools,'재확인 목록 CSV',()=>{
+   const rows695=[['품목','브랜드','모델','자료 등급','사양 공란','시험 조건','가격 확인 사유','판매 점검','제조사','보조 판매처','사진']];
+   for(const x of list.filter(x=>!x.removed&&x.tags.some(t=>['missing','photo','date','status','origin','issue','trust1','trust0'].includes(t))).sort((a,b)=>a.trust.rank-b.trust.rank)){
+     rows695.push([x.cat,x.brand,x.name,x.trust.label,x.check.missing.join(' / '),x.check.conditional.join(' / '),priceNotes688(x.name).join(' / '),availability689(x.name),x.rec?.[0]||'',listing690(x.name),exactPhoto(x.m)?'등록':'미등록']);
+   }
+   const csv=rows695.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+   const a=document.createElement('a');a.download='제품재확인.csv';a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ });
  action(tools,'전체 기준 저장',()=>{
    if(baseline&&!confirm('기존 기준을 현재 전체 등록 자료로 교체할까요?'))return;
    try{
@@ -13638,7 +13689,7 @@ function renderHealth(message='',focusId=''){
    }catch{healthEl('note').textContent='기준을 저장할 수 없습니다.'}
  });
  action(tools,'점검 결과 저장',()=>healthDownload('제품자료점검',list.map(x=>({name:x.name,brand:x.brand,cat:x.cat,
-   trust:x.trust,check:x.check,tags:x.tags,change:diff.get(x.id),record:snap.find(r=>r.id===x.id)}))));
+   priceIssues:priceNotes688(x.name),availability:availability689(x.name),listing:listing690(x.name),trust:x.trust,check:x.check,tags:x.tags,change:diff.get(x.id),record:snap.find(r=>r.id===x.id)}))));
  action(tools,'제보 내역 저장',()=>healthDownload('제품오류제보',reports)).disabled=!reports.length;
  healthEl('note').textContent=[message,baseline?'기준 '+new Date(baseline.time).toLocaleDateString('ko-KR'):'전체 기준을 저장하면 이후 등록 자료 변경을 확인할 수 있습니다.',list.length+'건 표시'].filter(Boolean).join(' · ');
  const host=healthEl('list');host.replaceChildren();
@@ -13649,11 +13700,14 @@ function renderHealth(message='',focusId=''){
    const line=t=>card.append(create('p',t));
    if(diff.has(x.id))line(diff.get(x.id));
    if(!x.removed){
+     line('판매 점검 · '+availability689(x.name)+' / 매장 재고 별도 확인');
      line(x.cat+' · '+productStatus(x.name)+(x.check.verify?' · 세부 모델 확인 필요':''));
      line(x.trust.label);line(reviewLabel(x.m));
+     for(const issue of priceNotes688(x.name))line('가격 점검 · '+issue);
      if(x.name.includes('퀀텀6'))sourceLink(card,'https://price.enuri.com/catalog/136792345','칩셋 대조 · 에누리');
      if(x.rec)sourceLink(card,x.rec[0],'제조사 원문 보기');
      else if(x.brand==='삼성')sourceLink(card,'https://www.samsungsvc.co.kr/download?code='+encodeURIComponent(x.name.split(' ').at(-1)),'삼성전자서비스에서 전체 코드 재검색');
+     if(x.check.excluded.length)line('비교 제외 · '+x.check.excluded.join(', '));
      if(x.pending.length)line('추가 확인 · '+x.pending.join(', '));
      if(x.check.unpublished.length)line('미공개 · '+x.check.unpublished.join(', '));
      if(!x.pending.length)line('추가 확인란 없음 · 전체 사양 검증을 의미하지 않습니다.');
@@ -13662,7 +13716,11 @@ function renderHealth(message='',focusId=''){
        const img=create('img','');img.loading='lazy';img.alt=x.name;img.src=photo;
        img.onerror=()=>img.replaceWith(create('p','사진을 불러오지 못했습니다.'));
        card.append(img);
-     }else line('사진 미등록');
+     }else{
+       line('사진 미등록');
+       if(listing690(x.name))sourceLink(card,listing690(x.name),'판매처 사진·모델명 대조 (제조사 자료 아님)');
+       else line('본체 라벨에서 정확한 모델 코드를 확인하세요.');
+     }
      for(const [title,entry] of [['출고가',launchPrices[x.name]],['참고가',referencePrices[x.name]]]){
        if(!entry?.[0]){line(title+' 미확인');continue}
        const p=create('p',title+' '+wonText(entry[0])+' · '+(entry[2]||'')+(basisMonth(entry)?'':' · 기준월 미기록'));

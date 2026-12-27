@@ -2291,6 +2291,8 @@ function resetUrlTabInputs() {
     const rows=window.eval('catalogRows()');
     const row=code=>rows.find(x=>x.name.includes(code));
     assertEq(row('Galaxy A36').m.specs.ram,6,'A36 국내 메모리');
+    assertTrue(row('86QNED86BKA').check.excluded.some(x=>x.includes('비대상')),'LG QNED 공식 효율 비대상');
+    assertTrue(row('AF90H19D27SRS').tags.includes('origin'),'판매처 링크 제조사 승격 금지');
     assertTrue(!row('86MRGB96BKA').m.specs.eGrade&&row('86MRGB96BKA').check.excluded.some(x=>x.includes('비대상')),'TV 등급 비대상');
     assertTrue(window.eval("Object.values(verifiedModels).every(rec=>!rec[0].includes('/support/model/')||rec[0].includes('/'+rec[1]+'/'))"),'사진 모델 코드 연결');
     assertTrue(row('VR80F01ADG').rec[2].join().includes('150분'),'물걸레 병행 시간');
