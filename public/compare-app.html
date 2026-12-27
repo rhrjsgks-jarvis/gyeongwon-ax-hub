@@ -13504,6 +13504,38 @@ if(dealOnly){
    dealLines.addEventListener('change',()=>hint.remove(),{once:true});
  }
 }
+function receive701(){
+ if(window.parent===window)return;
+ let params;
+ try{params=new URLSearchParams(window.parent.location.search)}catch{return}
+ const mode=params.get('start');
+ if(!['story','photo','budget','pack','quote','compare'].includes(mode))return;
+ if(!dealOnly&&mode!=='compare')return;
+ const detail={id:params.get('handoff'),value:''};
+ window.parent.dispatchEvent(new CustomEvent('consult705',{detail}));
+ const raw=detail.value.slice(0,900),parsed=parse629(raw);
+ if(mode==='compare'){
+   const field=document.getElementById('match-query');
+   field.value=raw.match(/\b(?=[A-Z0-9-]*\d)[A-Z][A-Z0-9-]{5,}/i)?.[0]||raw.replace(/타사|비교해\s*주세요|비교|부탁합니다/g,'').trim();
+   field.dispatchEvent(new Event('input',{bubbles:true}));jumpSales(field);return;
+ }
+ if(parsed.cap)capField.value=String(parsed.cap);
+ if(parsed.visit)occasion.value=parsed.visit;
+ refreshDeal();
+ if(raw){story635.value=raw;brief635.open=true;run635()}
+ if(mode==='photo'){
+   open615(dual635,other635.text);return;
+ }
+ if(mode==='pack'){
+   pack.open=true;event613.open=true;eventView613();
+   if(!raw||!parsed.kinds.length){open615(event613);return}
+ }
+ if(mode==='budget'&&!raw){open615(life603,environment);return}
+ if(mode==='quote'&&!raw){jumpSales(dealLines);return}
+ open615(brief635,story635);
+
+}
+if(window.parent!==window)requestAnimationFrame(receive701);
 // fit-end
 })();
 const ROUTE_MODE = new URLSearchParams(location.search).get('mode') || 'db';

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { HIDDEN } from '@/lib/hidden'   // 잠시 감춘 도구(시크릿쿠폰 — 2026-10-27)
 import styles from './home.module.css'
+import ConsultHome from '@/components/ConsultHome'
 import SalesDesk from '@/components/SalesDesk'
 import ConsultTray from '@/components/ConsultTray'
 import Link from 'next/link'
@@ -773,6 +774,7 @@ export default function Home() {
           </div>
         </div>
       </section>
+      <ConsultHome />
       <SalesDesk>
       <Link href="/consult" prefetch={false} className={styles.fitStart}>
         <strong><Icon name="target" size={20} />고객 맞춤 상담 시작</strong>

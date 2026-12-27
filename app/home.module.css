@@ -156,3 +156,22 @@
 .salesDesk a{text-decoration:none}
 .salesDesk .actions a,.salesDesk .actions button,.salesDesk .purposes a{overflow-wrap:anywhere}
 @media(max-width:380px){.salesDesk .actions{gap:4px}.salesDesk .actions a,.salesDesk .actions button{letter-spacing:-.04em}}
+
+.entry705{margin:14px 0;padding:20px;background:linear-gradient(125deg,#fff,#eff5ff);border:1px solid #d4e1f5;border-radius:14px;color:#101f38}
+.top705,.go705,.recent705{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.top705 h2{font-size:22px;font-weight:750;letter-spacing:-.04em}
+.entry705 button,.entry705 select{color:#1428a0;font-weight:650;min-height:42px;font-size:15px}
+.entry705 form{padding:12px;background:white;border:1px solid #b6cae9;border-radius:14px;margin:6px 0}
+.entry705 form:focus-within{box-shadow:0 0 0 3px #bfdbff}
+.entry705 textarea{display:block;resize:vertical;width:100%;font-size:15px;min-height:60px;line-height:1.5}
+.go705 label,.entry705 small,.recent705{font-size:13.5px;color:#1428a0}
+.go705 select{background:#f2f6ff;border-radius:10px;padding:4px}
+.go705 button{background:#1428a0;color:white;border-radius:10px;padding:8px 18px}
+.entry705 nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:14px}
+.entry705 nav button{background:white;border-radius:10px;display:flex;justify-content:center;align-items:center;gap:6px;border:1px solid #d4e1f5}
+.entry705 button:hover{box-shadow:0 2px 10px #16399624}
+.recent705{justify-content:flex-start;margin-top:8px}
+.recent705 button{font-size:13.5px}
+.recent705 button:last-child{margin-left:auto;color:#1428a0}
+@media(max-width:1200px){.entry705 nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.entry705{padding:12px}.entry705 nav button{flex-direction:column;font-size:13.5px;padding:8px 0}.go705 button{padding:6px 10px}.top705 h2{font-size:17px}.go705 select{font-size:13.5px}}
