@@ -1928,7 +1928,7 @@ function resetUrlTabInputs() {
       const selected=choices[choices.length-1];
       selected.click();
       const summary=out.querySelector('textarea').value;
-      assertTrue(summary.includes(selected.textContent)&&summary.includes('예산 초과'),kind+' 선택 제품과 총예산 반영');
+      assertTrue(summary.includes(selected.textContent)&&!/예산|[0-9,]+원/.test(summary),kind+' 선택 제품과 금액 분리');
       assertTrue(!summary.includes('타사 선호')&&!summary.includes('출고가'),kind+' 상담 메모 및 가격 기준 분리');
     }
     form.reset();
@@ -2039,7 +2039,7 @@ function resetUrlTabInputs() {
       f.value = value;
       f.dispatchEvent(new win.Event(f.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
     };
-    const quote = () => root.querySelector('#deal-export textarea')?.value || '';
+    const quote = () => root.querySelector('#deal-export .calc755')?.textContent || '';
     assertTrue(!root.hidden, '실구매가 전용 화면');
     set('sale', '2,000,000'); set('discount', 100000); set('used', 50000);
     set('fee', 30000); set('card', 80000); set('earned', 40000);
@@ -2102,7 +2102,7 @@ function resetUrlTabInputs() {
     root.querySelector('#deal-export button').click();
     const offer = win.document.querySelector('#showcase');
     assertEq(offer.querySelectorAll('.show-model').length,2,'패키지 구성 표시');
-    assertTrue(offer.textContent.includes('2,780,000원') && offer.textContent.includes('2,700,000원'), '고객용 결제액과 청구 할인 구분');
+    assertTrue(!/[0-9,]+원/.test(offer.textContent) && offer.textContent.includes('설치'), '고객용 금액 제외와 설치 안내 구분');
     assertTrue(!/경쟁사|온라인 비교|5,000,000|반론|프리미엄 경험|상담 전략/.test(offer.textContent), '내부 정보 제외');
     offer.remove();
     set('card', 99999999);
@@ -2159,7 +2159,7 @@ function resetUrlTabInputs() {
     action605('확인한 품목을 패키지로 비교');
     assertTrue(coach.textContent.includes('패키지 품목별 강점과 주의점'),'다품목 사양 안내');
     set('channel','sms');
-    assertTrue(message().includes('참고가 포함')&&!message().includes('S834MEE111'),'문자 참고가 표시와 내부 문구 제외');
+    assertTrue(message().includes('제품 안내')&&!/[0-9,]+원/.test(message())&&!message().includes('S834MEE111'),'문자 참고가 표시와 내부 문구 제외');
     set('channel','chat');
     assertTrue(message().includes('안녕하세요')&&!message().includes('경쟁사'),'카카오톡 초안');
     set('budget',20000000);
@@ -2206,7 +2206,7 @@ function resetUrlTabInputs() {
     set('limit649',100);action605('예산 구성 계산');
     assertTrue(dual.textContent.includes('유사 규격 최저 합계'),'한도 초과 설명');
     assertTrue(!sheet.includes('반론')&&!sheet.includes('목표 상한')&&dual.querySelector('.chart647').textContent.includes('동등'),'고객용 분리와 시각 비교');
-    assertTrue(sheet.includes('2,700,000원')&&sheet.includes('캐시백 50,000원')&&sheet.includes('사은품 5,000원')&&!sheet.includes('삼성스토어'),'비교표 조건 분리와 원문 제외');
+    assertTrue(sheet.includes('제품 비교표')&&!/[0-9,]+원/.test(sheet)&&!sheet.includes('삼성스토어'),'비교표 조건 분리와 원문 제외');
     assertTrue(dual.textContent.includes('규격 우선')&&dual.textContent.includes('유리한 쪽이 바뀝니다'),'구성 추천 및 역전 설명');
     own635.value+='\n카드할인 200000';action605('사진 견적 분석');
     assertTrue(dual.textContent.includes('중복 항목')&&!dual.querySelector('.sheet644'),'중복 할인 보류');
