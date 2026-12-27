@@ -11239,6 +11239,8 @@ function profile765(k,m){
  const dw=k==='식기세척기'&&['DW90F79P1U01S','DW80F73Y1UEWS','DW90F79F1UAP'].includes(code);
  return {code,dw,variant:variants765[code],body:models755[code]?.[0]};
 }
+const manual775='https://www.samsung.com/sec/support/user-manuals-and-guide/';
+const generalQR775='iVBORw0KGgoAAAANSUhEUgAAAKQAAACkAQAAAAAxzrjsAAABbElEQVR4nO1XsZHDMAwDc+nBDbz/WN4AnAB/UL7LVx+WYeGILiAcBEJOGe81jz9eAt+3/9Khqnqmu6rmNEtK0gYv3DSu02zgPgEUUUZr1J1m8+QL95DU/xHe+abUA+g+6y2+Piwpg/1qPscto4Bo+qrJBgvz9gRigB4CqrNe4QubsZpA2MGlrSVcCRDD2FA2WcFVIANtGQ7tJb6mJDjm1RFiAbeMYZ/lDRbUupb80PC8mhYuZ5B3dGAksGhRpLb0dYCpgMcSaz6TDUnhTOSx5QdmLIKeaVO6NX3JCBCL7fnXOSnm2H7tu6UvQGWCD/Wz0Y5/eaMNJjDdamjJv0qkJR94vLHC95HHSAlL3I3O/C3db+xkemSeRnsFFz6FaBFkcy1/ET8kz+NebuavmVBP/p7ZWPIZkoxK/hpVWe197xBzXV0jY7bOjThX5vFabqJNfX18ACo/S/dbRQb16NxvR5MV3Pf6/m/5rc/1/QH05RUgYLOqwQAAAABJRU5ErkJggg==';
 function center745(source,sales,t,brand=''){
  const rows=source.slice();
  const w=window.open('','_blank');
@@ -11456,6 +11458,223 @@ function center745(source,sales,t,brand=''){
    }
  }
  put(compare,'small','공통 사양 기준으로 선정한 제품입니다.');
+ const usage=sheet('우리 집 가전 사용 가이드',false);
+ usage.className='usage775';
+ const openGuide=put(nav,'button','사용 가이드 미리보기');
+ openGuide.onclick=()=>{
+   docs.find(x=>x.page===usage).check.checked=true;
+   sync();usage.scrollIntoView();
+ };
+ const tips775={
+  '냉장고':['냉장실과 냉동실 온도를 각각 조절해 보세요.','칸별 설정 온도와 조작부 잠금 해제 방법을 확인하세요.','문 패킹에 이물질이 끼었는지, 식품이 냉기 출구를 막는지 살펴보세요.','냉장이 약할 때','설정 온도와 문이 끝까지 닫히는지 확인하세요.',37615],
+  '김치냉장고':['칸마다 보관할 식품을 정하고 알맞은 모드를 선택하세요.','칸별 전원과 보관 모드를 확인하세요.','김치통 뚜껑과 패킹을 확인하고 내용물이 넘치지 않도록 관리하세요.','김치가 빨리 익을 때','해당 칸이 숙성 모드인지 보관 모드인지 확인하세요.',31165],
+  '세탁기·콤보':['옷의 세탁 라벨에 맞춰 코스와 탈수 강도를 선택하세요.','세제함 위치와 세제 종류, 통세척 코스를 확인하세요.','무세제 통세척 알림이 뜨면 세탁물과 세제를 넣지 않고 해당 코스를 실행하세요.','통세척 알림이 뜰 때','표시창의 코스명과 모델별 통세척 안내를 확인하세요.',28534],
+  '건조기':['세탁 라벨에서 건조기 사용이 가능한지 확인하세요.','옷감에 맞는 건조 코스와 건조 정도를 선택하세요.','건조 후 필터 상태를 확인하고 설명서에 맞춰 보풀을 제거하세요.','건조 시간이 길어질 때','필터 표시와 세탁물 양을 확인하세요.',41159],
+  'TV':['TV 방송과 외부 기기 화면을 전환해 보세요.','연결한 기기의 HDMI 단자 번호를 기록해 두세요.','화면과 리모컨의 관리 방법은 제품 설명서를 따르세요.','화면에 신호가 없을 때','외부 기기 전원과 선택한 입력 단자 번호를 확인하세요.',119075],
+  '청소기':['바닥 소재에 맞는 브러시와 흡입 단계를 선택하세요.','먼지통 분리 버튼과 충전 표시 위치를 확인하세요.','먼지통과 필터를 구분하고 물세척 가능 여부는 설명서에서 확인하세요.','흡입력이 약할 때','먼지통이 찼는지, 브러시와 흡입구가 막혔는지 확인하세요.',40882],
+  '로봇청소기':['바닥의 케이블을 정리하고 청소 범위를 확인하세요.','충전 위치와 청소 시작·복귀 방법을 확인하세요.','센서와 충전부의 오염 여부를 확인하고 모델별 청소 방법을 따르세요.','충전 위치로 돌아오지 못할 때','스테이션 앞 장애물과 센서 상태를 확인하세요.',2078925],
+  '에어컨':['희망 온도와 운전 모드를 함께 확인하세요.','실내기별 리모컨 작동과 바람 방향을 확인하세요.','먼지거름필터와 탈취필터의 관리 방법은 다릅니다. 설명서의 세척 가능 표시를 확인하세요.','바람이 약할 때','흡입구 주변과 먼지거름필터 상태를 확인하세요.',39912],
+  '식기세척기':['접시가 겹치지 않게 놓고 분사 날개의 회전 공간을 확인하세요.','식기세척기 전용 세제와 필터 위치를 확인하세요.','냄새 예방을 위해 내부 거름 필터는 1~2주 간격으로 청소하세요. 정수필터 교체와 구분하세요.','내부 냄새가 날 때','필터에 음식물이 남았는지 확인하고 지원하는 통살균 코스를 찾아보세요.',1327970],
+  '에어드레서':['의류의 관리 라벨에 맞춰 코스를 선택하세요.','급수통과 배수통의 위치를 구분하세요.','물통과 필터의 관리 시점을 확인하세요. 필터별 세척 방법은 설명서를 따르세요.','물통 알림이 뜰 때','급수와 배수 중 어떤 표시인지 먼저 확인하세요.',28670],
+  '인덕션':['인덕션 사용 표시가 있는 용기를 선택하세요.','사용할 화구와 조작부 잠금 표시를 확인하세요.','상판 관리 방법과 사용 가능한 세정제는 설명서를 확인하세요.','용기가 인식되지 않을 때','용기 바닥의 인덕션 사용 표시와 화구 크기를 확인하세요.','video/28121'],
+  '공기청정기':['공기 상태 표시와 풍량 조절 방법을 확인하세요.','필터 포장 제거 여부와 장착 방향을 설치 담당자와 확인하세요.','필터 교체 알림은 사용 환경과 운전 시간에 따라 달라집니다. 세척용과 교체용을 구분하세요.','필터 표시등이 켜질 때','교체 표시인지 세척 표시인지 구분하세요.',37614],
+  '정수기':['출수량 선택 방법과 잠금 기능을 확인하세요.','초기 세척과 출수 준비가 끝났는지 설치 담당자와 확인하세요.','교체 알림과 필터 품번을 대조하세요. 교체 후 절차는 해당 모델 설명서를 따르세요.','교체 알림이 뜰 때','필터 종류와 교체 순서를 확인하세요.',514700]
+ };
+ const fallback775=['주요 기능과 지원 범위를 제품 설명서에서 확인하세요.','기본 조작과 초기 설정을 확인하세요.','청소 방법과 소모품 적용 여부는 모델별 설명서를 따르세요.','사용이 어려울 때','모델명과 화면 표시를 기록해 공식 지원에서 확인하세요.'];
+ function link775(host,label,url){
+   const a=put(host,'a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+ }
+ function guide775({k,m},index){
+   const code=model755(m),guide=put(usage,'article');
+   const manual=code?'https://www.samsung.com/sec/support/model/'+code+'/':manual775;
+   const tip=tips775[k]||fallback775;
+   put(guide,'b',String(index+1).padStart(2,'0')+'   /   '+k,'category775');
+   put(guide,'h3',m.name);
+   const highlights=showFeatures(m);
+   if(highlights.length)put(guide,'p',highlights.join('   ·   '),'feature775');
+   function block(title,body){
+     const div=put(guide,'div','','step775');put(div,'b',title);put(div,'p',body);return div;
+   }
+   const examples=[
+     ['트위스트아이스메이커','얼음이 얼면 트레이 손잡이를 돌려 아래 보관통에 모으는 방식입니다.'],
+     ['맞춤보관실','장을 본 뒤 식재료 종류에 맞춰 별도 보관실의 모드를 선택해 보세요.'],
+     ['푸드쇼케이스','자주 꺼내는 음료나 소스는 바깥쪽 수납 공간에 두면 편리합니다.'],
+     ['세제자동투입','자동 투입을 쓸 때는 세제함의 종류와 투입량 설정을 먼저 확인하세요.'],
+     ['올인원컨트롤','호환되는 건조기와 전용 키트를 연결하면 세탁기 조작부에서 건조기도 제어할 수 있습니다.'],
+     ['오토오픈도어','코스를 마친 뒤 문이 자동으로 열리는 기능입니다. 문이 움직일 자리를 비워 두세요.'],
+     ['컵맞춤세척','컵을 자주 씻는다면 전용 세척 위치와 컵 배치 방법을 설명서에서 확인하세요.'],
+     ['플렉스존','넓은 조리 용기를 쓸 때 두 화구를 연결하는 기능입니다. 지원 용기부터 확인하세요.'],
+     ['냄새케어김치통','냄새 저감 필터가 들어간 김치통입니다. 뚜껑과 필터의 관리 방법을 따로 확인하세요.'],
+     ['분리형배터리','예비 배터리를 충전해 두면 청소 도중 배터리를 교체해 이어갈 수 있습니다.'],
+     ['정량출수','자주 쓰는 컵에 맞춰 한 번에 받을 물의 양을 선택할 수 있습니다.'],
+     ['자동급배수','스테이션에 물을 공급하고 빼는 방식입니다. 설치할 곳의 급수와 배수 경로를 확인하세요.'],
+     ['모션레이더','사용자의 위치에 맞춰 바람을 조절하는 모드가 있는지 리모컨에서 확인해 보세요.'],
+     ['폴딩멀티행어','옷의 종류에 맞게 옷걸이 형태를 바꾸는 방법을 확인하세요.'],
+     ['미세자동정온','보관 온도의 변화를 줄이는 기능입니다. 식재료에 맞는 온도 설정도 함께 확인하세요.']
+   ];
+   const features=(m.on||[]).join('|').replace(/\s/g,'');
+   const example=examples.find(([key])=>features.includes(key));
+   if(example)block(example[0],example[1]);
+   block('설치 직후','□ 모델명과 구성품 대조　 □ 기본 작동 확인　 □ '+installNote745(k)+' 확인');
+   const combo=code.startsWith('WD')||k==='세탁기·콤보'&&m.specs.dry>0;
+   block('처음 사용하기',tip[0]+' '+tip[1]+(combo?' 세탁 용량과 건조 용량은 다를 수 있으니 건조 전 허용량을 확인하세요.':''));
+   const st775=["RM90H91B1W", "RM70F90M1GD", "RF85DB90F1AP", "RS84DB5002CW", "WD90H25AHS", "WD90H25BHY", "WF25CB8895BV", "WF21CB6650BW", "WF21DG6650BW", "AF90H17D38EN", "VS90F40CSG", "VS28D950AIW", "VR90F01SAG", "VR80F01ADH", "VR80F01ADG", "VR70F00SGG", "DW90F79F1UAP", "RK70F49F1DD", "RQ49DB94H2AP", "DF90H24R5C", "DF24CB9900CR", "DF80H24R1D", "DF18CG3100TR", "NZ63DB553CFT", "NZ63B5056AK", "AP90H10198UDD", "AP90F08163UDD", "AP90H03163UGD", "AP70F06103RVD", "AP90H03193EGD", "AP70F03102RVD", "RWP70F15ANW", "RWP54421BF8M"];
+   if(st775.includes(code)){
+     const st=block('SmartThings 연결','앱 지원 확인 · 휴대폰을 Wi-Fi에 연결하고 삼성 계정으로 로그인하세요. SmartThings에서 + → 기기 추가를 누르고 제품 QR 또는 기기 목록을 선택한 뒤 화면을 따라가세요.');
+     put(st,'small','아래 QR은 설명서용입니다. 등록할 때는 제품에 부착된 QR을 사용하세요.');
+     if(k==='세탁기·콤보'&&!combo)link775(st,'드럼 세탁기 연결 도움말','https://www.samsungsvc.co.kr/solution/515659');
+   }else block('SmartThings','앱 지원 여부 미확인 · 본체 라벨의 전체 모델명으로 삼성전자 사양을 확인하세요.');
+   const parts={
+ "WD90H25AHS": [
+  [
+   "세탁기 급수호스(온수용)",
+   "SVC-204-2008"
+  ],
+  [
+   "필터 케이스",
+   "DC97-24758A"
+  ]
+ ],
+ "WD90H25BHY": [
+  [
+   "세탁기 급수호스(온수용)",
+   "SVC-204-2008"
+  ],
+  [
+   "필터 케이스",
+   "DC97-24758A"
+  ]
+ ],
+ "WF25CB8895BV": [
+  [
+   "세탁기 급수호스(온수용)",
+   "SVC-204-2008"
+  ]
+ ],
+ "WF21DG6650BW": [
+  [
+   "세탁기 급수호스(온수용)",
+   "SVC-204-2008"
+  ]
+ ],
+ "AF90H17D38EN": [
+  [
+   "프리필터",
+   "DB63-04756A"
+  ],
+  [
+   "프리필터",
+   "DB63-04768A"
+  ]
+ ],
+ "VS90F40CSG": [
+  [
+   "먼지봉투",
+   "DJ67-00913B"
+  ],
+  [
+   "제트 일회용 물걸레포 10매",
+   "DJ97-02814A"
+  ]
+ ],
+ "VR90F01SAG": [
+  [
+   "BESPOKE 제트 봇 먼지봉투",
+   "DJ67-00878B"
+  ],
+  [
+   "코너 브러쉬",
+   "DJ97-03565A"
+  ]
+ ],
+ "VR80F01ADH": [
+  [
+   "BESPOKE 제트 봇 먼지봉투",
+   "DJ67-00878B"
+  ],
+  [
+   "코너 브러쉬",
+   "DJ97-03565A"
+  ]
+ ],
+ "VR80F01ADG": [
+  [
+   "BESPOKE 제트 봇 먼지봉투",
+   "DJ67-00878B"
+  ],
+  [
+   "코너 브러쉬",
+   "DJ97-03565A"
+  ]
+ ],
+ "VR70F00SGG": [
+  [
+   "BESPOKE 제트 봇 먼지봉투",
+   "DJ67-00878B"
+  ],
+  [
+   "코너 브러쉬",
+   "DJ97-03565A"
+  ]
+ ],
+ "DW90F79F1UAP": [
+  [
+   "식기세척기 정수필터 내장형 교체용",
+   "DD82-02064A"
+  ]
+ ],
+ "DF90H24R5C": [
+  [
+   "에어드레서 미세먼지 집진필터 (대용량 전용)",
+   "DC63-02967A"
+  ]
+ ],
+ "DF24CB9900CR": [
+  [
+   "에어드레서 미세먼지 집진필터 (대용량 전용)",
+   "DC63-02967A"
+  ]
+ ],
+ "AP90F08163UDD": [
+  [
+   "인피티니 AI라인 S필터(33/80/100m)",
+   "DB94-10160A"
+  ]
+ ],
+ "RWP54421BF8M": [
+  [
+   "BESPOKE 냉장고/정수기(일체형) 4단계 교체용 정수필터",
+   "SVC-201-1013"
+  ]
+ ]
+};
+   const supplies=parts[code];
+   if(supplies){
+     const part=block('관련 소모품·부속품',supplies.map(([title,id])=>title+'  '+id).join(' / '));
+     put(part,'small','삼성전자서비스 적용 모델 목록 · 2026-12-07 기준. 주문 전 기존 부품 표시와 전체 모델명을 확인하세요.');
+   }
+   const routine=k==='에어컨'&&code==='AF90H17D38EN'?'홈멀티형 먼지거름필터는 적어도 2주마다 청소하세요. ':'';
+   block('청소와 관리',routine+tip[2]+(combo?' 건조 필터 관리 알림도 확인하세요.':''));
+   const problem=block(tip[3],tip[4]+' 문제가 반복되면 표시 문구와 모델명을 기록해 서비스에 문의하세요.');
+   const id=k==='에어컨'&&m.name.includes('벽걸이')?183571:tip[5];
+   const help=id?'https://www.samsungsvc.co.kr/'+(typeof id==='number'?'solution/':'')+id:'https://www.samsungsvc.co.kr/';
+   link775(problem,'삼성전자서비스 · '+(id?'제품군별 도움말':'지원 검색'),help);
+   const end=put(guide,'div','','manual775');
+   const a=link775(end,'',manual);
+   const img=put(a,'img');img.alt=(code||'삼성전자')+' 설명서 QR';img.src='data:image/png;base64,'+(code?models755[code][2]:generalQR775);
+   const info=put(end,'div');
+   link775(info,code?'삼성전자 공식 지원 · '+code:'삼성전자 설명서 검색',manual);
+   put(info,'small',code?'QR을 스캔한 뒤 매뉴얼 & 다운로드에서 한국어 자료를 찾아보세요.':'모델명이 축약되었거나 지원 페이지가 미확인입니다. 본체 라벨의 전체 모델명으로 검색하세요.');
+   put(info,'small','제품군 공통 안내입니다. 세부 절차와 관리 주기는 해당 모델 설명서를 우선하세요.');
+ }
+ rows.forEach(guide775);
+ const onlyGuide=put(nav,'button','사용 가이드만 선택');
+ onlyGuide.onclick=()=>{
+   for(const x of docs)x.check.checked=x.page===usage;
+   sync();usage.scrollIntoView();
+ };
+
+
  put(d.head,'style',`
  @page{size:A4;margin:14mm}
  *{box-sizing:border-box}body{margin:0;background:#edf1f8;color:#1428a0;font:15px/1.55 "Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
@@ -11484,6 +11703,20 @@ function center745(source,sales,t,brand=''){
  .result765,.record765{padding:12px;background:#eef5ff;margin:12px 0;font-size:.95em}
  .warn765{color:#943516;font-weight:bold}.result765 p,.record765 p{margin:6px 0}
  @media print{.survey765{display:none}.record765{padding:6px;background:white;border-left:2px solid;font-size:10pt;break-inside:avoid}.warn765{color:black}}
+ .usage775 article{color:#1428a0;border:0;padding:8px 0 22px}
+ .usage775 article+article{border-top:1px solid #b6c9de;padding-top:26px}
+ .usage775 h3{font-size:1.35em;margin:7px 0}
+ .category775,.usage775 a{color:#1428a0}
+ .feature775{background:#edf4ff;padding:12px;border-left:3px solid #3256a2;font-weight:bold}
+ .step775{display:grid;grid-template-columns:26% minmax(0,1fr);gap:4px 14px;border-bottom:1px solid #d2dcec;padding:12px 0;break-inside:avoid}
+ .step775 p{margin:0}.step775 small,.step775 a{grid-column:2}
+ .usage775 small{color:#1428a0;margin:3px 0}
+ .manual775{display:flex;align-items:center;gap:12px;margin-top:14px;break-inside:avoid}
+ .manual775 img{width:100px;height:100px;display:block}
+ @media screen and (max-width:560px){.step775{display:block}.step775 p{margin-top:6px}.manual775 img{width:78px;height:78px}}
+ @media print{.usage775 article{font-size:10.5pt;break-inside:auto}.usage775 article+article{break-before:page;border:0;padding:0}
+ .usage775 .step775{padding:9px 0}.usage775 .manual775 img{width:25mm;height:25mm}
+ .usage775 *{color:black!important}.usage775 .feature775{border-color:black}}
  @media screen and (max-width:960px){nav{position:static;width:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}nav>*:not(label):not(button){grid-column:1/-1}nav p,h1{margin:0}main{margin:0;padding:12px}}
  @media screen and (max-width:540px){body{font-size:13.5px}.product{display:block}img{width:100%}.line{flex-wrap:wrap;gap:4px}input{flex-shrink:0}}
  @media print{nav{display:none}body,header,small{background:white;color:black}body{font-size:11pt}main,section{margin:0;padding:0;max-width:none}section{break-after:page}article{break-inside:avoid}section:not(:has(~ section:not([hidden]))){break-after:auto}img{height:34mm}h2{break-after:avoid}}
