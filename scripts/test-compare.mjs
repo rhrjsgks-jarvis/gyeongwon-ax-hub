@@ -2221,6 +2221,10 @@ function resetUrlTabInputs() {
     assertTrue(panel.textContent.includes('12,000,000원')&&panel.textContent.includes('추천을 견적에 반영'),'가족 예산과 추천');
     action605('추천을 견적에 반영');
     assertEq(root.querySelectorAll('[data-deal="model"]').length,3,'일체형 중복 방지');
+    story.value='신혼 입주 고양이와 아이 계획 예산 1,200만 원 LG';action605('구매 조건 분석');
+    assertTrue(['혼수 · 입주','자녀 계획','LG에서 받은','12,000,000원','선택 품목으로 다시 분석'].every(t=>panel.textContent.includes(t)),'복합 목적 상담');
+    story.value='세탁기 냉장고 1만원 반려견 없음';action605('구매 조건 분석');
+    assertTrue(panel.textContent.includes('구매를 미루면')&&!panel.textContent.includes('털이 주로'),'분할 구매 및 부정문');
     story.value='냉장고 900리터 이상 100만원';action605('구매 조건 분석');
     assertTrue(!panel.textContent.includes('추천을 견적에 반영'),'예산 충돌 이관 금지');
     root.querySelector('#deal-reset').click();

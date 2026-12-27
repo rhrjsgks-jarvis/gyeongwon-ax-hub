@@ -15,10 +15,10 @@ const modes = Object.keys(routes) as Mode[]
 
 function detect(q:string):Mode{
  if(/사진|촬영|스캔|PDF|견적서|견적.{0,6}(받|가져|비교)/i.test(q))return 'photo'
- if(/혼수|신혼|입주|이사/.test(q))return 'pack'
+ if(/혼수|신혼|입주|이사|새집/.test(q))return 'pack'
  if(/예산|만원|만 원|원 이하/.test(q))return 'budget'
  if(/비교|타사/.test(q))return 'compare'
- if(/추천|가족|구입|구매|필요/.test(q))return 'story'
+ if(/추천|가족|구입|구매|필요|반려동물|고양이|강아지|자녀 계획|출산 준비/.test(q))return 'story'
  if(/견적|결제|실구매/.test(q))return 'quote'
  return q?'search':'story'
 }
