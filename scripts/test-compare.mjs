@@ -2193,6 +2193,7 @@ function resetUrlTabInputs() {
     assertTrue(dual.querySelector('.grid661').textContent.includes('교체 전'),'교체 내역 표시');
     set('cap661',100);action605('3안 다시 계산');
     assertTrue(dual.querySelector('.grid661').textContent.includes('초과'),'예산 부족 경고');
+    assertTrue(!!dual.querySelector('.track682'),'비교 사양 비율 표시');
     const sheet=dual.querySelector('.sheet644').textContent;
     const target655=()=>dual.querySelector('.target650').textContent;
     assertTrue(target655().includes('추가 조정 필요액70,000원'),'오늘 결제 목표');

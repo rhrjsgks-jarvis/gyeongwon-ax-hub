@@ -1053,7 +1053,7 @@ dialog.room675{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-
 .room675 summary{cursor:pointer;font-weight:700}
 .room675 .strip675{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .room675 .plans675{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:16px 0}
-.room675 .plans675 button{text-align:left;padding:16px}
+.room675 .plans675 button{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:16px;word-break:keep-all}
 .room675 .plans675 strong{display:block;font-size:clamp(20px,3vw,28px)}
 .room675 .plans675 small{color:inherit;display:block}
 .room675 meter{display:block;width:100%;height:16px;accent-color:#00a98f}
@@ -1067,6 +1067,51 @@ dialog.room675{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-
 .room675 img{display:block;object-fit:contain;width:100%;height:155px}
 .room675 .deal-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #edf1f6}
 .room675 .deal-row b{text-align:right}
+dialog.room675{background:#f2f5fb;font-size:15px}
+.room675 header{background:#101f42;padding:12px max(4%,calc((100% - 1120px)/2));padding-top:max(12px,env(safe-area-inset-top))}
+.room675 header button{font-size:13.5px;padding:6px 12px}
+.room675>section{padding-top:14px}
+.room675 .plans675{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+.room675 .plans675 button{border-radius:14px;padding:16px 20px}
+.room675 .plans675 button[aria-pressed=true]{background:linear-gradient(120deg,#102797,#1555c4)}
+.room675 article,.room675>section>details{box-shadow:0 4px 18px #162c5710;border-radius:14px}
+.room675 .products675{gap:18px}
+@media(max-width:620px){
+.room675 .plans675{display:flex;overflow:auto;scroll-snap-type:x proximity;padding-bottom:4px}
+.room675 .plans675 button{flex:1 0 46%;padding:10px;scroll-snap-align:start}
+.room675 .plans675 strong{font-size:17px}
+.room675 .strip675 button{flex:auto;font-size:13.5px}
+.room675 header{font-size:13.5px}
+.room675>section{padding:12px 12px 80px}
+}
+.room675 .photo679{display:block;width:100%;position:relative;border:0;background:#f6f8fc;border-radius:14px;cursor:zoom-in}
+.room675 .photo679 span{position:absolute;bottom:10px;right:10px;background:white;border-radius:10px;padding:3px 9px;font-size:13.5px}
+.room675 .photo679 img{height:clamp(185px,30vh,320px);mix-blend-mode:multiply}
+.room675 .products675 h3{margin:8px 0;font-size:22px}
+.room675 .products675 article>strong{font-size:22px;color:#1428a0}
+.room675 .products675 label{display:block;margin-top:14px}
+@media(min-width:800px){
+.room675 .products675 article:only-child:has(.photo679){display:grid;grid-template-columns:38% 1fr;column-gap:28px;align-content:start;padding:28px}
+.room675 .products675 article:only-child:has(.photo679)>:not(.photo679){grid-column:2}
+.room675 .products675 article:only-child .photo679{grid-row:1/8;align-self:start}
+.room675 article:only-child .photo679 img{height:360px}
+}
+.room675 .bar680{display:block;height:8px;background:#d8e2f4;position:relative;margin:12px 0;border-radius:10px}
+.room675 .bar680 span{display:block;background:#26b69f;height:100%;border-radius:10px}
+.room675 .bar680 i{position:absolute;top:-4px;width:3px;height:16px;background:currentColor}
+.room675 .facts681{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px;margin-top:14px}
+.room675 .facts681 div{padding:10px;background:#eef4ff;border-radius:10px}
+.room675 .facts681 strong{display:block;color:#1428a0}
+#deal .track682{height:6px;margin:9px 0;background:white;border-radius:10px}
+#deal .track682 div{height:100%;background:#1428a0;border-radius:10px}
+#deal .chart647>div:nth-child(2) .track682 div{background:#738099}
+#deal .chart647>div:last-child .track682 div{background:#d7741c}
+.room675 .matrix675 .win683{color:#1428a0;font-weight:700}
+.room675 .matrix675>div:nth-child(odd):not(:first-child){background:#f6f8fc}
+@media(min-width:720px){.room675 .matrix675>div{font-size:17px;padding:14px}}
+.room675 details{scroll-margin-top:90px}
+.room675 .plans675{position:relative}
+.room675 .primary675{width:100%;font-weight:700}
 #deal .invite669{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px;background:#eef4ff;border-radius:14px}
 #deal .invite669 small{width:100%}
 #deal .invite669 label{display:flex;gap:6px;align-items:center}
@@ -12488,6 +12533,10 @@ function chart647(host,a,b,swap=false){
    const matched=rows.filter(x=>x.tag===tag);
    const col=make('div');col.append(make('strong',(swap?(tag==='동등'?tag:tag==='삼성 우위'?'선택 우위':'이전 우위'):tag)+' '+matched.length));
    for(const row of matched)col.append(make('small',row.label+' · '+row.x+' / '+row.y));
+   if(matched.length){
+     const track=make('div','','track682'),bar=make('div');
+     bar.style.width=(matched.length/rows.length*100)+'%';track.append(bar);col.querySelector('strong').after(track);
+   }
    chart.append(col);
  }
  host.append(chart,make('small',(swap?'선택 모델 / ':'삼성 / ')+b.brand+' 순서 · 비교 가능한 수치만 표시합니다. 항목 수는 종합 점수가 아닙니다.'));
@@ -12753,36 +12802,61 @@ function room668(plans,pools,limit,commit){
  room.setAttribute('aria-label','고객과 함께 비교');
  const sum=p=>p.rows.reduce((n,x)=>n+x.cost,0);
  const viewers=plans.map(p=>({label:p.label,rows:p.rows.slice(),initial:p.rows.slice(),liked:false}));
- let at=0,only=false;
- const close=()=>{room.close();room.remove()};
+ let at=0,only=false,compareOpen=false;
+ const frame=window.frameElement;
+ let restore=()=>{};
+ function present677(){
+   if(!frame)return;
+   const previous=frame.getAttribute('style');
+   const floating=typeof frame.showPopover==='function'&&!frame.hasAttribute('popover');
+   if(floating){frame.setAttribute('popover','manual');try{frame.showPopover()}catch{frame.removeAttribute('popover')}}
+   frame.style.cssText='position:fixed!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border:0!important;padding:0!important;margin:0!important;background:white!important;transform:none!important;z-index:2147483647!important';
+   restore=()=>{
+     if(floating){if(frame.matches(':popover-open'))frame.hidePopover();frame.removeAttribute('popover')}
+     if(previous===null)frame.removeAttribute('style');else frame.setAttribute('style',previous);
+     window.removeEventListener('pagehide',restore);
+   };
+   window.addEventListener('pagehide',restore);
+ }
+ const close=()=>{room.close();room.remove();restore()};
  function exit(){
    if(confirm('고객 화면을 닫고 상담사 화면으로 돌아갈까요? 이 화면에서 변경한 구성은 저장되지 않습니다.'))close();
  }
  room.oncancel=e=>{e.preventDefault();exit()};
  room.addEventListener('keydown',e=>e.stopPropagation());
  bar.append(make('strong','삼성 가전  /  함께 고르기'),button('상담사로 돌아가기',exit));
- room.append(bar,body);document.body.append(room);room.showModal();
+ room.append(bar,body);document.body.append(room);present677();try{room.showModal()}catch(e){restore();room.remove();throw e}
  function draw(){
    body.replaceChildren();
    const p=viewers[at];
    body.append(make('small','등록 참고가 기준 · 설치비와 할인은 별도입니다.'));
 
    const tabs=make('div','','plans675');
-   const max=Math.max(limit,...viewers.map(sum));
+   const max=Math.max(limit,...viewers.filter(v=>!only||v.liked).map(sum));
    viewers.forEach((v,i)=>{
      if(only&&!v.liked)return;
      const tab=button('',()=>{at=i;draw()});
      tab.setAttribute('aria-pressed',String(i===at));
-     const n=sum(v),meter=make('meter');meter.max=max;meter.value=n;meter.setAttribute('aria-label',v.label+' 구성 금액');
+     const n=sum(v),meter=make('span','','bar680'),fill=make('span');
+     fill.style.width=(100*n/max)+'%';meter.append(fill);
+     if(limit){
+       const tick=make('i');tick.style.left='calc('+100*limit/max+'% - 2px)';meter.append(tick);
+       if(n>limit)fill.style.background='linear-gradient(to right,#32c3ac '+100*limit/n+'%,#ff975a '+100*limit/n+'%)';
+     }
      tab.append(make('span',(v.liked?'★ ':'')+v.label),make('strong',money(n)),meter,
        make('small',limit?money(Math.abs(limit-n))+(n>limit?' 예산 초과':' 예산 여유'):'참고 합계'),
-       make('small',i===at?'현재 선택':'선택한 안보다 '+difference(n-sum(p))));
+       make('small',i===at?'현재 선택':'차액 '+difference(n-sum(p))));
      tabs.append(tab);
    });
    body.append(tabs);
+   if(!only&&viewers.length>2&&window.innerWidth<=620)body.append(make('small','좌우로 밀어 다른 구성도 확인하세요.'));
+   const selected=tabs.querySelector('[aria-pressed=true]');
+   if(selected)requestAnimationFrame(()=>{tabs.scrollLeft=selected.offsetLeft-tabs.offsetLeft});
+   if(limit)body.append(make('small','희망 예산 '+money(limit)+' · 세로선은 예산, 주황색은 초과 금액입니다.'));
    const active=viewers.filter(v=>!only||v.liked);
    if(active.length>1){
      const compare=disclosure(body,'후보별 주요 사양 나란히 보기');
+     compare.open=compareOpen;compare.ontoggle=()=>{if(compare.isConnected)compareOpen=compare.open};
      p.rows.forEach((x,i)=>{
        const block=make('div','','matrix675');
        const row=(label,values)=>{
@@ -12798,7 +12872,14 @@ function room668(plans,pools,limit,commit){
        for(const it of DB[x.k].specItems){
          if(it.key==='price')continue;
          const data=active.map(v=>specDisplay(it,specValue(v.rows[i].m,it.key)));
-         if(data.some(v=>v!=='미확인'))row(it.label,data);
+         if(data.some(v=>v!=='미확인')){
+           row(it.label,data);
+           const nums=active.map(v=>specValue(v.rows[i].m,it.key));
+           if(it.score!==false&&['high','low'].includes(it.better)&&nums.every(n=>Number.isFinite(n)&&n>0)&&new Set(nums).size>1){
+             const best=(it.better==='low'?Math.min:Math.max)(...nums);
+             block.lastElementChild.querySelectorAll('span').forEach((cell,j)=>{if(nums[j]===best)cell.append(make('small',' · 우위','win683'))});
+           }
+         }
        }
        compare.append(block);
      });
@@ -12810,8 +12891,18 @@ function room668(plans,pools,limit,commit){
    p.rows.forEach((x,i)=>{
      const card=make('article'),choices=pools[i].valid;
      const src=exactPhoto(x.m);
-     if(src){const image=make('img');image.src=src;image.alt=x.m.name;image.onerror=()=>image.hidden=true;card.append(image)}
+     if(src){
+       const image=make('img'),zoom=button('',()=>zoomPhoto(x.m));
+       zoom.className='photo679';zoom.setAttribute('aria-label',x.m.name+' 사진 확대');
+       image.src=src;image.alt=x.m.name;image.onerror=()=>zoom.remove();zoom.append(image,make('span','확대 ＋'));card.append(zoom);
+     }
      card.append(make('small',(i+1)+' · '+x.k),make('h3',x.m.name),make('strong',money(x.cost)));
+     const features=make('div','','facts681');
+     const specs681=DB[x.k].specItems.filter(it=>it.key!=='price'&&it.key!=='dim'&&it.score!==false&&Number.isFinite(specValue(x.m,it.key))&&specValue(x.m,it.key)>0);
+     for(const it of specs681.slice(0,3)){
+       const fact=make('div');fact.append(make('small',it.label),make('strong',specDisplay(it,specValue(x.m,it.key))));features.append(fact);
+     }
+     if(features.childElementCount)card.append(features);
      const select=selectField(card,'customer671-'+i,'제품 바꾸기',choices.map((c,j)=>[String(j),c.m.name+' · '+money(c.cost)]));
      select.value=String(choices.indexOf(x));select.disabled=choices.length<2;
      select.onchange=()=>{p.rows[i]=choices[+select.value];draw();room.querySelector('[data-deal="customer671-'+i+'"]').focus({preventScroll:true})};
@@ -12856,6 +12947,7 @@ function room668(plans,pools,limit,commit){
    actions.prepend(like,filter);
 
    const delivery=disclosure(body,'상담 마무리 · 전달자료');
+   actions.append(button('전달자료 보기',()=>{delivery.open=true;delivery.scrollIntoView({block:'start'})}));
    const options=selectField(delivery,'send674','전달 범위',[['one','현재 선택한 구성'],...(saved.length?[['liked','관심 구성 전체 ('+saved.length+')']]:[])]);
    const bundle=make('div');delivery.append(bundle);
    function prepare(){bundle.replaceChildren();send664(bundle,options.value==='liked'?saved:[p],limit,sum,true)}
@@ -13004,11 +13096,11 @@ function send664(host,plans,limit,sum,customer=false){
    preview.open=true;
    preview.append(button('후보별 사양·금액 한 파일로 저장',()=>{
      const doc=document.implementation.createHTMLDocument('삼성 가전 구성 안내');
-     const style=make('style','body{margin:24px auto;padding:0 5%;max-width:840px;font:15px/1.65 sans-serif;overflow-wrap:anywhere}h1,h2{color:#1428a0}article{break-inside:avoid;border-top:1px solid #ccd9eb;padding:10px 0}p{white-space:pre-line}');
+     const style=make('style','body{margin:24px auto;padding:0 5%;max-width:840px;font:15px/1.65 sans-serif;overflow-wrap:anywhere}h1{background:#102048;color:white;padding:22px;border-radius:14px}h2{color:#1428a0;break-after:avoid}article{break-inside:avoid;border:1px solid #ccd9eb;border-radius:14px;padding:18px;margin-bottom:14px}article div{border-bottom:1px solid #edf1f6;padding:6px}article strong{display:block;margin-bottom:12px;color:#1428a0}p{white-space:pre-line;background:#f4f7fc;padding:18px;border-radius:14px}');
      const charset=make('meta');charset.setAttribute('charset','utf-8');doc.head.prepend(charset);
      const meta=make('meta');meta.name='viewport';meta.content='width=device-width,initial-scale=1';
      doc.head.append(meta,style);
-     doc.body.append(make('h1','삼성 가전 구성 안내'),make('p',msg));
+     doc.body.append(make('h1','삼성 가전 구성 안내'),make('small',new Date().toLocaleDateString('ko-KR')+' · 참고 견적'),make('p',lines.slice(1).join('\n')));
      plans.forEach(plan=>{
        doc.body.append(make('h2',plan.label+' · '+money(sum(plan))));
        for(const x of plan.rows){
@@ -13039,9 +13131,11 @@ function send664(host,plans,limit,sum,customer=false){
      rows.push(part);
    }
    canvas.height=rows.length*56+120;ctx.fillStyle='#fff';ctx.fillRect(0,0,1080,canvas.height);
-   ctx.fillStyle='#1428a0';ctx.fillRect(0,0,1080,128);
+   const navy=ctx.createLinearGradient(0,0,1080,128);navy.addColorStop(0,'#102048');navy.addColorStop(1,'#1745bb');
+   ctx.fillStyle=navy;ctx.fillRect(0,0,1080,128);
    rows.forEach((s,i)=>{
      const title=/^(가성비형|균형형|프리미엄형)/.test(s);
+     if(title){ctx.fillStyle='#edf4ff';ctx.fillRect(30,70+i*56,1020,56)}
      ctx.fillStyle=!i?'white':title?'#1428a0':'#192036';ctx.font=!i?'bold 44px sans-serif':title?'bold 31px sans-serif':'32px sans-serif';
      ctx.fillText(s,60,i?110+i*56:80,960);
    });
