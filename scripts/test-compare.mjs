@@ -2308,7 +2308,15 @@ function resetUrlTabInputs() {
     const rows=window.eval('catalogRows()');
     assertEq(rows.find(x=>x.name.includes('퀀텀6')).m.specs.ram,8,'퀀텀6 국내 메모리');
     assertEq(rows.find(x=>x.name.includes('A9 에어')).m.specs.bat,40,'대표 구성 표준 모드');
-    assertTrue(window.eval("referencePrices['iPhone 17 (512GB)'][0]===1750000&&!launchPrices['iPhone 17 (512GB)']"),'판매가 별도 관리');
+    assertTrue(window.eval("referencePrices['iPhone 17 (512GB)'][0]===1750000&&launchPrices['iPhone 17 (512GB)'][0]===1590000&&launchPrices['iPhone 17 (512GB)'][1]!==referencePrices['iPhone 17 (512GB)'][1]"),'판매가 별도 관리');
+    assertTrue(window.eval("referencePrices['iPhone Air (512GB)'][0]===2090000&&launchPrices['iPhone Air (512GB)'][0]===1890000"),'Air 판매가와 출시가 분리');
+    const model835=code=>rows.find(x=>x.name.includes(code)).m;
+    assertEq(model835('SQ10GJ1WAS').specs.eGrade,4,'LG 에어컨 에너지 등급');
+    assertEq(model835('OLED77C6SNA').specs.hz,120,'TV 기본 주사율과 VRR 최대 구분');
+    assertEq(model835('AP70F03102RVD').specs.area,33.1,'청정 면적 소수점');
+    const fridge835=model835('RS84DB5002CW');
+    assertTrue(window.checkedKeys835(fridge835).includes('cap')&&!window.checkedKeys835({...fridge835,specs:{...fridge835.specs,cap:1}}).includes('cap'),'사양 변경 시 대조 표시 자동 해제');
+    assertTrue(window.productStatus(model835('75QNED85').name).includes('스탠드형 단종'),'대표 구성 단종 표시');
     const host=val('choice-guide'),draw=window.eval('choiceGuide');
     const fact={rank:-1,k:'cap',say:'용량 비교',label:'용량'};
     draw({facts:[fact],benefit:{},question:'질문'});
