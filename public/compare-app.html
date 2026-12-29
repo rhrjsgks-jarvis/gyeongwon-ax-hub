@@ -15477,13 +15477,111 @@ function workspace815(){
    #stage845 p{font:500 17px/1.55 system-ui;margin:12px 0;color:#28496b}
    #stage845 .tag{background:#eef5ff;padding:12px 16px;border-radius:12px;color:#1343a8;font-weight:700}
    #stage845 .intro{max-width:1160px;margin:0 auto 20px;font:bold clamp(23px,2.5vw,36px)/1.3 system-ui;letter-spacing:-.04em}
+   #stage845 .choices855{display:flex;gap:6px;flex-wrap:wrap}
+   #stage845 .choices855 button:last-child{margin-left:0}
+   #stage845 .result855{padding:14px 0;border-top:1px solid #dce6f4}
+   #stage845 .result855 small{display:block;margin:6px 0;color:#42597b}
+   #stage845 .hint855{font-size:14px;line-height:1.55;color:#365079;margin:10px 0}
    #stage845 .drawing{display:grid;place-items:center;background:#e2efff;border:2px solid #2864b5;border-radius:6px;margin:15px auto;color:#10479a;font-weight:bold}
    @media(max-width:1024px){#stage845>div:last-child{padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
    @media(max-height:850px){#stage845 .tag{padding:7px 12px;margin:7px 0}#stage845 .card{padding:16px}}
    @media(max-width:650px){#stage845 .pair{grid-template-columns:1fr}#stage845 button{font-size:14px;padding:7px 10px}#stage845 .hero img{height:24vh}#stage845 .scene{padding:18px 4vw}}
    `),nav,body,foot);
    const tags=x=>x.custom?[]:fitTags(x).filter(t=>!/[0-9,]+원|가격|혜택|할인|결제|적립|포인트|카드사/.test(t));
+
+   const original=list.map(row=>row.m),prefs=new Set(),pools=new Map();
+   let otherDoors=false,family='',occasion='',active=0,planning=false;
+   const priorities={
+     '공간 활용':/핏|슬림|빌트인|직렬|일체형/,
+     '관리 편의':/자동세제|자동 투입|자동투입|세척|청소|필터|제균|통살균|자동관리|먼지비움/,
+     '절전 기능':/절전|에너지|효율/,
+     '반려동물':/펫|반려|털 제거/,
+     '자녀 계획':/잠금|살균|위생|아기/,
+     '쉬운 조작':/음성|컨트롤|제어|오토오픈/
+   };
+   function ranked(n){
+     const k=list[n].k,base=original[n],field=metric(k);
+     if(!pools.has(n)){
+       const candidates=base.custom?[]:available(k).filter(x=>!exit835[x.name]&&(modelType(k,x)===modelType(k,base)||(k==='냉장고'&&otherDoors&&modelType(k,x)))&&!matchDistance(k,base,x,'spec').packageMismatch);
+       pools.set(n,candidates.map(x=>({x,features:tags(x),cap:checkedKeys835(x).includes(field?.key)?Number(capacity(k,x)):0})))
+     }
+     const pool=pools.get(n),large=family==='3인 이상',small=family==='1~2인';
+     const values=pool.map(t=>t.cap).filter(x=>x>0),min=Math.min(...values),max=Math.max(...values);
+     const capacityChoice=/냉장|세탁|건조|식기세척/.test(k)&&values.length>1&&max>min;
+     return pool.map(({x,features,cap})=>{
+       const reasons=[];
+       for(const label of prefs){
+         const match=features.find(t=>priorities[label].test(t));
+         if(match)reasons.push(label+' · '+match)
+       }
+       const hits=reasons.length;
+       if(occasion){
+         const rule=occasion==='신혼'?/디자인|패널|컬러|키친핏/:priorities['공간 활용'];
+         const feature=features.find(t=>rule.test(t));
+         if(feature)reasons.push(occasion+' · '+feature)
+       }
+       if(capacityChoice&&cap>0&&((large&&cap===max)||(small&&cap===min)))
+         reasons.push(family+' · '+field.label+' '+cap+field.unit);
+       return {x,reasons,hits,score:hits*3+reasons.length}
+     }).sort((a,b)=>b.score-a.score||Number(b.x===base)-Number(a.x===base)||a.x.name.localeCompare(b.x.name,'ko'))
+   }
+   function plan(summary=false){
+     planning=true;
+     const action=(label,fn,on)=>{const b=button(label,fn);if(on!==undefined)b.setAttribute('aria-pressed',String(on));return b};
+     nav.replaceChildren(action('제품 구성',()=>go(0)),action('맞춤 추천',()=>plan(),!summary),action('최종 구성',()=>plan(true),summary),button('닫기',()=>d.close()));
+     const grid=make('div','','pair'),left=make('div','','card'),right=make('div','','card');
+     body.replaceChildren(make('div',summary?'선택한 제품을 확인해 주세요':'우리 집에 맞는 제품 찾기','intro'),grid);
+     grid.append(left,right);
+     const print=()=>center745(list.map(({k,m})=>({k,m})),null,null,'',-1);
+     foot.replaceChildren(button('처음 선택으로',()=>{list.forEach((r,n)=>r.m=original[n]);family=occasion='';otherDoors=false;pools.clear();prefs.clear();plan()}),make('span',list.length+'개 품목'),button(summary?'선택 제품 안내책자':'최종 구성 보기',summary?print:()=>plan(true)));
+     foot.lastChild.className='next';
+     if(summary){
+       grid.replaceChildren();
+       list.forEach(({k,m},n)=>{
+         const el=make('div','','card'),reasons=ranked(n).find(t=>t.x===m)?.reasons||[];
+         el.append(make('b',k),make('p',m.custom?'직접 등록 제품':m.name),make('p',reasons.join(' / ')||'직접 선택','tag'),make('p',size755(m)),button('다시 선택',()=>{active=n;plan()}),button('상세 보기',()=>{i=n;go(1)}));
+         grid.append(el)
+       });
+       body.scrollTop=0;return
+     }
+     function group(title,labels,on,change){
+       left.append(make('p',title));
+       const row=make('div','','choices855');left.append(row);
+       labels.forEach(label=>row.append(action(label,()=>{change(label);plan()},on(label))))
+     }
+     left.append(make('b','생활 조건'));
+     group('함께 사용하는 인원',['1~2인','3인 이상'],v=>family===v,v=>family=family===v?'':v);
+     group('구매 계기',['신혼','입주','이사'],v=>occasion===v,v=>occasion=occasion===v?'':v);
+     group('중요한 점 · 여러 개 선택',Object.keys(priorities),v=>prefs.has(v),v=>prefs.has(v)?prefs.delete(v):prefs.add(v));
+     left.append(make('p','선호 기능을 먼저 보고, 신혼은 디자인, 입주·이사는 공간 관련 특징을 반영합니다. 용량을 대조한 주방·세탁 제품은 1~2인에 작은 용량, 3인 이상에 큰 용량을 우선합니다.','hint855'));
+     const row=make('div','','choices855');right.append(row);
+     list.forEach(({k},n)=>row.append(action((n+1)+' '+k,()=>{active=n;plan()},active===n)));
+     row.style.marginBottom='8px';
+     if(list[active].k==='냉장고')right.append(action('다른 도어 유형 포함',()=>{otherDoors=!otherDoors;pools.clear();plan()},otherDoors));
+     const pool=ranked(active),selected=list[active],base=original[active];
+     right.setAttribute('aria-live','polite');
+     right.append(make('p','선택 중 · '+(selected.m.custom?'직접 등록 제품':selected.m.name),'hint855'));
+     if(!pool.length||!pool[0].score)right.append(make('p',pool.length?'조건에 맞는 근거가 아직 없습니다. 선택 범위의 후보를 표시합니다.':'추천 후보가 없어 현재 제품을 유지합니다.'));
+     const best=pool.slice(0,3);
+     best.forEach(({x,reasons,hits},index)=>{
+       const tile=make('div','','result855');
+       const extras=tags(x).filter(t=>!tags(base).includes(t));
+       tile.append(make('strong',(reasons.length?index+1+'순위 · ':'')+x.name));
+       if(prefs.size)tile.append(make('small','선호 조건 '+hits+' / '+prefs.size+' 일치'));
+       tile.append(make('p',reasons.join(' / ')||'일치하는 조건 미확인','hint855'));
+       if(x!==base){
+         if(modelType(selected.k,x)!==modelType(selected.k,base))tile.append(make('small','도어 구조 변경 · 문을 여는 공간과 가구장 치수를 다시 확인하세요.'));
+         const gain=extras[0];
+         const tip=gain&&(/자동세제|자동투입|자동세척/.test(gain)?'직접 관리할 단계가 줄어드는지 확인해 보세요.':/핏|슬림/.test(gain)?'가구장과의 간격을 비교해 보세요.':'평소 사용하는 상황에서 시연해 보세요.');
+         tile.append(make('small',gain?'후보에 별도 기재 · '+gain+' — '+tip:'기존 제품과의 기능 차이는 별도 확인해 주세요.'))
+       }
+       tile.append(action(selected.m===x?'선택됨':'이 제품 선택',()=>{selected.m=x;plan()},selected.m===x));right.append(tile)
+     });
+     right.append(make('p','기능 이름이 달라도 같은 기능을 지원할 수 있습니다. 선택은 이번 프레젠테이션과 안내책자에만 적용됩니다.','hint855'));
+     if(selected.m!==base)right.append(button('이 품목만 원래대로',()=>{selected.m=base;plan()}))
+   }
    function render(){
+     planning=false;
      const {k,m}=list[i],grid=make('div','','pair');
      nav.replaceChildren(...tabs.map((label,j)=>{
        const b=button(label,()=>go(j));b.setAttribute('aria-pressed',String(page===j));return b
@@ -15498,6 +15596,7 @@ function workspace815(){
      }
      function box(title){const el=make('div','','card');el.append(make('b',title));grid.append(el);return el}
      if(!page){
+       const launch=button('생활 조건으로 맞춤 추천  →',()=>{body.scrollTop=0;plan()});launch.className='next';body.insertBefore(launch,grid);launch.style.marginBottom='14px';
        list.forEach(({k,m},n)=>{
          const tile=card(m,k,()=>{i=n;go(1)});
          tile.append(make('p',tags(m)[0]||size755(m)),make('p','제품 보기  →','tag'))
@@ -15544,8 +15643,8 @@ function workspace815(){
    }
    function go(n){if(n>=0&&n<tabs.length){page=n;render()}}
    body.ontouchstart=e=>start=e.touches.length===1?e.touches[0]:null;
-   body.ontouchend=e=>{if(!start)return;const end=e.changedTouches[0],dx=end.clientX-start.clientX;if(Math.abs(dx)>65&&Math.abs(dx)>2*Math.abs(end.clientY-start.clientY))go(page-Math.sign(dx));start=null};
-   d.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft')go(page+(e.key==='ArrowRight'?1:-1))};
+   body.ontouchend=e=>{if(planning||!start)return;const end=e.changedTouches[0],dx=end.clientX-start.clientX;if(Math.abs(dx)>65&&Math.abs(dx)>2*Math.abs(end.clientY-start.clientY))go(page-Math.sign(dx));start=null};
+   d.onkeydown=e=>{if(planning)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft')go(page+(e.key==='ArrowRight'?1:-1))};
    d.onclose=()=>d.remove();document.body.append(d);d.showModal();render()
  }
  bar.append(make('b','상담 작업실'),button('프레젠테이션',present845),button('고객 화면',()=>showOffer([products()[focus815]])),button('안내책자',()=>center745(products(),null,null,'',-1)),button('견적 복귀',()=>modal.close()));
