@@ -1900,17 +1900,17 @@ const DB = {
         on:['AI Vision(제미나이 연동, 37종 식재료 인식)','32형 대형 터치스크린','하이브리드쿨링','음성인식 제어'],
         specs:{ cap:864, power:42.7, eGrade:1, as:1, noise:34, size:'912 × 1,853 × 916' , fridgeCap:509, freezeCap:355} },
       { name:'BESPOKE AI 4도어 (902L) RM70F90M1GD', grade:'S',
-        on:['푸드쇼케이스 홈바','AI절약모드','하이브리드쿨링','AI 비전인사이드'],
+        on:['푸드쇼케이스 홈바','멀티냉각','접이선반','긴채소 보관실','AI절약모드'],
         specs:{ cap:902, power:44.4, eGrade:1, as:1, noise:34, size:'912 × 1,830 × 922' , fridgeCap:536, freezeCap:366} },
       { name:'BESPOKE 4도어 에센셜 (874L) RF85DB90F1AP', grade:'S',
-        on:['맞춤보관실 176ℓ(냉동실과 별도)','SmartThings','미세자동정온','엣지정온쿨링','반영구탈취','UV위생'],
+        on:['맞춤보관실 176ℓ(냉동실과 별도)','트리플 독립냉각','UV청정탈취기','SmartThings','접이선반'],
         specs:{ cap:874, power:43.0, eGrade:1, as:1, noise:35 , size:'912 × 1,853 × 916', fridgeCap:521, freezeCap:177} },
       /* 2026-08-13 제품 크기 신규 — 모델파인더의 색상 변형 `RS84DB5002WW` 에서 가져왔다
          (접미 CW/WW 는 색상이고 치수는 같다). 같은 제품인지는 두 갈래로 검산했다 —
          용량 852L 과 에너지등급 2 가 아래 값과 그대로 일치한다.
          출처는 카탈로그가 아니라 삼성닷컴 조사분이며, 이 항목의 다른 모델들과 같은 출처다. */
       { name:'BESPOKE 양문형 (852L) RS84DB5002CW', grade:'B',
-        on:['트위스트 아이스메이커','메탈쿨링'],
+        on:['트위스트 아이스메이커','더블냉각','일반 쿨링커버','솔라파워탈취기','SmartThings'],
         specs:{ cap:852, power:51.5, eGrade:2, as:1, noise:36, size:'912 × 1,780 × 892' , fridgeCap:532, freezeCap:320} }
     ],
     competitors:{
@@ -1965,18 +1965,18 @@ const DB = {
       { key:'size',  label:'제품 크기 (W×H×D)', unit:'mm', better:'high', score:false }
     ],
     sells:[
-      '하이브리드쿨링 — 냉장·냉동 독립 냉각으로 온도 교차오염 없이 식재료 신선도 극대화',
-      'AI Vision(제미나이 연동, 플래그십 모델 기준) — 32형 터치스크린으로 37종 식재료 자동 인식, 유통기한·레시피 관리',
-      'UV위생 — 냉장고 내부 위생 관리 기능 (모델별 탑재)'
+      '하이브리드쿨링 — RM90H91B1W는 컴프레서와 펠티어 소자를 함께 사용합니다.',
+      '푸드 쇼케이스 — RM70F90M1GD 오른쪽 도어에 자주 꺼내는 음료를 놓아 보세요.',
+      '맞춤보관실 — RF85DB90F1AP의 176L는 냉동실 용량과 구분합니다.',
     ],
     counters:[
-      { issue:'LG 용량이 더 큰 경우', strategy:'용량보다 하이브리드쿨링의 신선도 보존력을 강조. 실제 활용 공간은 비슷하며 냉각 효율이 더 높습니다.' },
-      { issue:'LG 가격이 저렴한 경우', strategy:'하이브리드쿨링·AI Vision 등 프리미엄 기능의 가치를 환산하면 합리적임을 설명.' }
+      { issue:'LG 용량이 더 큰 경우', strategy:'냉장실과 냉동실 용량을 따로 비교하고, 가장 큰 용기가 들어가는지 확인하세요.' },
+      { issue:'LG 가격이 저렴한 경우', strategy:'주로 사용하는 수납칸과 도어 구조를 확인하고 해당 모델에 있는 기능만 시연하세요.' }
     ],
     scripts:[
-      { trigger:'가격 비교 시', text:'"가격이 조금 더 높아 보이지만, 저희 플래그십은 AI Vision과 하이브리드쿨링으로 식재료를 자동 인식·관리해주기 때문에 실사용 편의성에서 확실한 차이가 있습니다."' },
-      { trigger:'LG 브랜드 선호 시', text:'"LG도 좋은 제품입니다. 하지만 저희 비스포크는 AI Vision으로 스마트폰에서 냉장고 내부를 실시간 확인하고 식재료 관리까지 되는 차별화 기능이 있습니다."' },
-      { trigger:'경쟁사 기능 언급 시', text:'"도어쿨링+ 기능 좋죠. 저희는 거기에 5면 메탈쿨링을 더해 냉장고 내부 전면에서 균일한 냉기가 유지됩니다. 특히 도어 쪽 식재료도 신선하게 보관됩니다."' }
+      { trigger:'가격 비교 시', text:'어떤 식재료를 많이 보관하시나요? 자주 쓰는 칸부터 비교해 드릴게요.' },
+      { trigger:'LG 브랜드 선호 시', text:'두 제품에서 자주 여는 문과 선반 높이를 함께 확인해 보실까요?' },
+      { trigger:'경쟁사 기능 언급 시', text:'모델별 냉각 방식과 수납 구조가 달라요. 실제 사용하실 칸부터 살펴보겠습니다.' }
     ]
   },
 
@@ -2035,7 +2035,7 @@ const DB = {
         on:['AI 세탁건조','프리히트(하이브리드 히트펌프 진화형)','AI 이불세탁건조','세제자동투입(11단계)','오토오픈도어','통세척'],
         specs:{ wash:25, dry:20, eGrade:1, as:1, noise:51.7, size:'686 × 1,110 × 875' } },
       { name:'BESPOKE AI 세탁기 올인원컨트롤 (25kg) WF25CB8895BV', grade:'S',
-        on:['올인원컨트롤','오토오픈도어','디지털인버터모터'],
+        on:['올인원컨트롤','세제자동투입','오토오픈도어','펫케어 세탁','버튼 잠금','무세제통세척+'],
         specs:{ wash:25, dry:0, eGrade:1, as:1, noise:51.7, size:'686 × 984 × 875' } },
       { name:'BESPOKE 그랑데 AI 세탁기 (21kg) WF21CB6650BW', grade:'S',
         on:['AI 맞춤세탁','앱연동','AI 절약모드','강화유리 도어'],
@@ -6629,7 +6629,13 @@ const checked616={
   "디오스 AI 오브제컬렉션 김치톡톡 4도어 491L(1등급) Z490MEEF11": "판매 중 표시",
   "LG 디오스 오브제컬렉션 인덕션 빌트인(와이드존) BEF3AMB4": "품절 표시"
 };
-const checked835={
+const lg865={
+ 'LG 코드제로 A9 AI 올인원타워 듀얼배터리 (AI958WB)':[0,{weight:2.51,watt:320}],
+ 'LG 코드제로 A9 AI 올인원타워 싱글배터리 (AI927BA)':[0,{weight:2.54,watt:320}],
+ 'LG 코드제로 A7 Core (A730WC)':[0,{weight:2.47,watt:220}],
+ 'LG 코드제로 A9 에어':[0,{weight:1.97,watt:150}]
+};
+const checked835={...lg865,
  "BESPOKE AI 패밀리허브 4도어 (864L) RM90H91B1W":[1,{"cap":864,"fridgeCap":509,"freezeCap":355,"power":42.7,"eGrade":1,"size":"912 × 1,853 × 916"}],
  "BESPOKE AI 4도어 (902L) RM70F90M1GD":[1,{"cap":902,"fridgeCap":536,"freezeCap":366,"power":44.4,"eGrade":1,"size":"912 × 1,830 × 922"}],
  "BESPOKE 4도어 에센셜 (874L) RF85DB90F1AP":[1,{"cap":874,"fridgeCap":521,"freezeCap":177,"power":43,"eGrade":1,"size":"912 × 1,853 × 916"}],
@@ -6803,7 +6809,31 @@ const prices835={
  "LG 퓨리케어 AI 360˚ 공기청정기 (66㎡) AS206NSHA":[1709000,"https://prod.danawa.com/info/?pcode=105181373","가격비교 자료"],
  "LG 퓨리케어 AI 360˚ 공기청정기 플러스 (100㎡) AS305DWWA":[1464000,"https://prod.danawa.com/info/?pcode=76160270","가격비교 자료"]};
 const exit835={"LG QNED 4K 75인치 (75QNED85)":"75QNED85AKA 스탠드형","LG 코드제로 A9 에어":"AS9000YR"};
-const stamp835='2026.12.29';
+const stamp835='2026.12.29',stamp865='2026.12.30';
+const verifiedDate865=m=>Object.hasOwn(lg865,m.name)?stamp865:stamp835;
+const notes865={
+ '트위스트 아이스메이커':'얼음 틀을 돌려 얼음을 꺼냅니다. 얼음을 자주 쓰시면 한 번에 만드는 양과 보관통 위치를 살펴보세요.',
+ '더블냉각':'냉장실과 냉동실을 나누어 냉각합니다. 평소 많이 쓰는 칸의 용량도 함께 보세요.',
+ '일반 쿨링커버':'냉장고 안쪽의 냉각부를 덮는 부분입니다. 이 모델은 일반 커버를 사용합니다.',
+ '푸드쇼케이스 홈바':'오른쪽 문에서 음료와 소스를 꺼낼 수 있어요. 자주 사는 병이 들어가는지 확인해 보세요.',
+ '멀티냉각':'여러 냉기 출구를 사용합니다. 큰 용기를 넣을 때 냉기 통로를 가리지 않는지 살펴보세요.',
+ '접이선반':'높은 냄비나 병을 넣을 때 선반 일부를 접어 자리를 만들 수 있어요.',
+ '트리플 독립냉각':'세 공간을 따로 냉각합니다. 식재료별로 어느 칸을 쓸지 정해 보세요.',
+ '맞춤보관실 176ℓ(냉동실과 별도)':'보관할 식품에 맞춰 설정하는 별도 칸입니다. 냉동실과 구분해 용량을 비교하세요.',
+ 'UV청정탈취기':'냉장고 안의 냄새를 관리합니다. 냄새가 강한 음식은 밀폐 용기에 담아 주세요.',
+ '올인원컨트롤':'호환 건조기를 전용 상단 설치 키트로 직렬 설치하면 세탁기에서 건조기도 조작할 수 있어요.',
+ '세제자동투입':'세제를 미리 채워 두고 사용합니다. 사용하는 세제가 자동 투입에 맞는지 확인하세요.',
+ '오토오픈도어':'세탁 종료 후 문이 열릴 공간을 남겨 주세요. 앞쪽 가구나 통로와 간섭이 없는지 확인하세요.',
+ '하이브리드쿨링':'컴프레서와 펠티어 소자 두 가지 방식으로 냉각합니다. 소비전력은 제품별 월 사용량으로 비교하세요.'
+};
+function explain865(el,m,features){
+ if(m.custom||!/(RS84DB5002CW|RM70F90M1GD|RF85DB90F1AP|RM90H91B1W|WF25CB8895BV)$/.test(m.name))return;
+ const items=features.filter(t=>Object.hasOwn(notes865,t));
+ if(!items.length)return;
+ const box=document.createElement('div');box.className='explain865';
+ for(const t of items){const p=document.createElement('p');p.textContent=t+' · '+notes865[t];box.append(p)}
+ sourceLink(box,official835(m),'삼성전자 사양 보기 · '+stamp865+' 기능 확인');el.append(box)
+}
 function checkedKeys835(m){
  const raw=!m.custom&&checked835[m.name]?.[1];
  return raw?Object.keys(raw).filter(key=>m.specs[key]===raw[key]):[];
@@ -6811,6 +6841,7 @@ function checkedKeys835(m){
 function official835(m){
  const rec=manufacturerRecords[m.name];
  if(!rec)return '';
+ if(Object.hasOwn(lg865,m.name))return 'https://www.lge.co.kr/product/vacuum-cleaners/'+(m.name.match(/\(([A-Z0-9]+)\)$/)?.[1]||'AS9000YR').toLowerCase();
  return checked835[m.name]?.[0]?'https://www.samsung.com/sec/support/model/'+rec[1]+'/':rec[0];
 }
 function priceLabel835(name){
@@ -6835,9 +6866,15 @@ function proof835(host,k,m,title){
  head.textContent=title+' · '+(keys.length?'공식 사양 '+keys.length+'항목 대조':'사양 추가 확인');
  const add=text=>{const p=document.createElement('p');p.textContent=text;block.append(p)};
  add(m.name);
- add(keys.length?stamp835+' · '+checkedText835(k,m):reviewLabel(m));
+ add(keys.length?verifiedDate865(m)+' · '+checkedText835(k,m):reviewLabel(m));
  add(productStatus(m.name));
  sourceLink(block,official835(m),'제조사 원문');
+ if(Object.hasOwn(lg865,m.name))add('최대 흡입력과 소비전력은 다릅니다. 무게는 배터리와 흡입구 등 구성에 따라 달라집니다.');
+ if(m.name.endsWith('RS84DB5002CW')){
+   add('2026.12.30 · 에누리 사업자 전용 출시가 1,690,000원 · 일반 출고가 미확인, 견적 계산 제외');
+   sourceLink(block,'https://www.enuri.com/detail.jsp?modelno=128428799','사업자 전용 가격 자료')
+ }
+
  const price=launchPrices[m.name];
  add(priceLabel835(m.name)+(price?' · '+price[2]:' · 판매가로 대체하지 않습니다.'));
  if(price)sourceLink(block,price[1],'출시가 자료');
@@ -6855,7 +6892,7 @@ function availability689(name){
 }
 function modelWarnings689(name){return needsModelCheck({name})||name.endsWith('RQ32C7B84AP')}
 function productStatus(name){
- if(exit835[name])return exit835[name]+' 단종 표시 · LG전자 '+stamp835+' 확인 · 다른 구성은 별도 확인';
+ if(exit835[name])return exit835[name]+' 단종 표시 · LG전자 '+(name==='LG 코드제로 A9 에어'?stamp865:stamp835)+' 확인 · 다른 구성은 별도 확인';
  const month=releaseMonths[name];
  const history=historicalPrice({name},'reference');
  const releaseDate=basisMonth([0,'',month]);
@@ -15280,7 +15317,7 @@ function workspace815(){
    else if(usage)host.append(make('p',usage));
    const lines=[core,...features].filter(Boolean);
    if(lines.length)host.append(make('p',lines.join('   ·   '),'facts825'));
-   if(core)host.append(make('small',core+' — '+(checkedKeys835(m).includes(mainKey(k))?'제조사 수치 대조 · '+stamp835:evidenceLevel(m,mainKey(k)))));
+   if(core)host.append(make('small',core+' — '+(checkedKeys835(m).includes(mainKey(k))?'제조사 수치 대조 · '+verifiedDate865(m):evidenceLevel(m,mainKey(k)))));
    proof835(host,k,m,'제품 근거');
    if(hits.length)host.append(make('p','“'+hits[0]+'” 항목이 원하시는 조건에 맞는지 함께 확인해 볼까요?'));
    if(doubts825[cur.doubt])host.append(make('h3','이렇게 이어가세요'),make('p',doubts825[cur.doubt],'ask825'));
@@ -15482,6 +15519,7 @@ function workspace815(){
    #stage845 .result855{padding:14px 0;border-top:1px solid #dce6f4}
    #stage845 .result855 small{display:block;margin:6px 0;color:#42597b}
    #stage845 .hint855{font-size:14px;line-height:1.55;color:#365079;margin:10px 0}
+   #stage845 .explain865 p{font-size:15px;margin:8px 0}#stage845 .explain865{border-left:3px solid #377aca;padding-left:13px;margin:14px 0;font-size:14px}
    #stage845 .drawing{display:grid;place-items:center;background:#e2efff;border:2px solid #2864b5;border-radius:6px;margin:15px auto;color:#10479a;font-weight:bold}
    @media(max-width:1024px){#stage845>div:last-child{padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
    @media(max-height:850px){#stage845 .tag{padding:7px 12px;margin:7px 0}#stage845 .card{padding:16px}}
@@ -15499,6 +15537,7 @@ function workspace815(){
      '자녀 계획':/잠금|살균|위생|아기/,
      '쉬운 조작':/음성|컨트롤|제어|오토오픈/
    };
+   function featuresFor865(x,reasons){return tags(x).find(t=>notes865[t]&&reasons.some(r=>r.endsWith(' · '+t)))}
    function ranked(n){
      const k=list[n].k,base=original[n],field=metric(k);
      if(!pools.has(n)){
@@ -15569,6 +15608,7 @@ function workspace815(){
        tile.append(make('strong',(reasons.length?index+1+'순위 · ':'')+x.name));
        if(prefs.size)tile.append(make('small','선호 조건 '+hits+' / '+prefs.size+' 일치'));
        tile.append(make('p',reasons.join(' / ')||'일치하는 조건 미확인','hint855'));
+       const matched=featuresFor865(x,reasons);if(matched)tile.append(make('small',notes865[matched]));
        if(x!==base){
          if(modelType(selected.k,x)!==modelType(selected.k,base))tile.append(make('small','도어 구조 변경 · 문을 여는 공간과 가구장 치수를 다시 확인하세요.'));
          const gain=extras[0];
@@ -15605,6 +15645,7 @@ function workspace815(){
        card(m,'삼성').classList.add('hero');
        const el=box('이 제품의 특징'),features=tags(m).slice(0,3);
        features.forEach((t,n)=>el.append(make('p','0'+(n+1)+'　'+t,'tag')));
+       explain865(el,m,features);
        if(!features.length)el.append(make('p','전체 모델명으로 세부 기능을 확인해 주세요.'));
        const example=/냉장/.test(k)?'평소 쓰는 큰 용기를 넣고 선반과 서랍을 열어 보세요.':/세탁|건조/.test(k)?'자주 세탁하는 이불의 세탁 표시와 권장 코스를 확인해 보세요.':/TV/.test(k)?'소파에 앉는 거리에서 자막 크기를 확인해 보세요.':'평소 자주 쓰는 기능을 직접 실행해 보세요.';
        el.append(make('b',goal825+' · 살펴볼 점'),make('p',goals825[goal825][0]),make('p',example))
@@ -15618,6 +15659,12 @@ function workspace815(){
          const right=card(x,higher?'삼성 · '+name825[grade825(x)]:pick.brand);
          const aKeys=checkedKeys835(m),bKeys=checkedKeys835(x);
          const common=DB[k].specItems.filter(t=>t.key!=='price'&&pick.fit.common.includes(t.key)&&aKeys.includes(t.key)&&bKeys.includes(t.key));
+         const main=common.find(t=>t.key===mainKey(k));
+         if(main&&Number.isFinite(m.specs[main.key])&&Number.isFinite(x.specs[main.key])){
+           const diff=m.specs[main.key]-x.specs[main.key];
+           const summary=diff?(diff>0?'왼쪽':'오른쪽')+' 제품이 '+Number(Math.abs(diff).toFixed(3))+(main.unit||'')+' 더 큽니다.':'두 제품이 같습니다.';
+           body.insertBefore(make('p',main.label+' 비교 · '+summary+(k==='냉장고'?' 냉동식품을 많이 보관한다면 냉동실 용량도 비교하세요.':''),'tag'),grid)
+         }
          for(const [el,a,b] of [[left,m,x],[right,x,m]]){
            for(const t of common)el.append(make('p',t.label+'　'+a.specs[t.key]+(t.unit||''),'tag'));
            if(!common.length)el.append(make('p','양쪽 공식 자료에서 대조한 공통 수치가 없습니다.'));
@@ -15899,7 +15946,7 @@ function renderHealth(message='',focusId=''){
      line(x.cat+' · '+productStatus(x.name)+(x.check.verify?' · 세부 모델 확인 필요':''));
      line(x.trust.label);line(reviewLabel(x.m));
      line(priceLabel835(x.name));
-     if(checkedKeys835(x.m).length){line(stamp835+' 공식 수치 · '+checkedText835(x.cat,x.m));sourceLink(card,official835(x.m),'대조 원문')}
+     if(checkedKeys835(x.m).length){line(verifiedDate865(x.m)+' 공식 수치 · '+checkedText835(x.cat,x.m));sourceLink(card,official835(x.m),'대조 원문')}
      for(const issue of priceNotes688(x.name))line('가격 점검 · '+issue);
      if(x.name.includes('퀀텀6'))sourceLink(card,'https://price.enuri.com/catalog/136792345','칩셋 대조 · 에누리');
      if(x.rec)sourceLink(card,x.rec[0],'제조사 원문 보기');
