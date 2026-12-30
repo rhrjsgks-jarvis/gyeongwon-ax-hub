@@ -14865,6 +14865,11 @@ function modelOnly885(){
  if(sides.some(s=>s.text.readOnly))return fail('사진 인식이 끝나면 다시 선택하세요.');
  const bundle=/패키지|세트|묶음|\+|일괄|번들|\bSET\b/i;
  let grouped=false;
+ const swapped=(a,b)=>{
+   if(a.length!==b.length)return false;
+   let i=0;while(i<a.length&&a[i]===b[i])i++;
+   return i+1<a.length&&a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2)
+ };
  const fold=t=>t.replace(/O/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8').replace(/Z/g,'2');
  for(const [index,side] of sides.entries()){
    const raw=side.text.value,all=catalog635(!index),map=new Map();
@@ -14902,7 +14907,8 @@ function modelOnly885(){
          continue
        }
        if(!exact&&(!/[A-Z]/.test(token)||!/\d/.test(token)||token.length<5||/^\d+(?:GB|TB|HZ|MAH|KG|MM|KWH|CM|W)$/.test(token)))continue;
-       const candidates=exact?[code]:codes.filter(c=>token.length>=6&&(
+       const candidates=exact?[code]:codes.filter(c=>token.length>=6&&token.length<=40&&(
+         swapped(c,token)||c.replace(/-/g,'')===token.replace(/-/g,'')||
          (c.length===token.length&&fold(c)===fold(token)&&[...c].filter((v,i)=>v!==token[i]).length<=2)||
          (Math.abs(c.length-token.length)===1&&[...(c.length>token.length?c:token)].some((_,i)=>{const longer=c.length>token.length?c:token;return longer.slice(0,i)+longer.slice(i+1)===(c.length>token.length?token:c)}))));
        if(!candidates.length&&(!/\d.*\d/.test(token)||token.length<6))continue;
@@ -14921,6 +14927,11 @@ function modelOnly885(){
    if(raw.trim()&&!found[index].length)return fail(side.name+' 등록 제품 코드를 찾지 못했습니다. 원문을 확인하세요.')
  }
  const [own,other]=found;
+ if(own.length||other.length){
+   const ledger=make('details');ledger.append(make('summary','인식된 모델 대조 · '+(own.length+other.length)+'개'));
+   found.forEach((list,i)=>list.forEach(x=>ledger.append(make('p',sides[i].name+' · '+x.k+' · '+x.m.name))));
+   host.append(ledger)
+ }
  if(!own.length&&!other.length)return fail('사진 또는 모델명을 먼저 입력하세요.');
  const plans=[],used=new Set();
  for(const rival of other){
@@ -15501,6 +15512,7 @@ function saved815(){
  if(data&&Date.now()-data.at>7200000){sessionStorage.removeItem(key);return null}
  return data;
 }
+let shield1000=false;
 function workspace815(seed885){
  const photo885=Array.isArray(seed885)?seed885:null;
  if(!items.length&&!photo885)return;
@@ -15553,6 +15565,13 @@ function workspace815(seed885){
    #workspace815 .right815 h2{font-size:18px}
    #workspace815 .fields825{grid-template-columns:repeat(2,minmax(0,1fr))}
  }
+ @media(min-width:980px){#workspace815 .nav825 button{padding:7px 5px;font-size:13px}}
+ @media(max-width:979px){#workspace815 .nav825{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}#workspace815 .nav825 button{padding:5px 2px;font-size:13px}}
+ #workspace815 .design1000{background:white;padding:0;border:0}
+ #workspace815 .dims1000{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #workspace815 .dims1000 input{width:100%;font:inherit;color:#102d69;border:1px solid #bccde4;padding:10px;border-radius:8px;min-height:44px;margin-top:4px}
+ #workspace815 .fit1000{padding:14px;border-radius:12px;background:#e8f5f3;color:#074d49;margin:10px 0}
+ #workspace815 .fit1000[data-alert=true]{background:#fff2df;color:#733c07}
  #workspace815 .flow905{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#e8f5f3;border-radius:14px;margin-bottom:12px;color:#075851}
  #workspace815 .flow905 b{flex:1;min-width:135px}
  #workspace815 .flow905 button{background:#08685f;color:white;border:0}
@@ -15621,6 +15640,125 @@ function workspace815(seed885){
  function core825(k,m){
    const spec=metric(k),v=capacity(k,m);
    return spec&&Number.isFinite(v)&&v>0?spec.label+' '+v+(spec.unit||''):'';
+ }
+ const needs1000={
+   '관리 편의':[/자동|세척|청소|필터|위생|관리/,'평소 가장 번거로운 관리 작업은 무엇인가요?','관리 주기와 직접 손질해야 하는 부분을 함께 확인하세요.'],
+   '공간 활용':[/슬림|핏|빌트인|도어|수납|접이|일체형/,'문을 열거나 서랍을 뺄 때 걸리는 곳이 있나요?','설치 공간과 사용 중 필요한 공간을 각각 재보세요.'],
+   '쉬운 조작':[/음성|버튼|컨트롤|제어|자동|맞춤/,'어떤 기능을 가장 자주 직접 조작하시나요?','일상적으로 사용하는 기능을 직접 시연해 보세요.'],
+   '에너지 관리':[/절전|효율|에너지|인버터/,'어떤 시간대에 얼마나 자주 사용하시나요?','에너지 라벨과 시험 조건을 같은 기준으로 비교하세요.']
+ };
+ const family1000=['미정','1~2인','3~4인','5인 이상'];
+ const axes1000=['폭','높이','깊이'];
+ function settings1000(cur){
+   const p=cur.design1000||{};
+   return cur.design1000={
+     need:Object.hasOwn(needs1000,p.need)?p.need:'관리 편의',
+     family:family1000.includes(p.family)?p.family:'미정',
+     dims:axes1000.map((_,i)=>/^\d{1,5}$/.test(String(p.dims?.[i]??''))?String(p.dims[i]):'')
+   }
+ }
+ function assess1000(m,dims){
+   const code=model755(m),size=code&&models755[code][0];
+   if(!size||size.length!==3||!size.every(v=>Number.isFinite(v)&&v>0))return ['모델별 외형 치수 미확인 · 공식 도면이 필요합니다.',true];
+   let alert=false;
+   const lines=axes1000.map((a,i)=>{
+     const n=Number(dims[i]);
+     if(!n){alert=true;return a+' 미입력'}
+     const gap=n-size[i];
+     if(gap<=0)alert=true;
+     return a+' '+(gap<0?(-gap)+' mm 부족':gap===0?'여유 없음':gap+' mm 남음')
+   });
+   return [lines.join('  ·  '),alert]
+ }
+ function joint1000(){
+   const kinds=items.map(r=>r.kind.value),out=[];
+   if(kinds.filter(k=>/냉장고/.test(k)).length>1)out.push('냉장고를 나란히 둘 경우 문 열림 방향과 연결 키트, 제품 사이 간격을 확인하세요.');
+   if(kinds.some(k=>/세탁|콤보/.test(k))&&kinds.some(k=>/건조기/.test(k)))out.push('세탁·건조 기능 중복과 직렬 설치 키트의 모델별 호환 여부를 확인하세요.');
+   if(kinds.filter(k=>/세탁|콤보|식기세척|정수기/.test(k)).length>1)out.push('같은 곳에 설치할 경우 급수·배수 위치와 호스 동선을 함께 확인하세요.');
+   if(kinds.some(k=>/TV|텔레비전/.test(k))&&kinds.some(k=>/사운드바/.test(k)))out.push('TV 받침대와 사운드바 높이, 연결 단자를 확인하세요.');
+   if(items.length>1)out.push('품목별 반입 순서와 가장 좁은 통로, 설치 후 이동 공간을 확인하세요.');
+   return out
+ }
+ function sheet1000(){
+   const win=window.open('','_blank');
+   if(!win){status.textContent='팝업 허용 후 다시 시도하세요.';return}
+   watch815(win);
+   const doc=win.document;doc.title='설치 전 현장 확인표';doc.documentElement.lang='ko';
+   const meta=make('meta');meta.name='viewport';meta.content='width=device-width, initial-scale=1';
+   doc.head.append(meta,make('style','@page{size:A4;margin:15mm}body{font:16px/1.55 system-ui;color:#142d51;max-width:850px;margin:auto;padding:20px;word-break:keep-all;overflow-wrap:anywhere}section{border-top:2px solid #1c52a7;break-inside:avoid;margin:18px 0;padding:12px 0}h1{font-size:26px}h2{font-size:18px;margin:0}p{margin:7px 0}b{color:#085e55}button{font:inherit;padding:12px;background:#164dcc;color:white;border:0;border-radius:10px}@media print{button{display:none}body{font-size:10pt;padding:0}}'));
+   doc.body.append(button('인쇄 · PDF 저장',()=>win.print()),make('h1','설치 전 현장 확인표'),make('p','실측값과 제품 외형의 차이입니다. 문 열림과 환기 공간, 연결부를 포함한 설치 조건은 모델별 도면과 현장에서 확인해 주세요.'));
+   items.forEach((r,i)=>{
+     const section=make('section'),m=r.v,k=r.kind.value;
+     const dims=axes1000.map((_,j)=>{const v=String(r.session815?.design1000?.dims?.[j]??'');return /^[1-9]\d{0,4}$/.test(v)?v:''});
+     section.append(make('h2',(i+1)+'  '+k+'  ·  '+(m.custom?'모델명 확인 필요':m.name)),make('p',size755(m)),make('p','실측  '+axes1000.map((a,j)=>a+' '+(dims[j]||'_____')+' mm').join('  /  ')),make('b',assess1000(m,dims)[0]),make('p','□ '+installNote745(k)),make('p','□ 반입 경로 확인     □ 설치 도면 확인     □ 현장 실측 확인'));
+     doc.body.append(section)
+   });
+   for(const t of joint1000())doc.body.append(make('p','□ '+t));
+   doc.body.append(make('footer','실측일  ______년  ____월  ____일     ·     재확인할 사항  ____________________'));
+ }
+ function design1000(host,k,m,cur){
+   host.classList.add('design1000');
+   const p=settings1000(cur),fields=make('div','','fields825');
+   host.append(fields);
+   choose825(fields,'사용 인원',family1000,p.family,v=>p.family=v);
+   choose825(fields,'우선 조건',Object.keys(needs1000),p.need,v=>p.need=v);
+   const [pattern,ask,tip]=needs1000[p.need];
+   const question=p.family==='미정'?goals825[goal825][0]:p.family==='1~2인'?'평소 한 번에 사용하는 양과 빈도는 어느 정도인가요?':'가족이 가장 많이 사용하는 날에도 부족하지 않아야 하는 기능은 무엇인가요?';
+   host.append(make('p',goal825+' · '+question+' '+ask,'ask825'));
+   const matches=x=>{
+     const tags=memoFor(x,'features',()=>fitTags(x)).filter(t=>pattern.test(t));
+     if(p.need==='공간 활용'&&model755(x))tags.push('외형 폭 '+models755[model755(x)][0][0]+' mm');
+     return tags
+   };
+   const hits=matches(m);
+   host.append(make('b',hits.length?'선택 제품  ·  '+hits.slice(0,3).join(' / '):'일치하는 기능 정보가 부족합니다.'),make('small',tip));
+   const alternatives=make('details'),label=make('summary','같은 품목 추천 후보와 이유 보기');
+   alternatives.append(label);host.append(alternatives);
+   alternatives.ontoggle=()=>{
+     if(!alternatives.open||alternatives.childElementCount>1)return;
+     const pool=available(k).filter(x=>!items.some(r=>r.v.name===x.name)&&!exit835[x.name])
+       .map(x=>({x,tags:matches(x),fit:matchDistance(k,m,x,'spec'),size:assess1000(x,p.dims)}))
+       .filter(c=>!c.size[0].includes('부족')&&!c.size[0].includes('여유 없음')&&c.tags.length&&c.fit&&!needsModelCheck(m)&&!c.fit.packageMismatch&&!c.fit.differentSize&&c.fit.common.includes(mainKey(k)))
+       .sort((a,b)=>b.tags.length-a.tags.length||a.fit.distance-b.fit.distance);
+     const candidates=pool.filter(c=>!c.fit.incompatible).slice(0,3);
+     if(k==='냉장고'&&!candidates.length&&pool.length){
+       alternatives.append(make('p','동일 유형 후보가 없어 다른 구조의 제품을 표시합니다. 동급 비교에서 제외되며 사용 방식과 도어 구조를 다시 확인하세요.','alert825'));
+       candidates.push(...pool.slice(0,3));
+     }
+     alternatives.append(make('small','외형이 실측값 이상인 축이 확인된 후보는 제외합니다. 치수 미확인 제품은 별도 실측이 필요합니다. 주요 사양 비교 가능 제품 중 조건 일치 항목 수, 사양 유사도 순입니다. 인원은 질문에만 반영됩니다.'));
+     for(const {x,tags} of candidates){
+       const card=box();
+       card.append(make('b',x.name),make('p',core825(k,x)+' · '+tags.slice(0,3).join(' / ')),make('small',size755(x)));
+       const warn=caution875(k,x);if(warn)card.append(make('small',warn));
+       card.append(button('교체 전 검토',()=>{view='대안 제품';draw(true);const sel=right.querySelector('select[aria-label="직접 교체할 모델"]');if(sel&&[...sel.options].some(o=>o.value===x.name)){sel.value=x.name;sel.onchange();sel.focus()}else status.textContent='현재 견적 조건에서는 직접 선택할 수 없습니다.'}));
+       alternatives.append(card)
+     }
+     if(!candidates.length)alternatives.append(make('p','같은 기준으로 추천할 후보가 없습니다.'))
+   };
+   host.append(make('h3','설치 공간 실측  ·  mm'),make('small',size755(m)));
+   const inputs=make('div','','dims1000'),result=make('div','','fit1000');
+   result.setAttribute('role','status');
+   function refresh(){
+     const [text,alert]=assess1000(m,p.dims);
+     result.textContent=text;result.dataset.alert=String(alert)
+   }
+   axes1000.forEach((a,i)=>{
+     const l=make('label',a),input=make('input');input.inputMode='numeric';input.maxLength=5;input.placeholder='mm';input.value=p.dims[i];
+     input.oninput=()=>{
+       alternatives.open=false;alternatives.replaceChildren(label);
+       const valid=/^[1-9]\d{0,4}$/.test(input.value);
+       p.dims[i]=valid?input.value:'';
+       input.setAttribute('aria-invalid',String(!valid&&!!input.value));
+       dealDirty=true;status.textContent=valid||!input.value?'변경 후 다시 보관하세요.':'1~99999 사이의 정수로 입력하세요.';refresh()
+     };
+     l.append(input);inputs.append(l)
+   });
+   refresh();host.append(inputs,result,make('small','외형과의 단순 차이입니다. 설치 가능 여부는 도면상 여유 공간과 현장 확인이 필요합니다.'),make('p',installNote745(k)));
+   const joint=joint1000();
+   if(joint.length)host.append(make('h3','함께 설치할 때'),...joint.map(t=>make('p',t)));
+   const actions=group();
+   actions.append(button('현장 확인표 미리보기',sheet1000),button('제품별 설치 진단',()=>center745(products(),null,null,'',focus815)));
+   host.append(actions)
  }
  function home825(host,k,m,cur){
    const selects=make('div','','fields825');
@@ -15745,7 +15883,7 @@ function workspace815(seed885){
    }
    right.replaceChildren(make('small','상담사 전용   /   '+k),make('h2',m.name));
    const tabs=make('div','','nav825');
-   for(const label of ['상담 홈','제품 정보','타사 비교','설치 환경','등급 비교','대안 제품','구성 점검']){
+   for(const label of ['상담 홈','맞춤 설계','제품 정보','타사 비교','설치 환경','등급 비교','대안 제품','구성 점검']){
      const b=button(label,()=>{if(view!==label){view=label;draw(true)}});b.setAttribute('aria-pressed',String(view===label));tabs.append(b);
    }
    const flow=make('div','','flow905');
@@ -15763,7 +15901,8 @@ function workspace815(seed885){
    right.prepend(flow);
    right.append(tabs);
    const info=box();right.append(info);
-   if(view==='상담 홈')home825(info,k,m,current);
+   if(view==='맞춤 설계')design1000(info,k,m,current);
+   else if(view==='상담 홈')home825(info,k,m,current);
    else if(view==='등급 비교')tier825(info,k,m);
    else if(view==='구성 점검')review825(info);
    else if(view==='제품 정보'){
@@ -16044,7 +16183,7 @@ function workspace815(seed885){
    d.onclose=()=>d.remove();document.body.append(d);d.showModal();render()
  }
  if(photo885)return present845();
- const protect=make('input');protect.type='checkbox';
+ const protect=make('input');protect.type='checkbox';protect.checked=shield1000;protect.onchange=()=>shield1000=protect.checked;
  const label905=make('label');label905.append(protect,'복귀 시 가림');
  function customer905(run){
    if(protect.checked){
