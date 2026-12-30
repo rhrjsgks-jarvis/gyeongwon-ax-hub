@@ -13725,7 +13725,7 @@ function eventView613(){
 
 
 const hub615=make('section','','start615');
-hub615.append(make('strong','상담 시작'),make('small','사진이나 요청으로 제안받거나 현재 견적으로 고객과 함께 비교하세요.'));
+hub615.append(make('strong','상담 시작'),make('small','선택한 제품은 상담 작업실에서, 받은 견적은 사진 비교에서 시작하세요.'));
 const launch615=make('div');
 const open615=(box,field)=>{box.open=true;jumpSales(box);field?.focus()};
 launch615.append(begin605,button('제품 직접 선택',()=>items[0].kind.focus()),button('예산 · 생활환경',()=>open615(life603,environment)),button('혼수 · 입주 · 이사',()=>open615(event613)),button('저장 견적 불러오기',()=>open615(drafts,slot602)));
@@ -15061,7 +15061,7 @@ function modelOnly885(){
  }
  render('유사 규격')
 }
-dual635.append(button('금액 없이 모델 비교',modelOnly885),button('사진 견적 분석',dualAnalyze635),button('양쪽 자료 지우기',clearPhotos635),review635);
+dual635.append(button('기존 상담으로 돌아가기',()=>workspace815()),button('금액 없이 모델 비교',modelOnly885),button('사진 견적 분석',dualAnalyze635),button('양쪽 자료 지우기',clearPhotos635),review635);
 const photo666=button('삼성 · 경쟁사 사진 비교',()=>open615(dual635,own635.text));
 hub615.append(photo666);
 dual635.append(make('small','양쪽 견적을 분석하면 목표가 계산, 모델 변경, 반론 대응과 고객용 비교표를 이용할 수 있습니다.'));
@@ -15553,6 +15553,18 @@ function workspace815(seed885){
    #workspace815 .right815 h2{font-size:18px}
    #workspace815 .fields825{grid-template-columns:repeat(2,minmax(0,1fr))}
  }
+ #workspace815 .flow905{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 12px;background:#e8f5f3;border-radius:14px;margin-bottom:12px;color:#075851}
+ #workspace815 .flow905 b{flex:1;min-width:135px}
+ #workspace815 .flow905 button{background:#08685f;color:white;border:0}
+ #workspace815 .bar815{padding:10px 14px;gap:6px}
+ #workspace815 .bar815 button{padding:7px 10px;font-size:14px}
+ #workspace815 .bar815 label{display:flex;align-items:center;gap:5px;color:white;min-height:44px}
+ #workspace815 .bar815 input{width:19px;height:19px}
+ #workspace815 .left815,#workspace815 .right815{padding:14px;overflow-wrap:anywhere}
+ #workspace815 .nav825{margin:6px 0}
+ #workspace815 .warn905{color:#744100;background:#fff3dc;padding:10px;border-radius:10px;margin-top:12px}
+ #workspace815 .warn905 summary{cursor:pointer;font-weight:bold}
+ @media(max-width:720px){#workspace815 .bar815 b{display:none}#workspace815 .bar815 button{font-size:13px;padding:5px 7px}#workspace815 .bar815 label{font-size:13px}}
  #workspace815 .status815:empty{display:none}
  #workspace815 button:disabled{opacity:.55}
  #workspace815 .layout815{padding-bottom:env(safe-area-inset-bottom)}
@@ -15717,7 +15729,18 @@ function workspace815(seed885){
    });
    const storage=group();
    storage.append(button('이 탭에 보관',save),button('이어서 상담',restore));
-   left.append(storage,make('small','메뉴 이동 전 보관하세요. 최근 1건을 2시간 동안 복원합니다. 사진·인식 원문·추천 필터는 제외됩니다.'));
+   const warnings=make('details','','warn905');
+   warnings.ontoggle=()=>{
+     if(!warnings.open||warnings.childElementCount>1)return;
+     items.forEach((r,i)=>{
+       const reason=caution875(r.kind.value,r.v);
+       const missing=tasks.filter((_,j)=>!state(r).done[j]);
+       const b=button(r.v.name,()=>{focus815=i;view='제품 정보';draw();openDetail()});
+       warnings.append(b,make('small',[reason,...missing].filter(Boolean).join(' · ')||'추가 주의사항 없음'));
+     });
+   };
+   warnings.append(make('summary','제품별 주의사항 · 미확인'));
+   left.append(warnings,storage,make('small','메뉴 이동 전 보관하세요. 최근 1건을 2시간 동안 복원합니다. 사진·인식 원문·추천 필터는 제외됩니다.'));
    const end=button('상담 종료 및 초기화',finish);end.className='end815';left.append(end);
    }
    right.replaceChildren(make('small','상담사 전용   /   '+k),make('h2',m.name));
@@ -15725,6 +15748,19 @@ function workspace815(seed885){
    for(const label of ['상담 홈','제품 정보','타사 비교','설치 환경','등급 비교','대안 제품','구성 점검']){
      const b=button(label,()=>{if(view!==label){view=label;draw(true)}});b.setAttribute('aria-pressed',String(view===label));tabs.append(b);
    }
+   const flow=make('div','','flow905');
+   const step=current.done.indexOf(false);
+   const next=step<0?items.findIndex(r=>state(r).done.includes(false)):-1;
+   const go=(i,label)=>{focus815=i;view=label;draw();openDetail()};
+   if(step>=0){
+     const target=['제품 정보','설치 환경','상담 홈'][step];
+     flow.append(make('b','다음  ·  '+tasks[step]),button(view===target?'확인란으로 ↓':'바로 보기 →',()=>{
+       if(view!==target)go(focus815,target);
+       else controls.children[step].scrollIntoView({block:'center'});
+     }));
+   }else if(next>=0)flow.append(make('b','다음 제품  ·  '+items[next].kind.value),button('이어서 확인 →',()=>go(next,'상담 홈')));
+   else flow.append(make('b','상담 항목 확인 완료'),button('전체 안내서 열기 →',()=>center745(products(),null,null,'',-1)));
+   right.prepend(flow);
    right.append(tabs);
    const info=box();right.append(info);
    if(view==='상담 홈')home825(info,k,m,current);
@@ -16008,13 +16044,27 @@ function workspace815(seed885){
    d.onclose=()=>d.remove();document.body.append(d);d.showModal();render()
  }
  if(photo885)return present845();
- bar.append(make('b','상담 작업실'),button('프레젠테이션',present845),button('고객 화면',()=>showOffer([products()[focus815]])),button('안내책자',()=>center745(products(),null,null,'',-1)),button('견적 복귀',()=>modal.close()));
+ const protect=make('input');protect.type='checkbox';
+ const label905=make('label');label905.append(protect,'복귀 시 가림');
+ function customer905(run){
+   if(protect.checked){
+     const cover=make('dialog');
+     cover.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:none;background:#102d69;color:white;text-align:center;padding:35vh 10px 0';
+     cover.oncancel=e=>e.preventDefault();
+     cover.onclose=()=>cover.remove();
+     const resume=button('상담사 화면으로 돌아가기',()=>cover.close());
+     resume.style.cssText='background:white;color:#102d69;padding:16px;border:0;border-radius:12px;font-size:17px';
+     cover.append(make('h2','감사합니다'),resume);document.body.append(cover);cover.showModal();
+   }
+   run();
+ }
+ bar.append(make('b','상담 작업실'),label905,button('견적 사진',()=>{modal.close();open615(dual635,own635.text)}),button('프레젠테이션',()=>customer905(present845)),button('고객 화면',()=>customer905(()=>showOffer([products()[focus815]]))),button('안내책자',()=>center745(products(),null,null,'',-1)),button('견적 복귀',()=>modal.close()));
  layout.append(toggle,left,right);modal.append(style,bar,status,layout);document.body.append(modal);
  modal.onclose=()=>modal.remove();draw();modal.showModal();
 }
 const launch815=button('상담 작업실',workspace815);
 launch815.style.cssText='background:#143da5;color:white;padding:12px 20px;min-height:46px;border-radius:12px;font-weight:bold';
-byDeal('jump').before(launch815);
+quick667.prepend(launch815);
 invoiceJump.before(button('작업실',workspace815));
 
 if(dealOnly){
