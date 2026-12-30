@@ -13286,8 +13286,10 @@ async function readPhoto635(file,state,id){
    bitmap=await createImageBitmap(file);
    if(id!==state.id)return;
    canvas=document.createElement('canvas');
-   const scale=Math.min(1,2000/Math.max(bitmap.width,bitmap.height));
-   canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
+   const edge885=Math.max(bitmap.width,bitmap.height);
+   const boost885=(state.adjust||adjust609).value==='auto'&&edge885<1200;
+   const scale=boost885?Math.min(2,1400/edge885):Math.min(1,2000/edge885);
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
    const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
    bitmap.close();bitmap=null;
    if(!window.Tesseract)await new Promise((resolve,reject)=>{
@@ -13300,7 +13302,7 @@ async function readPhoto635(file,state,id){
    await worker.setParameters({tessedit_pageseg_mode:'11'});
    input=(state.adjust||adjust609).value==='auto'?enhance609(canvas):canvas;
    const result=await worker.recognize(input,{},state.audit?{text:true,tsv:true}:{text:true});
-   if(id===state.id&&state.audit)state.audit(result.data,input,canvas);
+   if(id===state.id&&state.audit)state.audit(result.data,input,canvas,edge885);
    if(id!==state.id)return;
 
    return result.data.text.slice(0,8000);
@@ -13558,9 +13560,9 @@ function enhance609(canvas){
  for(let n=0;high>1&&n+hist[high]<tail;high--)n+=hist[high];
  if(high-low<35)return canvas;
  const points=[],step=Math.max(1,Math.ceil(Math.max(w,h)/800));
- for(let y=step;y<h-step;y+=step)for(let x=step;x<w-step;x+=step){
+ for(let y=step;y<h-step&&points.length<90000;y+=step)for(let x=step;x<w-step;x+=step){
    const i=y*w+x;
-   if(gray[i]<(high+low)/2&&gray[i-w*step]>(high+low)/2)points.push(x,y);
+   if(gray[i]<(high+low)/2&&gray[i-w*step]>(high+low)/2){points.push(x,y);if(points.length>=90000)break}
  }
  let angle=0,best=0,base=0;
  if(points.length>=120&&points.length<90000)for(let n=-16;n<=16;n++){
@@ -13866,10 +13868,12 @@ function photoSide635(name){
  file.type='file';file.multiple=true;file.accept='image/jpeg,image/png,image/webp,application/pdf,.pdf';file.setAttribute('aria-label',name+' 견적 이미지');
  img.hidden=true;img.alt=name+' 원본 미리보기';
  const previews=make('div'),audit=make('div');state.urls=[];
- state.audit=(data,input,original)=>{
+ state.audit=(data,input,original,edge885)=>{
    const page=state.urls.length,raw=data.text||'';
    const issues=[];
-   if(Math.max(original.width,original.height)<850)issues.push('글자를 크게 촬영하세요');
+   if(edge885<850)issues.push('글자를 크게 촬영하세요');
+   if(input!==original)issues.push('기울기 보정 적용');
+   if(edge885<1200&&state.adjust.value==='auto')issues.push('작은 이미지 확대 적용');
    if(data.confidence<65)issues.push('문자를 읽기 어렵습니다. 반사광을 피하고 정면에서 다시 찍어 주세요');
    if(!/[A-Z0-9-]{6,}/i.test(raw))issues.push('모델명 열을 확인하세요');
    if(!/\d[\d,]{4,}/.test(raw))issues.push('판매가 열이 잘리지 않았는지 확인하세요');
@@ -14778,7 +14782,157 @@ function dualAnalyze635(){
  }
  review635.oninput=refresh;review635.onchange=refresh;refresh();
 }
-dual635.append(button('사진 견적 분석',dualAnalyze635),button('양쪽 자료 지우기',clearPhotos635),review635);
+
+function modelOnly885(){
+ resetReview635();
+ const host=make('div','','model885');review635.append(host);
+ host.append(make('style',`
+ #deal .deal-grid:has(#photo-compare635[open] .model885){grid-template-columns:minmax(0,1fr)}
+ #deal .model885 label{display:flex;align-items:center;gap:8px}
+ #deal .model885 input[type=checkbox]{display:inline-block;width:22px;height:22px;flex:none;margin:0}
+ #deal .model885 button[aria-pressed=true],#deal .model885 .primary{background:#164ac6;color:#fff}
+ #deal .model885 .item885>b{font-size:18px;color:#11366b}
+ #deal .model885 .item885 select{width:calc(100% - 10px)}
+ #deal .model885 .metric885{display:flex;gap:6px}
+ #deal .model885 .metric885 strong{flex:none}
+ .model885{padding:16px;background:#f0f5fd;color:#112e51;border-radius:18px;overflow-wrap:anywhere;font:15px/1.55 system-ui}
+ .model885 .cards885{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:12px;margin:12px 0}
+ .model885 .item885{background:white;padding:16px;border-radius:14px;border:1px solid #d8e4f6;min-width:0}
+ .model885 button,.model885 select{max-width:100%;white-space:normal;min-height:44px;margin:4px;padding:8px 12px;font-size:15px}
+ .model885 button[aria-pressed=true]{background:#164ac6;color:white}
+ .model885 .metric885{padding:8px 0;border-top:1px solid #dbe6f5;font-variant-numeric:tabular-nums}
+ .model885 .metric885 strong{display:inline-block;min-width:76px;color:#1252ad}
+ .model885 .metric885[data-win="타사 우위"] strong{color:#904801}
+ .model885 .metric885[data-win="동등"] strong{color:#45615c}
+ .model885 label{display:block;margin:12px 0;font-weight:600}
+ .model885 input[type=checkbox]{width:20px;height:20px;vertical-align:middle;margin-right:8px}
+ .model885 p{margin:7px 0}
+ `),make('h3','모델별 대응 제품 찾기'));
+ requestAnimationFrame(()=>{if(host.isConnected)host.scrollIntoView({block:'start'})});
+ const fail=t=>host.append(make('p',t,'deal-warn'));
+ const sides=[own635,other635],found=[[],[]];
+ if(sides.some(s=>s.text.readOnly))return fail('사진 인식이 끝나면 다시 선택하세요.');
+ const bundle=/패키지|세트|묶음|\+|일괄|번들|\bSET\b/i;
+ let grouped=false;
+ const fold=t=>t.replace(/O/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8').replace(/Z/g,'2');
+ for(const [index,side] of sides.entries()){
+   const raw=side.text.value,all=catalog635(!index),map=new Map();
+   for(const x of all)for(const code of new Set(x.codes)){
+     if(!map.has(code))map.set(code,[]);
+     map.get(code).push(x)
+   }
+   const codes=[...map.keys()];
+   if(!raw.trim()&&!side.img.hidden)return fail(side.name+' 사진의 모델 코드를 입력하세요.');
+   if(raw.length>48000)return fail('8개 이내로 나누어 입력하세요.');
+   let offset=0,lineNo=0;
+   for(const line of raw.split('\n')){
+     lineNo++;
+     const base=offset;offset+=line.length+1;
+     if(bundle.test(line))grouped=true;
+     const tokens=[...line.matchAll(/[A-Za-z0-9Ａ-Ｚａ-ｚ０-９]+(?:[-‐‑–][A-Za-z0-9Ａ-Ｚａ-ｚ０-９]+)*/g)];
+     const norm=t=>t[0].normalize('NFKC').replace(/[‐‑–]/g,'-').toUpperCase();
+     for(let j=0;j<tokens.length;j++){
+       const start=tokens[j].index,token=norm(tokens[j]);
+       let code=token,end=start+tokens[j][0].length;
+       if(!map.has(code)&&token.length>=1){
+         let combined=token;
+         for(let n=j+1;n<Math.min(j+3,tokens.length);n++){
+           if(map.has(norm(tokens[n]))||!/^[ \t]{1,3}$/.test(line.slice(tokens[n-1].index+tokens[n-1][0].length,tokens[n].index)))break;
+           combined+=norm(tokens[n]);
+           if(map.has(combined)){code=combined;end=tokens[n].index+tokens[n][0].length;break}
+         }
+       }
+       const exact=map.get(code);
+       if(exact?.length===1&&code===token){
+         const x=exact[0];
+         if(exit835[x.m.name]||found[index].some(t=>t.m===x.m))return fail(side.name+' '+lineNo+'행 · '+code+' 단종 구성 또는 중복입니다. 수량과 모델을 확인하세요.');
+         found[index].push(x);
+         if(found[index].length>8)return fail('한 번에 각 견적 8개까지 비교합니다.');
+         continue
+       }
+       if(!exact&&(!/[A-Z]/.test(token)||!/\d/.test(token)||token.length<5||/^\d+(?:GB|TB|HZ|MAH|KG|MM|KWH|CM|W)$/.test(token)))continue;
+       const candidates=exact?[code]:codes.filter(c=>token.length>=6&&(
+         (c.length===token.length&&fold(c)===fold(token)&&[...c].filter((v,i)=>v!==token[i]).length<=2)||
+         (Math.abs(c.length-token.length)===1&&[...(c.length>token.length?c:token)].some((_,i)=>{const longer=c.length>token.length?c:token;return longer.slice(0,i)+longer.slice(i+1)===(c.length>token.length?token:c)}))));
+       if(!candidates.length&&(!/\d.*\d/.test(token)||token.length<6))continue;
+
+       fail(side.name+' '+lineNo+'행 · '+(exact?.length>1?'같은 코드가 여러 품목에 있습니다. 전체 모델명을 확인하세요.':candidates.length?'띄어쓰기 또는 문자 인식 확인':'미등록 코드 또는 문서번호를 원문에서 확인하세요.'));
+       if(!exact||exact.length===1)for(const c of candidates.slice(0,4)){
+         host.append(button(line.slice(start,end)+' → '+c,()=>{
+           if(side.text.value!==raw)return resetReview635();
+           side.text.value=raw.slice(0,base+start)+c+raw.slice(base+end);modelOnly885()
+         }))
+       }
+       host.append(button('원문에서 확인',()=>{side.text.focus();side.text.setSelectionRange(base+start,base+end)}));
+       return
+     }
+   }
+   if(raw.trim()&&!found[index].length)return fail(side.name+' 등록 제품 코드를 찾지 못했습니다. 원문을 확인하세요.')
+ }
+ const [own,other]=found;
+ if(!own.length&&!other.length)return fail('사진 또는 모델명을 먼저 입력하세요.');
+ const plans=[],used=new Set();
+ for(const rival of other){
+   const k=rival.k;
+   const supplied=own.filter(x=>x.k===k&&!used.has(x));
+   const options=(supplied.length?supplied.map(x=>x.m):available(k)).map(m=>({m,fit:closest(k,m,{model:rival.m})?.fit})).filter(x=>x.fit).sort((a,b)=>a.fit.distance-b.fit.distance);
+   const picked=supplied.find(x=>x.m===options[0]?.m);
+   if(picked)used.add(picked);
+   plans.push({k,rival,options:picked?[options[0]]:options,fixed:!!picked})
+ }
+ for(const x of own)if(!used.has(x))plans.push({k:x.k,options:[{m:x.m}],fixed:true});
+ if(plans.length>8)return fail('대응되지 않는 품목이 있어 8개를 넘습니다. 견적을 나눠 주세요.');
+ const type=grouped?'세트 표기 감지 · 구성품과 별도 모델 코드를 확인하세요.':plans.length>1?'여러 품목 · 묶음 판매 여부를 확인하세요.':'단일 품목 · 추가 구성품을 확인하세요.';
+ host.append(make('p',type),make('p','삼성 '+own.length+'개 · 경쟁사 '+other.length+'개  |  모델명 기준으로 비교합니다. 금액과 수량은 계산하지 않습니다.'));
+ const priorities={'유사 규격':null,'관리 편의':/청소|세척|필터|자동투입/,'공간 활용':/키친핏|슬림|일체형|접이선반|빌트인/,'절전 기능':/에너지|절약|절전/};
+ const controls=make('div'),grid=make('div','','cards885'),actions=make('div');
+ host.append(controls,grid,actions);
+ function render(priority){
+   grid.replaceChildren();controls.replaceChildren();actions.replaceChildren();
+   for(const name of Object.keys(priorities)){
+     const b=button(name,()=>render(name));b.setAttribute('aria-pressed',String(priority===name));controls.append(b)
+   }
+   const rows=[],pattern=priorities[priority];
+   for(const {k,rival,options,fixed} of plans){
+     const card=make('div','','item885');grid.append(card);
+     card.append(make('b',k+' · '+(fixed?'삼성 원문':options.length?'삼성 추천':'비교 보류')));
+     if(rival)card.append(make('p',rival.brand+' · '+rival.m.name));
+     if(!options.length){card.append(make('p','유사 규격이 없습니다. 모델 전체 코드와 제품 구성을 확인하세요.'));continue}
+     const ranked=options.map(({m})=>({m,hit:pattern&&fitTags(m).find(t=>pattern.test(t))})).sort((a,b)=>Number(!!b.hit)-Number(!!a.hit));
+     const sel=make('select'),detail=make('div'),row={k,rival:rival?.m};
+     rows.push(row);
+     sel.setAttribute('aria-label',k+' 삼성 제품');ranked.forEach(({m})=>sel.add(new Option(m.name)));
+     if(ranked.length>1)card.append(sel);card.append(detail);
+     function choose(){
+       const {m,hit}=ranked[Math.max(0,sel.selectedIndex)];row.m=m;
+       detail.replaceChildren(make('p','삼성 · '+m.name));
+       if(pattern)detail.append(make('p',hit?'선택 조건 · '+hit:'선호 기능 일치 미확인'));
+       if(rival){
+         const keys=checkedKeys835(m),otherKeys=checkedKeys835(rival.m);
+         const facts=metrics647({k,m},rival).filter(f=>DB[k].specItems.some(t=>t.label===f.label&&keys.includes(t.key)&&otherKeys.includes(t.key)&&comparable875(k,t.key)));
+         if(!facts.length)detail.append(make('p','공식 공통 수치 부족 · 우위 판단 보류'));
+         for(const f of facts){
+           const line=make('div','','metric885');line.dataset.win=f.tag;
+           line.append(make('strong',f.tag),f.label+' · 삼성 '+f.x+' / '+rival.brand+' '+f.y);detail.append(line)
+         }
+       }
+       const caution=[caution875(k,m),rival&&caution875(k,rival.m)].filter(Boolean).join(' ');
+       if(caution)detail.append(make('small',caution));
+     }
+     choose();sel.onchange=()=>{choose();confirmBox.checked=false;sync()}
+   }
+   const confirmBox=make('input');confirmBox.type='checkbox';
+   const label=make('label');label.append(confirmBox,'원본과 모델명·품목 수·세트 구성을 대조했습니다.');
+   const show=button('고객 프레젠테이션',()=>workspace815(rows.map(x=>({...x}))));
+   show.className='primary';
+   const print=button('삼성 제품 안내책자',()=>center745(rows.map(({k,m})=>({k,m})),null,null,'',-1));
+   function sync(){show.disabled=print.disabled=!confirmBox.checked||rows.length!==plans.length}
+   if(rows.length!==plans.length)actions.append(make('p','비교 보류 품목을 확인한 뒤 다시 분석하세요.','deal-warn'));
+   actions.append(label,show,print);confirmBox.onchange=sync;sync()
+ }
+ render('유사 규격')
+}
+dual635.append(button('금액 없이 모델 비교',modelOnly885),button('사진 견적 분석',dualAnalyze635),button('양쪽 자료 지우기',clearPhotos635),review635);
 const photo666=button('삼성 · 경쟁사 사진 비교',()=>open615(dual635,own635.text));
 hub615.append(photo666);
 dual635.append(make('small','양쪽 견적을 분석하면 목표가 계산, 모델 변경, 반론 대응과 고객용 비교표를 이용할 수 있습니다.'));
@@ -15218,8 +15372,9 @@ function saved815(){
  if(data&&Date.now()-data.at>7200000){sessionStorage.removeItem(key);return null}
  return data;
 }
-function workspace815(){
- if(!items.length)return;
+function workspace815(seed885){
+ const photo885=Array.isArray(seed885)?seed885:null;
+ if(!items.length&&!photo885)return;
  const modal=make('dialog');modal.id='workspace815';modal.setAttribute('aria-label','상담 작업실');
  const style=make('style',`
  #workspace815{margin:auto;width:min(1180px,97vw);height:94dvh;max-height:none;max-width:none;border:0;border-radius:20px;background:#f3f6fc;color:#12274c;padding:0;font:15px/1.5 system-ui;word-break:keep-all;overflow-wrap:anywhere}
@@ -15518,10 +15673,10 @@ function workspace815(){
  }
 
  function present845(){
-   const list=products(),d=make('dialog'),nav=make('div'),body=make('div','','scene'),foot=make('div');
+   const list=photo885||products(),d=make('dialog'),nav=make('div'),body=make('div','','scene'),foot=make('div');
    d.id='stage845';d.setAttribute('aria-label','제품 둘러보기');
    const tabs=['제품 구성','핵심 기능','타사 비교','상위 모델','설치 공간'];
-   let i=Math.min(focus815,list.length-1),page=0,start;
+   let i=photo885?0:Math.min(focus815,list.length-1),page=0,start;
    d.append(make('style',`
    #stage845{margin:auto;padding:0;border:none;width:100vw;height:100dvh;max-width:none;max-height:none;color:#102949;background:#f2f6fb;font:17px/1.55 system-ui;word-break:keep-all;overflow-wrap:anywhere}
    #stage845::backdrop{background:white}
@@ -15675,10 +15830,10 @@ function workspace815(){
        if(!m.custom&&verified875[m.name]){el.append(make('p',checkedText835(k,m),'tag'),make('p',verified875[m.name][2],'hint855'));sourceLink(el,official835(m),'제조사 사양 · '+verifiedDate865(m))}
        if(!features.length)el.append(make('p','전체 모델명으로 세부 기능을 확인해 주세요.'));
        const example=/냉장/.test(k)?'평소 쓰는 큰 용기를 넣고 선반과 서랍을 열어 보세요.':/세탁|건조/.test(k)?'자주 세탁하는 이불의 세탁 표시와 권장 코스를 확인해 보세요.':/TV/.test(k)?'소파에 앉는 거리에서 자막 크기를 확인해 보세요.':'평소 자주 쓰는 기능을 직접 실행해 보세요.';
-       el.append(make('b',goal825+' · 살펴볼 점'),make('p',goals825[goal825][0]),make('p',example))
+       const goal=photo885?'타사 검토':goal825;el.append(make('b',goal+' · 살펴볼 점'),make('p',goals825[goal][0]),make('p',example))
      }else if(page===2||page===3){
        const higher=page===3,rank=grade825(m);
-       const pick=m.custom?null:higher?rank&&tierOptions845(k,m,rank).find(t=>grade825(t.x)>rank):memoFor(m,'stageRival',()=>closest(k,m,null));
+       const pick=m.custom?null:higher?rank&&tierOptions845(k,m,rank).find(t=>grade825(t.x)>rank):photo885?(list[i].rival?closest(k,m,{model:list[i].rival}):null):memoFor(m,'stageRival',()=>closest(k,m,null));
        const x=higher?pick?.x:pick?.c;
        const left=card(m,'삼성 · 선택 모델');
        if(!x)box('비교 가능한 '+(higher?'상위':'타사')+' 모델이 없습니다.');
@@ -15723,6 +15878,7 @@ function workspace815(){
    d.onkeydown=e=>{if(planning)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft')go(page+(e.key==='ArrowRight'?1:-1))};
    d.onclose=()=>d.remove();document.body.append(d);d.showModal();render()
  }
+ if(photo885)return present845();
  bar.append(make('b','상담 작업실'),button('프레젠테이션',present845),button('고객 화면',()=>showOffer([products()[focus815]])),button('안내책자',()=>center745(products(),null,null,'',-1)),button('견적 복귀',()=>modal.close()));
  layout.append(toggle,left,right);modal.append(style,bar,status,layout);document.body.append(modal);
  modal.onclose=()=>modal.remove();draw();modal.showModal();
