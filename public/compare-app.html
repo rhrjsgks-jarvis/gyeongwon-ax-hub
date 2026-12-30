@@ -1373,7 +1373,7 @@ dialog.room675{background:#f2f5fb;font-size:15px}
         <option value="origin">제조사 링크 없음</option><option value="photo">사진 없음</option>
         <option value="date">가격 시점 점검</option><option value="status">판매 상태 점검</option><option value="new689">최근 3개월 출시</option>
         <option value="change">기준 대비 변경</option><option value="issue">검토할 제보</option>
-       <option value="spec835">이번 사양 미대조</option><option value="launch835">출시가 재확인</option><option value="exit835">대표 구성 단종</option></select></label>
+       <option value="review875">상담 전 확인</option><option value="spec835">이번 사양 미대조</option><option value="launch835">출시가 재확인</option><option value="exit835">대표 구성 단종</option></select></label>
        <label>브랜드<select id="health-brand"><option value="">모든 브랜드</option></select></label>
       </div>
       <label>품목·모델 검색<input id="health-query" type="search" maxlength="100" placeholder="모델 코드 또는 품목"></label>
@@ -2158,13 +2158,13 @@ const DB = {
         specs:{ area:15, eGrade:2, as:1, noise:23, pm:1.0, size:'1,055 × 299 × 215' } },
       { name:'AI 무풍콤보 벽걸이 (11평) AR60F11D11WT', grade:'S',
         on:['무풍냉방','AI운전','열교환기세척'],
-        specs:{ area:11, eGrade:1, as:1, noise:23, pm:1.0, size:'1,055 × 299 × 215' } },
+        specs:{ areaM2:34.1, area:11, eGrade:1, as:1, noise:23, pm:1.0, size:'1,055 × 299 × 215' } },
       { name:'AI 무풍콤보 벽걸이 (9평) AR60F09D11WT', grade:'B',
         on:['무풍냉방','AI쾌적 모드','SmartThings'],
-        specs:{ area:9, eGrade:1, as:1, noise:23, pm:1.0, size:'889 × 299 × 215' } },
+        specs:{ areaM2:29.3, area:9, eGrade:1, as:1, noise:23, pm:1.0, size:'889 × 299 × 215' } },
       { name:'AI 무풍콤보 벽걸이 (7평) AR60F07D12WT', grade:'B',
         on:['무풍냉방(간접냉방)','AI쾌적 모드','SmartThings','자동공기관리'],
-        specs:{ area:7, eGrade:2, as:1, noise:23, pm:1.0, size:'820 × 299 × 215' } }
+        specs:{ areaM2:24.4, area:7, eGrade:2, as:1, noise:23, pm:1.0, size:'820 × 299 × 215' } }
     ],
     /* 2026-07-21 리서치: 에어컨은 LG도 국내 기본 무상보증 2년을 제공하는 것으로 확인돼(계절가전 예외 적용)
        "삼성 2년 vs LG 1년" 차별화 근거가 없음 — 다만 2026-07-21 후속 브랜드확장 리서치에서 삼성전자서비스
@@ -2204,6 +2204,7 @@ const DB = {
     },
     specItems:[
       { key:'area',  label:'냉방 면적', unit:'평',   better:'high' },
+      { key:'areaM2',label:'공식 냉방면적',unit:'㎡',better:'high',score:false },
       { key:'eGrade',label:'에너지등급',unit:'등급', better:'low'  },
       { key:'as',    label:'무상 A/S', unit:'년',   better:'high' },
       { key:'noise', label:'소음(최소)',unit:'dB',   better:'low'  },
@@ -2323,7 +2324,7 @@ const DB = {
           on:['QD-미니LED','144Hz VRR','FreeSync Premium Pro','HDMI 2.1','Dolby Vision IQ','Google TV'],
           /* eGrade — 한국에너지공단 효율관리제도 신고 DB(신청번호 143240579, 완료 2024-03-19).
              화면대각선 215cm · R 199.3W. 등급의 원 출처가 여기다 — 제조사 지면이 아니다. */
-          specs:{ size:85, res:'4K', panel:'QD-MiniLED', hz:144, as:1, brightness:3500, eGrade:5 } }
+          specs:{ size:85, res:'4K', panel:'QD-MiniLED', vrrMax:144, hz:144, as:1, brightness:3500, eGrade:5 } }
         /*
          * **QM8K(65인치)·QM7K(75인치)를 뺐다**(2026-08-14 사용자 결정).
          * TCL 한국 사이트에 제품 지면이 없다 — `tcl.com/kr/ko/tvs/` 목록에도 없고
@@ -2395,6 +2396,7 @@ const DB = {
       { key:'res',       label:'해상도',      unit:'',     better:'high' },
       { key:'panel',     label:'패널 방식',   unit:'',     better:'high' },
       { key:'hz',        label:'주사율',      unit:'Hz',   better:'high' },
+      { key:'vrrMax',label:'VRR 최대',unit:'Hz',better:'high',score:false },
       { key:'brightness',label:'밝기(피크)',   unit:'nit',  better:'high' },
       { key:'eGrade',    label:'에너지등급',   unit:'등급', better:'low'  },
       { key:'as',        label:'무상 A/S',    unit:'년',   better:'high' },
@@ -6635,7 +6637,9 @@ const lg865={
  'LG 코드제로 A7 Core (A730WC)':[0,{weight:2.47,watt:220}],
  'LG 코드제로 A9 에어':[0,{weight:1.97,watt:150}]
 };
-const checked835={...lg865,
+const mainKey=k=>({에어드레서:'cap',청소기:'watt',로봇청소기:'bat',스마트폰:'bat'})[k]||fitKeys[k]||matchProfiles[k][0];
+const verified875={"AI 무풍콤보 벽걸이 (11평) AR60F11D11WT":[0,{"areaM2":34.1},"공식 냉방면적 34.1㎡ · 평형은 제품 분류용입니다. 실내기와 실외기 전체 코드를 확인하세요."],"AI 무풍콤보 벽걸이 (9평) AR60F09D11WT":[0,{"areaM2":29.3},"공식 냉방면적 29.3㎡ · 평형은 제품 분류용입니다. 실내기와 실외기 전체 코드를 확인하세요."],"AI 무풍콤보 벽걸이 (7평) AR60F07D12WT":[0,{"areaM2":24.4},"공식 냉방면적 24.4㎡ · 평형은 제품 분류용입니다. 실내기와 실외기 전체 코드를 확인하세요."],"2026 Micro RGB R95H 85인치 (KMR85RH95AFXKR)":[0,{"hz":165,"dim":"1,880.6 × 1,077.0 × 29.9"},"스탠드 제외 치수입니다. 스탠드 설치 시 높이 1148.2 mm, 깊이 393.5 mm입니다."],"2026 Neo QLED QNH80 85인치 (KQ85QNH80)":[0,{"hz":144,"eGrade":1,"dim":"1,888.8 × 1,083.2 × 52.5"},"KQ85QNH80AFXKR 기준 · 스탠드 제외 치수입니다. 주문 모델의 접미 코드를 확인하세요."],"2026 Neo QLED QNH70 85인치 (KQ85QNH70)":[0,{"hz":60,"eGrade":1,"dim":"1,900.9 × 1,086.1 × 26.9"},"KQ85QNH70AFXKR 기준 · 스탠드 제외 치수입니다. 주문 모델의 접미 코드를 확인하세요."],"2026 Neo QLED QNH80 55인치 (KQ55QNH80)":[0,{"hz":144,"eGrade":4,"dim":"1,224 × 708 × 52"},"KQ55QNH80AFXKR 기준 · 스탠드 제외 치수입니다. 주문 모델의 접미 코드를 확인하세요."],"LG OLED evo C6 65인치 (OLED65C6)":[0,{"hz":120},"OLED65C6SNA 스탠드형 · 기본 120 Hz, VRR 최대 165 Hz"],"LG QNED 4K 75인치 (75QNED85)":[0,{"hz":120},"75QNED85AKA 스탠드형 · 기본 120 Hz, VRR 최대 144 Hz · 단종 표시"],"TCL C855 QD-미니LED 85인치 (85C855)":[0,{"vrrMax":144},"85C855의 144 Hz는 VRR 지원 값입니다. 기본 주사율과 구분하세요."],"다이슨 V12 Detect Slim":[0,{"bat":60},"옐로우/니켈 · 최대 사용시간입니다. 흡입구와 모드에 따라 달라집니다."],"다이슨 Gen5detect Complete":[0,{"bat":70,"weight":3.5},"블루/코퍼 · 최대 사용시간입니다. 구성품과 국내 판매 여부를 확인하세요."],"LG 코드제로 오브제컬렉션 R5 (R585WKA1)":[0,{"bat":140,"charge":300},"약 모드 최대 사용시간과 최소 충전시간입니다. 다른 모드와 직접 비교하지 마세요."],"LG 코드제로 로보킹 AI 올인원 직배수 (B95AWBTH)":[0,{"bat":110,"charge":300},"중 모드 최대 사용시간과 최소 충전시간입니다. 다른 모드와 직접 비교하지 마세요."],"LG 홈봇 RONi 오브제스테이션 (N95THO)":[0,{"bat":220,"charge":180},"중 모드 최대 사용시간과 최소 충전시간입니다. 다른 모드와 직접 비교하지 마세요."],"로보락 S8 Pro Ultra":[0,{"pa":6000},"최대 진공도입니다. 바닥 재질과 브러시 구조에 따라 청소 결과가 달라집니다."],"로보락 S8 MaxV Ultra":[0,{"pa":10000},"최대 진공도입니다. 바닥 재질과 브러시 구조에 따라 청소 결과가 달라집니다."],"로보락 S9 MaxV Ultra":[0,{"pa":22000,"charge":150},"최대 진공도입니다. 바닥 재질과 브러시 구조에 따라 청소 결과가 달라집니다. 고속 충전 조건입니다."],"Galaxy Book5 Pro 360 (16인치) NT960QHA-KC71G":[0,{"weight":1.69},"기본 구성 무게 기준입니다. 어댑터 등 휴대 구성품은 별도로 확인하세요."],"Galaxy Book5 (15.6인치) NT750XHD-KC51S":[0,{"weight":1.55},"기본 구성 무게 기준입니다. 어댑터 등 휴대 구성품은 별도로 확인하세요."],"LG 그램 Pro (16인치, OLED) 16Z90U-KU7HK":[0,{"weight":1.199,"bat":77},"기본 구성 무게 기준입니다. 어댑터 등 휴대 구성품은 별도로 확인하세요."],"LG 그램 (17인치, RTX 5050) 17Z90TR-ED7HK":[0,{"weight":1.479,"bat":90},"기본 구성 무게 기준입니다. 어댑터 등 휴대 구성품은 별도로 확인하세요."]};
+const checked835={...verified875,...lg865,
  "BESPOKE AI 패밀리허브 4도어 (864L) RM90H91B1W":[1,{"cap":864,"fridgeCap":509,"freezeCap":355,"power":42.7,"eGrade":1,"size":"912 × 1,853 × 916"}],
  "BESPOKE AI 4도어 (902L) RM70F90M1GD":[1,{"cap":902,"fridgeCap":536,"freezeCap":366,"power":44.4,"eGrade":1,"size":"912 × 1,830 × 922"}],
  "BESPOKE 4도어 에센셜 (874L) RF85DB90F1AP":[1,{"cap":874,"fridgeCap":521,"freezeCap":177,"power":43,"eGrade":1,"size":"912 × 1,853 × 916"}],
@@ -6810,7 +6814,7 @@ const prices835={
  "LG 퓨리케어 AI 360˚ 공기청정기 플러스 (100㎡) AS305DWWA":[1464000,"https://prod.danawa.com/info/?pcode=76160270","가격비교 자료"]};
 const exit835={"LG QNED 4K 75인치 (75QNED85)":"75QNED85AKA 스탠드형","LG 코드제로 A9 에어":"AS9000YR"};
 const stamp835='2026.12.29',stamp865='2026.12.30';
-const verifiedDate865=m=>Object.hasOwn(lg865,m.name)?stamp865:stamp835;
+const verifiedDate865=m=>Object.hasOwn(verified875,m.name)||Object.hasOwn(lg865,m.name)?stamp865:stamp835;
 const notes865={
  '트위스트 아이스메이커':'얼음 틀을 돌려 얼음을 꺼냅니다. 얼음을 자주 쓰시면 한 번에 만드는 양과 보관통 위치를 살펴보세요.',
  '더블냉각':'냉장실과 냉동실을 나누어 냉각합니다. 평소 많이 쓰는 칸의 용량도 함께 보세요.',
@@ -6841,6 +6845,7 @@ function checkedKeys835(m){
 function official835(m){
  const rec=manufacturerRecords[m.name];
  if(!rec)return '';
+ if(Object.hasOwn(verified875,m.name)&&/^(KMR85RH95AFXKR|NT960QHA-KC71G|NT750XHD-KC51S)$/.test(rec[1]))return 'https://www.samsung.com/sec/support/model/'+rec[1]+'/';
  if(Object.hasOwn(lg865,m.name))return 'https://www.lge.co.kr/product/vacuum-cleaners/'+(m.name.match(/\(([A-Z0-9]+)\)$/)?.[1]||'AS9000YR').toLowerCase();
  return checked835[m.name]?.[0]?'https://www.samsung.com/sec/support/model/'+rec[1]+'/':rec[0];
 }
@@ -6859,13 +6864,33 @@ function checkedText835(k,m){
    return (spec?.label||({fridgeCap:'냉장 용량',freezeCap:'냉동 용량',size:'외형',dust:'먼지통',storage:'저장 용량',ram:'메모리',pants:'하의'}[key]||key))+' '+m.specs[key]+unit;
  }).join(' · ');
 }
+
+const inflated875=/무조건|압도적|절대적|완벽한|세계 최초|업계 최초|타사 대비.{0,12}(우수|우위)|확실히 더|100\s*%\s*(보장|제거|절감)/;
+function caution875(k,m){
+ if(m.custom)return '직접 등록 제품 · 전체 모델명과 제조사 사양을 먼저 확인하세요.';
+ const parts=[],keys=checkedKeys835(m),record=verified875[m.name];
+ if(exit835[m.name])parts.push('대표 구성 단종 · 주문 가능 여부 확인');
+ if(record)parts.push(record[2]);
+ if(!keys.length)parts.push('공식 수치 대조 전 · 수치 우위 안내 보류');
+ else if(!keys.includes(mainKey(k)))parts.push('대표 사양 수치는 추가 확인이 필요합니다.');
+ if((m.on||[]).some(t=>inflated875.test(t)))parts.push('단정적 표현 제외 · 시험 조건 확인');
+ if(!record&&k==='인덕션')parts.push('상판 타공과 제품 외형은 별도입니다. 설치도면의 폭·깊이를 확인하세요.');
+ return parts.join(' ');
+}
+function comparable875(k,key){
+ return !(k==='로봇청소기'&&['bat','charge'].includes(key)||k==='청소기'&&key==='bat');
+}
 function proof835(host,k,m,title){
+ const notice=caution875(k,m);
+ if(notice){const p=document.createElement('p');p.className='notice875';p.textContent='상담 전 확인 · '+notice;host.append(p)}
+
  const block=document.createElement('details'),head=document.createElement('summary');
  block.className='proof835';block.append(head);host.append(block);
  const keys=checkedKeys835(m);
  head.textContent=title+' · '+(keys.length?'공식 사양 '+keys.length+'항목 대조':'사양 추가 확인');
  const add=text=>{const p=document.createElement('p');p.textContent=text;block.append(p)};
  add(m.name);
+ add('대조 범위 · '+(keys.length?'아래 항목에 한해 제조사 수치 확인':'미대조')+' · 판매 상태와 설치 가능 여부는 별도 확인');
  add(keys.length?verifiedDate865(m)+' · '+checkedText835(k,m):reviewLabel(m));
  add(productStatus(m.name));
  sourceLink(block,official835(m),'제조사 원문');
@@ -9867,7 +9892,7 @@ const width=m=>{
  const parts=String(m.specs.dim||m.specs.size||'').replace(/,/g,'').split(/\s*[×xX]\s*/);
  return parts.length===3&&Number(parts[0])>0?Number(parts[0]):null;
 };
-const mainKey=k=>({에어드레서:'cap',청소기:'watt',로봇청소기:'bat',스마트폰:'bat'})[k]||fitKeys[k]||matchProfiles[k][0];
+
 const capacity=(k,m)=>m.specs[mainKey(k)];
 const metric=k=>DB[k].specItems.find(t=>t.key===mainKey(k));
 function dimensions(m){
@@ -9982,11 +10007,11 @@ function evidence(k,m,best){
  const facts=[];
  for(const it of DB[k].specItems.filter(x=>[mainKey(k),'dry','eGrade','power'].includes(x.key))){
    const a=m.specs[it.key],b=c.specs[it.key];
-   if(it.score===false||!['high','low'].includes(it.better)||!Number.isFinite(a)||!Number.isFinite(b)||a<=0||b<=0||a===b)continue;
+   if(!comparable875(k,it.key)||!checkedKeys835(m).includes(it.key)||!checkedKeys835(c).includes(it.key)||it.score===false||!['high','low'].includes(it.better)||!Number.isFinite(a)||!Number.isFinite(b)||a<=0||b<=0||a===b)continue;
    const win=it.better==='low'?a<b:a>b;
    facts.push((win?'삼성 우위':'타사 우위')+' · '+it.label+' 삼성 '+a+it.unit+' / 타사 '+b+it.unit);
  }
- return ['사양이 가까운 '+brand+' '+c.name,...(facts.length?facts:['확인한 핵심 수치에 뚜렷한 차이가 없습니다.'])].join('\n');
+ return ['사양이 가까운 '+brand+' '+c.name,...(facts.length?facts:['같은 조건으로 대조된 핵심 수치에서 우위를 판단하기 어렵습니다.'])].join('\n');
 }
 function benefit(k,m){
  const it=metric(k),v=capacity(k,m);
@@ -10440,7 +10465,7 @@ const rules=new Map();
 const ruleBox=document.getElementById('fit-rules');
 const ruleSelectors=['fit-must','fit-avoid'].map(id=>document.getElementById(id));
 function fitTags(m){
- return Array.from(new Set((m.on||[]).filter(x=>typeof x==='string'&&knownSpec(x)&&!/[<>]|소음|dB|만원|우위|유일|최초|최고|미확인|추정|미지원|미탑재|확인 필요|잠정|상담사|반론/i.test(x))));
+ return Array.from(new Set((m.on||[]).filter(x=>typeof x==='string'&&knownSpec(x)&&!inflated875.test(x)&&!/[<>]|소음|dB|만원|우위|유일|최초|최고|미확인|추정|미지원|미탑재|확인 필요|잠정|상담사|반론/i.test(x))));
 }
 function drawRules(){
  clear();ruleBox.replaceChildren();
@@ -11350,7 +11375,7 @@ function model755(m){
 function size755(m){
  const code=model755(m);
  if(!code&&profile765('식기세척기',m).dw)return '시리즈 도면 기준 폭 595 × 높이 815~895 × 깊이 572 mm · 개별 모델 사양은 별도 확인하세요.';
- return code?'외형 폭 × 높이 × 깊이  '+models755[code][0].join(' × ')+' mm':'외형 치수 확인 필요 · 제품 라벨의 전체 모델명으로 확인하세요.';
+ return code?(code==='KMR85RH95AFXKR'?'스탠드 포함 ':'')+'외형 폭 × 높이 × 깊이  '+models755[code][0].join(' × ')+' mm':'외형 치수 확인 필요 · 제품 라벨의 전체 모델명으로 확인하세요.';
 }
 const checks755={
  '냉장고':'냉장고장 안쪽과 문을 열 때 벽·가구에 닿는 부분, 서랍을 끝까지 뺄 공간',
@@ -15201,6 +15226,7 @@ function workspace815(){
  #workspace815::backdrop{background:#061a3ac2}
  #workspace815[open]{display:flex;flex-direction:column}
  #workspace815 *{box-sizing:border-box}
+ #workspace815 .notice875{padding:10px 14px;border-left:4px solid #ba6500;background:#fff5df;color:#643800}
  #workspace815 .bar815{background:#102d69;color:white;padding:14px 22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
  #workspace815 .bar815 b{margin-right:auto;font-size:20px}
  #workspace815 button{cursor:pointer;background:white;color:#16336b;border:1px solid #cfdaee;padding:10px 14px;min-height:44px;border-radius:11px;font:inherit;font-weight:650;white-space:normal}
@@ -15646,6 +15672,7 @@ function workspace815(){
        const el=box('이 제품의 특징'),features=tags(m).slice(0,3);
        features.forEach((t,n)=>el.append(make('p','0'+(n+1)+'　'+t,'tag')));
        explain865(el,m,features);
+       if(!m.custom&&verified875[m.name]){el.append(make('p',checkedText835(k,m),'tag'),make('p',verified875[m.name][2],'hint855'));sourceLink(el,official835(m),'제조사 사양 · '+verifiedDate865(m))}
        if(!features.length)el.append(make('p','전체 모델명으로 세부 기능을 확인해 주세요.'));
        const example=/냉장/.test(k)?'평소 쓰는 큰 용기를 넣고 선반과 서랍을 열어 보세요.':/세탁|건조/.test(k)?'자주 세탁하는 이불의 세탁 표시와 권장 코스를 확인해 보세요.':/TV/.test(k)?'소파에 앉는 거리에서 자막 크기를 확인해 보세요.':'평소 자주 쓰는 기능을 직접 실행해 보세요.';
        el.append(make('b',goal825+' · 살펴볼 점'),make('p',goals825[goal825][0]),make('p',example))
@@ -15658,7 +15685,7 @@ function workspace815(){
        else{
          const right=card(x,higher?'삼성 · '+name825[grade825(x)]:pick.brand);
          const aKeys=checkedKeys835(m),bKeys=checkedKeys835(x);
-         const common=DB[k].specItems.filter(t=>t.key!=='price'&&pick.fit.common.includes(t.key)&&aKeys.includes(t.key)&&bKeys.includes(t.key));
+         const common=DB[k].specItems.filter(t=>t.key!=='price'&&comparable875(k,t.key)&&pick.fit.common.includes(t.key)&&aKeys.includes(t.key)&&bKeys.includes(t.key));
          const main=common.find(t=>t.key===mainKey(k));
          if(main&&Number.isFinite(m.specs[main.key])&&Number.isFinite(x.specs[main.key])){
            const diff=m.specs[main.key]-x.specs[main.key];
@@ -15666,6 +15693,7 @@ function workspace815(){
            body.insertBefore(make('p',main.label+' 비교 · '+summary+(k==='냉장고'?' 냉동식품을 많이 보관한다면 냉동실 용량도 비교하세요.':''),'tag'),grid)
          }
          for(const [el,a,b] of [[left,m,x],[right,x,m]]){
+           if(verified875[a.name])el.append(make('p',verified875[a.name][2],'hint855'));
            for(const t of common)el.append(make('p',t.label+'　'+a.specs[t.key]+(t.unit||''),'tag'));
            if(!common.length)el.append(make('p','양쪽 공식 자료에서 대조한 공통 수치가 없습니다.'));
            el.append(make('p','제품별 기재 특징 · '+(tags(a).filter(t=>!tags(b).includes(t)).slice(0,3).join(' · ')||'별도 차이 확인 필요')))
@@ -15675,6 +15703,7 @@ function workspace815(){
      }else{
        const el=box('제품 외형'),code=model755(m);
        el.append(make('p',size755(m)));
+       if(code&&models755[code][1])el.append(make('p',models755[code][1],'tag'));
        if(code){
          const [w,h,z]=models755[code][0],scale=230/Math.max(w,h,z);
          if(scale>0&&Number.isFinite(scale))for(const [label,v] of [['정면',w],['측면',z]]){
@@ -15800,6 +15829,7 @@ function catalogRows(){
        if(check.missing.length)tags.push('blank686');
        if(check.conditional.length)tags.push('test686');
        if(!rec)tags.push('origin');
+       if(caution875(cat,m))tags.push('review875');
        if(!checkedKeys835(m).length)tags.push('spec835');
        if(!priceLabel835(name).includes('대조'))tags.push('launch835');
        if(exit835[name])tags.push('exit835');
@@ -15909,7 +15939,7 @@ function renderHealth(message='',focusId=''){
  const current=scope.filter(x=>!x.removed);
  const list=scope.filter(x=>filter==='all'?!x.removed:x.tags.includes(filter));
  const counts=healthEl('count');counts.replaceChildren();
- for(const [key,title] of [['all','등록'],['spec835','이번 사양 미대조'],['launch835','출시가 재확인'],['exit835','대표 구성 단종'],['missing','사양 확인'],['blank686','사양 공란'],['test686','조건 확인'],['origin','링크 없음'],['photo','사진 없음'],['date','가격 시점'],['status','판매 상태'],['new689','최근 출시'],['trust2','자료 A'],['trust1','자료 B'],['trust0','자료 C'],['change','변경'],['issue','제보 대기']]){
+ for(const [key,title] of [['all','등록'],['review875','상담 전 확인'],['spec835','이번 사양 미대조'],['launch835','출시가 재확인'],['exit835','대표 구성 단종'],['missing','사양 확인'],['blank686','사양 공란'],['test686','조건 확인'],['origin','링크 없음'],['photo','사진 없음'],['date','가격 시점'],['status','판매 상태'],['new689','최근 출시'],['trust2','자료 A'],['trust1','자료 B'],['trust0','자료 C'],['change','변경'],['issue','제보 대기']]){
    const count=key==='all'?current.length:scope.filter(x=>x.tags.includes(key)).length;
    const b=action(counts,title+' '+(key==='change'&&!baseline?'—':count),()=>{healthEl('filter').value=key;renderHealth()});
    b.setAttribute('aria-pressed',String(filter===key));
@@ -15945,6 +15975,7 @@ function renderHealth(message='',focusId=''){
      line('판매 점검 · '+availability689(x.name)+' / 매장 재고 별도 확인');
      line(x.cat+' · '+productStatus(x.name)+(x.check.verify?' · 세부 모델 확인 필요':''));
      line(x.trust.label);line(reviewLabel(x.m));
+     if(x.m&&caution875(x.cat,x.m))line(caution875(x.cat,x.m));
      line(priceLabel835(x.name));
      if(checkedKeys835(x.m).length){line(verifiedDate865(x.m)+' 공식 수치 · '+checkedText835(x.cat,x.m));sourceLink(card,official835(x.m),'대조 원문')}
      for(const issue of priceNotes688(x.name))line('가격 점검 · '+issue);
