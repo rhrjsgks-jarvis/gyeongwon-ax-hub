@@ -42,9 +42,7 @@ export const SUBS_NOTICE = '구독계산기의 이달 정책 반영 여부를 �
 export function openCalcWindow(href: string): boolean {
   const app = CALC_APPS[href]
   if (!app || typeof window === 'undefined') return false
-  if (href === '/subs-calc' && new Date(Date.now()+32400000).toISOString().slice(0,10) > SUBS_CHECKED_UNTIL &&
-      !window.confirm(SUBS_NOTICE + '\n계산기를 여시겠습니까?')) return true
-  window.open(calcUrl(app.url), '_blank', 'noopener')
+  window.open(href === '/subs-calc' ? href : calcUrl(app.url), '_blank', 'noopener')
   rememberTool(href)
   logOnce(app.logKey, 'page_view')
   return true

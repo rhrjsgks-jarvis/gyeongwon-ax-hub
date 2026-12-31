@@ -1,20 +1,76 @@
 'use client'
 
+import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import AppsScriptCalc from '@/components/AppsScriptCalc'
+import { CALC_APPS, calcUrl, SUBS_NOTICE } from '@/lib/calcApps'
+import { logOnce } from '@/lib/logEvent'
+import { blank, calculate, type Plan } from './plan'
+import css from './plan.module.css'
 
-/*
- * 구독계산기 — 「구독계산기」 섹션 (2026-11-02 사장님 지시: *"구독과 통신계산기 사이에 [구독계산기]
- * 신설해서 해당웹앱 통신향계산기처럼 연결 … 구동방식은 통신향계산기와 통일"*).
- *
- * **이 저장소가 아니라 Apps Script 웹앱이다** — 원본은 `~/MX/구독계산기`(소스·문서), 구독가는
- * `~/rental`(삼성닷컴 구독가 자동수집기)이 매월 모아 Drive 폴더 `구독계산기_데이터` 로 넣는다.
- * 옮겨 적지 않는 이유는 휴대폰계산기와 같다 — 계산 엔진·구독가가 두 벌이 되면 어긋난다.
- *
- * 저쪽 `doGet` 이 `setXFrameOptionsMode(ALLOWALL)` 이라 iframe 이 된다(소스 확인).
- * 주소는 `~/rental/config/deploy.json` 의 `webappUrl` 과 같다 — 배포 id 가 박힌 exec 주소라
- * 「새 버전」으로 올리는 한 그대로이고, 「새 배포」를 만들면 `lib/calcApps.ts` 한 곳을 바꾼다.
- * 허브·사이드바에서는 새 창으로 열린다 — 이 화면은 검색 결과·옛 링크로 곧장 왔을 때 쓰인다.
- */
-export default function SubsCalcPage() {
-  return <AppsScriptCalc route="/subs-calc" />
+const won=(v:number)=>v.toLocaleString('ko-KR')+'원'
+const titles={months:'전체 회차',monthly:'기본 월 납부액',advance:'별도 선납금',first:'첫 회 납부액',from:'시작 회차',to:'종료 회차',rate:'변경 월 납부액'}
+
+export default function SubsCalcPage(){
+  const [plans,set]=useState([blank(),blank()])
+  const [both,compare]=useState(false)
+  const [embed,show]=useState(false)
+  const [purchase,buy]=useState('')
+  const [at,move]=useState(1)
+  useEffect(()=>{logOnce('subsCalc','page_view')},[])
+  const visible=plans.slice(0,both?2:1)
+  const results=visible.map(calculate)
+  const [a,b]=results
+  const limit=Math.max(...results.map(r=>r.term||1))
+  const peak=Math.max(1,...results.map(r=>Math.max(0,...(r.rows||[]).map(y=>y.due))))
+  const month=Math.min(at,limit)
+  const reset=()=>{if(window.confirm('두 안의 입력값을 모두 지울까요?')){set([blank(),blank()]);compare(false);move(1);buy('')}}
+  return <main className={css.page}>
+    <div className={css.head}><div><small>상담사용　/　견적 비교</small><h1>구독계산기</h1></div>
+      <div className={css.actions}><Link href="/care" target="_blank">구독 정책 ↗</Link>
+      <button onClick={()=>{if(confirm(SUBS_NOTICE+'\n기존 계산기를 새 창에서 여시겠습니까?'))window.open(calcUrl(CALC_APPS['/subs-calc'].url),'_blank','noopener')}}>기존 모델별 계산기 ↗</button>
+      <button onClick={()=>show(!embed)}>{embed?'비교로 돌아가기':'기존 화면 열기'}</button></div>
+    </div>
+    {embed?<div style={{margin:24}}><AppsScriptCalc route="/subs-calc"/></div>:<>
+    <p className={css.note}>견적서의 선납 반영 후 월 납부액을 입력하세요. 선납금은 한 번만 더합니다. 카드 할인과 포인트는 자동 차감하지 않습니다.</p>
+    <div className={css.head}><div className={css.actions}>
+      <button aria-pressed={!both} onClick={()=>compare(false)}>한 가지 안</button>
+      <button aria-pressed={both} onClick={()=>compare(true)}>두 가지 안 비교</button>
+      {both&&<button onClick={()=>{if(JSON.stringify(plans[1])===JSON.stringify(blank())||confirm('B안에 A안을 덮어쓸까요?'))set([plans[0],{...plans[0]}])}}>A안 → B안 복사</button>}
+    </div><button onClick={reset}>전체 초기화</button></div>
+    <div className={css.grid}>
+    {visible.map((p,i)=>{
+      const r=results[i]
+
+      function change(patch:Partial<Plan>){set(prev=>prev.map((v,j)=>j===i?{...v,...patch}:v))}
+      function field(key:keyof typeof titles,placeholder=''){
+        const number=['months','from','to'].includes(key)
+        return <label>{titles[key]}<span><input inputMode="numeric" autoComplete="off" value={number?p[key]:p[key].replace(/\B(?=(\d{3})+(?!\d))/g,',')} placeholder={placeholder}
+          onChange={e=>{const raw=e.target.value.replace(/,/g,'');if(/^\d*$/.test(raw))change({[key]:raw})}}/>{number?'회':'원'}</span></label>
+      }
+      return <section key={i} aria-label={i?'B안':'A안'}>
+        <div className={css.title}><b>{i?'B안':'A안'}</b><input value={p.label} aria-label="제품명 또는 모델명" maxLength={60} placeholder="제품명 또는 모델명 (선택)" onChange={e=>change({label:e.target.value})}/></div>
+        <div className={css.result} role="status">{r.rows?<><div>입력 기준 총 납부액 <strong>{won(r.total)}</strong></div>
+        <div>선납 포함 월평균 <b>{won(r.average)}</b></div>
+        <small>선납 {won(r.upfront)} + {r.term}회 납부 {won(r.total-r.upfront)}</small></>:r.error}</div>
+        {r.rows&&<div className={css.strip} aria-label="회차별 납부액 그래프" title="회차별 납부액 · 두 안 공통 눈금">{r.rows.map(x=><i key={x.n} title={x.n+'회 '+won(x.due)} style={{height:Math.max(4,100*x.due/peak)+'%'}}/>)}</div>}
+        <div className={css.fields}>{field('months','필수')}{field('monthly','필수')}{field('advance','0')}{field('first','기본 월액')}</div>
+        <label className={css.check}><input type="checkbox" checked={p.special} onChange={e=>change({special:e.target.checked})}/>특정 회차에 다른 금액 적용</label>
+        {p.special&&<><div className={css.fields}>{field('from')}{field('to')}{field('rate','확인된 금액')}</div><small>해당 회차에는 기본 월액 대신 이 금액을 적용합니다. 포인트 지급은 제외하세요.</small></>}
+      </section>
+    })}
+    </div>
+    {a.rows&&b?.rows&&<p className={css.delta}>{a.term!==b.term?'계약 기간이 달라 동일 회차의 누적액을 먼저 확인하세요.':a.total===b.total?'두 안의 총 납부액이 같습니다.':(a.total<b.total?'A안':'B안')+'의 총 납부액이 '+won(Math.abs(a.total-b.total))+' 적습니다.'}</p>}
+    {results.some(r=>r.rows)&&<section>
+    <h2>회차별 납부 흐름</h2>
+    <label>{month}회차까지 누적 납부액<input type="range" aria-label="비교 회차" min={1} max={limit} value={month} onChange={e=>move(Number(e.target.value))}/></label>
+    {results.map((r,i)=>r.rows&&<p key={i}>{i?'B':'A'}안　{month>r.term?'계약 종료': '이번 회차 '+won(r.rows[month-1].due)}　<b>누적 {won(r.rows[Math.min(month,r.term)-1].total)}</b></p>)}
+    <details><summary>전체 회차표 보기</summary><table><thead><tr><th>회차</th>{results.map((_,i)=><th key={i}>{i?'B':'A'}안 납부 / 누적</th>)}</tr></thead>
+    <tbody>{Array.from({length:limit},(_,n)=><tr key={n}><td>{n+1}</td>{results.map((r,i)=>{const row=r.rows?.[n];return <td key={i}>{row?won(row.due)+' / '+won(row.total):'—'}</td>})}</tr>)}</tbody></table></details>
+    <label>일반 구매 비교액 (선택, 원)<input inputMode="numeric" value={purchase.replace(/\B(?=(\d{3})+(?!\d))/g,',')} onChange={e=>{const raw=e.target.value.replace(/,/g,'');if(/^\d{0,11}$/.test(raw))buy(raw)}}/></label>
+    {Number(purchase)>0&&results.map((r,i)=>r.rows&&<p key={i}>{i?'B안':'A안'} 총액은 일반 구매 대비 {r.total===Number(purchase)?'동일':won(Math.abs(r.total-Number(purchase)))+(r.total>Number(purchase)?' 높음':' 낮음')}</p>)}
+    </section>}
+    <small>매장 상담용 단순 합계입니다. 케어 범위·소유권·중도 해지 조건은 별도로 확인하세요. 입력값은 이 화면을 벗어나면 사라집니다.</small>
+    </>}
+  </main>
 }
