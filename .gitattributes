@@ -23,4 +23,5 @@
 
 # Keep byte-checked source and generated assets identical on Windows and Linux.
 docs/apps-script/Reviews.gs text eol=lf
+scripts/lib/exam-core.js text eol=lf
 public/vendor/three/*.js text eol=lf

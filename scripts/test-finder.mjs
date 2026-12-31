@@ -26,7 +26,26 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const htmlPath = path.join(__dirname, '..', 'public', 'finder-app.html');
 const html = readApp('finder-app.html');
 
-const dom = new JSDOM(html, { runScripts: 'dangerously', resources: 'usable', url: 'https://example.com/' });
+// Check the full merged catalog separately from the inline-only fallback below.
+const network = new JSDOM(html, {runScripts:'dangerously',url:'https://example.com/',beforeParse(w){
+  w.fetch=async name=>{
+    if(!['finder-extra.json','sec-usp.json'].includes(name))throw Error('Unexpected fetch: '+name)
+    return {ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(__dirname,'../public',name),'utf8'))}
+  }
+}})
+await new Promise(resolve=>setTimeout(resolve,0))
+const merged=network.window.eval('PRODUCTS.map(p=>p.model)')
+const core=JSON.parse(fs.readFileSync(path.join(__dirname,'../public/finder-core.json'),'utf8'))
+const extra=JSON.parse(fs.readFileSync(path.join(__dirname,'../public/finder-extra.json'),'utf8'))
+const expected=new Set([...core,...extra.add].map(p=>p.model))
+if(merged.length!==expected.size||new Set(merged).size!==merged.length||merged.some(m=>!expected.has(m)))throw Error('모델 병합 불일치')
+for (const id of ['brandCount','heroSub']) {
+  if(!network.window.document.getElementById(id).textContent.replace(/,/g,'').includes(network.window.totalN()+'종'))throw Error(id+' 전체 모델 수 불일치')
+}
+network.window.close()
+const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://example.com/',
+  beforeParse(w){w.fetch=async()=>({ok:false,status:503})}
+});
 const { window } = dom;
 window.alert = () => {};
 window.navigator.clipboard = { writeText: async () => {} };

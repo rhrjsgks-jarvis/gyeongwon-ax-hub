@@ -146,13 +146,15 @@ const sw = rd('public/sw.js');
       catch { return ''; }
     });
   const core = JSON.parse(fs.readFileSync(path.join(ROOT, 'public', 'finder-core.json'), 'utf8'));
-  const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://e.com/own-compare-app.html' });
+  const dom = new JSDOM(html, { runScripts: 'dangerously', url: 'https://e.com/own-compare-app.html',
+    beforeParse(w) {
+      w.fetch = async name => {
+        if(!['finder-extra.json','finder-core.json'].includes(name)) throw Error('Unexpected fetch: '+name)
+        return {ok:true,json:async()=>JSON.parse(rd('public/'+name))}
+      }
+    }
+  });
   const w = dom.window;
-  /* fetch 를 실자료로 물린다 — extra 는 비워도 core 만으로 검사가 선다 */
-  w.fetch = (u) => Promise.resolve({ ok: true, json: () => Promise.resolve(
-    /extra/.test(String(u)) ? { add: [] } : core) });
-  await new Promise((r) => setTimeout(r, 400));
-  await w.eval('load()').catch?.(() => {});
   await new Promise((r) => setTimeout(r, 400));
 
   const doc = w.document;
