@@ -6,6 +6,7 @@ import AppsScriptCalc from '@/components/AppsScriptCalc'
 import { CALC_APPS, calcUrl, SUBS_NOTICE } from '@/lib/calcApps'
 import { logOnce } from '@/lib/logEvent'
 import { blank, calculate, type Plan } from './plan'
+import Catalog from './Catalog'
 import css from './plan.module.css'
 
 const won=(v:number)=>v.toLocaleString('ko-KR')+'원'
@@ -24,7 +25,15 @@ export default function SubsCalcPage(){
   const limit=Math.max(...results.map(r=>r.term||1))
   const peak=Math.max(1,...results.map(r=>Math.max(0,...(r.rows||[]).map(y=>y.due))))
   const month=Math.min(at,limit)
-  const reset=()=>{if(window.confirm('두 안의 입력값을 모두 지울까요?')){set([blank(),blank()]);compare(false);move(1);buy('')}}
+  const [session,clear]=useState(0)
+  const [notice,notify]=useState('')
+  function apply(plan:Plan,i:number){
+    if(JSON.stringify(plans[i])!==JSON.stringify(blank())&&!confirm((i?'B':'A')+'안의 입력값을 선택한 조건으로 바꿀까요?'))return
+    set(prev=>prev.map((p,j)=>i===j?plan:p))
+    if(i)compare(true)
+    notify((i?'B':'A')+'안에 적용했습니다. '+plan.label+(plan.special?' · 2~8회 할인':' · 기본 요금'))
+  }
+  const reset=()=>{if(window.confirm('두 안의 입력값을 모두 지울까요?')){set([blank(),blank()]);compare(false);move(1);buy('');clear(x=>x+1);notify('');history.replaceState(history.state,'',location.pathname)}}
   return <main className={css.page}>
     <div className={css.head}><div><small>상담사용　/　견적 비교</small><h1>구독계산기</h1></div>
       <div className={css.actions}><Link href="/care" target="_blank">구독 정책 ↗</Link>
@@ -32,6 +41,8 @@ export default function SubsCalcPage(){
       <button onClick={()=>show(!embed)}>{embed?'비교로 돌아가기':'기존 화면 열기'}</button></div>
     </div>
     {embed?<div style={{margin:24}}><AppsScriptCalc route="/subs-calc"/></div>:<>
+    <Catalog key={session} apply={apply}/>
+    {notice&&<p className={css.delta} role="status">{notice}</p>}
     <p className={css.note}>견적서의 선납 반영 후 월 납부액을 입력하세요. 선납금은 한 번만 더합니다. 카드 할인과 포인트는 자동 차감하지 않습니다.</p>
     <div className={css.head}><div className={css.actions}>
       <button aria-pressed={!both} onClick={()=>compare(false)}>한 가지 안</button>
@@ -42,7 +53,7 @@ export default function SubsCalcPage(){
     {visible.map((p,i)=>{
       const r=results[i]
 
-      function change(patch:Partial<Plan>){set(prev=>prev.map((v,j)=>j===i?{...v,...patch}:v))}
+      function change(patch:Partial<Plan>){notify('');set(prev=>prev.map((v,j)=>j===i?{...v,...patch}:v))}
       function field(key:keyof typeof titles,placeholder=''){
         const number=['months','from','to'].includes(key)
         return <label>{titles[key]}<span><input inputMode="numeric" autoComplete="off" value={number?p[key]:p[key].replace(/\B(?=(\d{3})+(?!\d))/g,',')} placeholder={placeholder}

@@ -20,3 +20,7 @@
 *.jpeg binary
 *.gif  binary
 *.webp binary
+
+# Keep byte-checked source and generated assets identical on Windows and Linux.
+docs/apps-script/Reviews.gs text eol=lf
+public/vendor/three/*.js text eol=lf

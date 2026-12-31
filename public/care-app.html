@@ -320,16 +320,16 @@ body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-ser
   padding:11px 13px;margin-bottom:12px;font-size:13.5px;line-height:1.6;color:#991B1B;word-break:keep-all}
 .mx-closed b{display:block;font-size:13.5px;color:#7F1D1D;margin-bottom:2px}
 /* 구독료 할인 · 포인트(2026-12-11) — 이름 · 값을 한 줄로 맞추고 설명은 그 아래에 */
-.festa27{margin:16px;color:#15305c;word-break:keep-all;font-size:15px;line-height:1.55}
-.festa27 header{background:#143c91;color:white;padding:18px;border-radius:15px;margin-bottom:12px}
-.festa27 header b{font-size:21px}
-.festa27 article{background:white;border:1px solid #d7e1f2;border-radius:12px;padding:14px}
+.festa27{margin:16px;color:#1428a0;word-break:keep-all;font-size:15px;line-height:1.55}
+.festa27 header{background:#143c91;color:white;padding:18px;border-radius:14px;margin-bottom:12px}
+.festa27 header b{font-size:22px}
+.festa27 article{background:white;border:1px solid #d7e1f2;border-radius:10px;padding:14px}
 .festa27 p{margin:6px 0 10px}
 .festa27 h3{margin:16px 0 8px}
 .festa27 strong{color:#006656}
-.festa27 a{display:inline-block;padding:12px;color:#143c91;text-decoration:underline}
+.festa27 a{display:inline-block;padding:12px;color:#1428a0;text-decoration:underline}
 .festaGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:10px}
-@media print{.sales27,.festa27 a{display:none!important}.festa27 header{color:#143c91;background:white}}
+@media print{.sales27,.festa27 a{display:none!important}.festa27 header{color:#1428a0;background:white}}
 .bp-fee{margin-top:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:11px 12px}
 .bp-fee-p{font-size:12px;color:#c7d0f5;margin:-4px 0 8px;word-break:keep-all}
 .bp-fee-r{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:8px 9px;border-radius:10px;word-break:keep-all}
@@ -1999,12 +1999,12 @@ function activePromo(key){
 }
 const promoHelp='신규 계약 혜택 확인 중 · 계약일과 첫 정기결제일을 구분해 주세요.';
 function promoPending(title){
-  return `<section class="bp-wrap" style="padding:24px;line-height:1.7"><h2 style="font-size:19px">${title}</h2><p>${promoHelp}</p><p>기존 계약은 가입 당시 약관과 카드사 행사 조건을 확인해 주세요.</p>
+  return `<section class="bp-wrap" style="padding:24px;line-height:1.7"><h2 style="font-size:17px">${title}</h2><p>${promoHelp}</p><p>기존 계약은 가입 당시 약관과 카드사 행사 조건을 확인해 주세요.</p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:18px 0">
-      <div style="padding:16px;background:#ffffff16;border-radius:12px"><b>01　신규 구독</b><br>계약일 · 제품 모델명 · 구독 기간<br>선납과 다품목 할인 중복 여부</div>
-      <div style="padding:16px;background:#ffffff16;border-radius:12px"><b>02　제휴카드</b><br>대상 카드 · 행사 응모 여부<br>첫 정기결제일 · 실적 산정 기간</div>
-      <div style="padding:16px;background:#ffffff16;border-radius:12px"><b>03　기존 계약</b><br>계약 당시 적용 혜택과 지급 시점<br>약정 변경 시 유지 조건</div>
-    </div><a style="display:inline-block;padding:12px;background:white;color:#123987;border-radius:10px" href="https://www.samsung.com/sec/ai-subs/guide/" target="_blank" rel="noopener noreferrer">삼성 AI 구독 가이드 ↗</a></section>`;
+      <div style="padding:16px;background:#ffffff16;border-radius:10px"><b>01　신규 구독</b><br>계약일 · 제품 모델명 · 구독 기간<br>선납과 다품목 할인 중복 여부</div>
+      <div style="padding:16px;background:#ffffff16;border-radius:10px"><b>02　제휴카드</b><br>대상 카드 · 행사 응모 여부<br>첫 정기결제일 · 실적 산정 기간</div>
+      <div style="padding:16px;background:#ffffff16;border-radius:10px"><b>03　기존 계약</b><br>계약 당시 적용 혜택과 지급 시점<br>약정 변경 시 유지 조건</div>
+    </div><a style="display:inline-block;padding:12px;background:white;color:#1428a0;border-radius:10px" href="https://www.samsung.com/sec/ai-subs/guide/" target="_blank" rel="noopener noreferrer">삼성 AI 구독 가이드 ↗</a></section>`;
 }
 function festaGuide(){
   const jan=activePromo('january');

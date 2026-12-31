@@ -110,10 +110,10 @@
 .fitStart strong{display:flex;align-items:center;gap:8px;font-size:15px}
 .fitStart:focus-visible{outline:3px solid #2462db;outline-offset:3px}
 .fitStart span{font-size:12px;font-weight:400}
-.journey{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:white;border-block:1px solid #dbe4f4;margin:0 0 16px;padding:8px 0}
+.journey{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));background:white;border-block:1px solid #dbe4f4;margin:0 0 16px;padding:8px 0}
 .journey a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#1428a0;font-size:13.5px;font-weight:700;min-height:62px}
 .journey a:hover,.journey a:focus-visible{background:#edf4ff}
-@media(max-width:560px){.journey{grid-template-columns:repeat(3,minmax(0,1fr))}.journey a{min-height:48px;flex-direction:row;font-size:12px}}
+@media(max-width:800px){.journey{grid-template-columns:repeat(4,minmax(0,1fr))}.journey a{min-height:48px;flex-direction:row;font-size:12px}}
 
 .today{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:18px 0;padding:16px;border:1px solid var(--line,#dbe4f4);border-radius:14px;font-size:13.5px;overflow-wrap:anywhere}
 .today a,.today button{color:var(--accent,#1428a0);font:inherit}
@@ -160,7 +160,7 @@
 .entry705{margin:14px 0;padding:20px;background:linear-gradient(125deg,#fff,#eff5ff);border:1px solid #d4e1f5;border-radius:14px;color:#101f38}
 .top705,.go705,.recent705{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .top705 h2{font-size:22px;font-weight:750;letter-spacing:-.04em}
-.entry705 button,.entry705 select{color:#1428a0;font-weight:650;min-height:42px;font-size:15px}
+.entry705 button,.entry705 select{color:#1428a0;font-weight:700;min-height:42px;font-size:15px}
 .entry705 form{padding:12px;background:white;border:1px solid #b6cae9;border-radius:14px;margin:6px 0}
 .entry705 form:focus-within{box-shadow:0 0 0 3px #bfdbff}
 .entry705 textarea{display:block;resize:vertical;width:100%;font-size:15px;min-height:60px;line-height:1.5}

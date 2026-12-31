@@ -214,7 +214,7 @@ const MODULE_GROUPS: { title: string; direct?: boolean; modules: ModuleCard[] }[
         icon: 'ticket',
         title: '구독계산기',
         sub: 'AI 구독 계산기',
-        desc: '두 견적의 선납금·회차별 납부액과 일반 구매 비교 · 기존 모델별 계산기 연결',
+        desc: '모델별 구독료 찾기 · 선납 비율과 회차별 납부액 비교 · 기존 계산기 연결',
         color: '#1428A0',
         bg: '#EEF2FF',
         updated: '2027.01',
@@ -951,7 +951,7 @@ export default function Home() {
   )
 }
 
-const shortcuts = [['/finder','finder','제품 찾기'],['/own-compare','compare','당사 비교'],['/install','install','설치환경'],['/install-cost','ruler','설치비'],['/as','warranty','AS 보증'],['/care','care','구독 케어']] as const
+const shortcuts = [['/finder','finder','제품 찾기'],['/own-compare','compare','당사 비교'],['/install','install','설치환경'],['/install-cost','ruler','설치비'],['/as','warranty','AS 보증'],['/care','care','구독 케어'],['/subs-calc','ticket','구독계산기'],['/quote','ruler','견적 상담']] as const
 function Journey(){
   const key='axhub.home.shortcuts'
   const [hidden,set]=useState<string[]>([])
@@ -970,7 +970,7 @@ function Journey(){
   return <>
     <nav className={styles.journey} aria-label="상담 단계별 이동">
       {visible.map(([href,icon,label])=>
-        <Link key={href} href={href} prefetch={false}><Icon name={icon} size={21}/>{label}</Link>)}
+        <Link key={href} href={href} onClick={e=>{if(openCalcWindow(href))e.preventDefault()}} prefetch={false}><Icon name={icon} size={21}/>{label}</Link>)}
     </nav>
     <details className={styles.customize}>
       <summary>바로가기 편집</summary>

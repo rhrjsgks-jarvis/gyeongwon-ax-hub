@@ -449,6 +449,7 @@ export default function Navigation() {
    * 같은 앱의 다른 칸(?fs=)이면 주소만 바꾸고 iframe 에 그 칸을 다시 열라고 알린다(IframeModule).
    */
   function onNavClick(e: React.MouseEvent, href: string) {
+    filterMenu('')
     if (/^https?:/.test(href) || href.includes('#')) return
     const [hp, hq] = href.split('?')
     if (isAppPath(hp)) setSheet('a')
@@ -464,6 +465,11 @@ export default function Navigation() {
     it.href.includes('?') && it.href.split('?')[0] === href && isActive(pathname, it.href, search)))
   const navActive = (href: string) => isActive(pathname, href, search) && !(!href.includes('?') && queryHit(href))
 
+  const [menuText,filterMenu]=useState('')
+  const menuQuery=menuText.toLowerCase().replace(/\s/g,'')
+  const aliases:Record<string,string>={'/subs-calc':'선납 월납 회차 구독료 렌탈','/care':'블루패스 행사 포인트','/quote':'견적 사진 작업실','/compare':'경쟁사 비교','/finder':'모델 검색','/as':'수리 보증','/install':'치수 도면'}
+  const menuMatch=(title:string,item:{href:string,label:string})=>
+    (title+item.label+(aliases[item.href]||'')).toLowerCase().replace(/\s/g,'').includes(menuQuery)
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {}
     NAV_GROUPS.forEach((group) => {
@@ -657,8 +663,17 @@ export default function Navigation() {
           })}
         </div>
         <div className="px-3 pt-3 mt-2 border-t border-gray-100 flex-1 overflow-y-auto flex flex-col gap-3">
+          <div className="sticky top-0 z-10 bg-white pb-1">
+            <input type="search" aria-label="전체 메뉴 찾기" placeholder="메뉴 찾기 · 선납, 도면…" value={menuText}
+              onChange={e=>filterMenu(e.target.value)} onKeyDown={e=>{if(e.key==='Escape')filterMenu('')}}
+              className="w-full min-w-0 rounded-[10px] border px-3 py-2 text-[13.5px]"/>
+          </div>
+          {menuQuery&&!NAV_GROUPS.some(g=>g.items.some(it=>menuMatch(g.title,it)))&&
+            <button className="text-[13.5px] py-3" onClick={()=>filterMenu('')}>일치하는 메뉴 없음 · 전체 보기</button>}
           {NAV_GROUPS.map((group) => {
-            const isOpen = !!openGroups[group.title]
+            const items=group.items.filter(it=>menuMatch(group.title,it))
+            if(!items.length)return null
+            const isOpen = !!menuQuery || !!openGroups[group.title]
             /* 바로 가는 그룹 — 그룹 줄 자체가 그 항목으로 가는 링크다(접고 펴는 단계가 없다) */
             if ('direct' in group && group.direct) {
               const item = group.items[0]
@@ -685,7 +700,7 @@ export default function Navigation() {
               <div key={group.title}>
                 <button
                   type="button"
-                  onClick={() => toggleGroup(group.title)}
+                  onClick={() => {if(menuQuery)filterMenu('');toggleGroup(group.title)}}
                   className="w-full flex items-center gap-3 px-3 mb-1 py-2 rounded-[10px] text-[13.5px] font-bold text-[#5b6476] hover:bg-gray-50 hover:text-[#374151] transition-colors"
                 >
                   <Icon name={group.icon} size={19} />
@@ -699,7 +714,7 @@ export default function Navigation() {
                 </button>
                 {isOpen && (
                   <div className="flex flex-col gap-0.5">
-                    {group.items.map((item) => {
+                    {items.map((item) => {
                       const active = navActive(item.href)
                       /* 앱 메뉴가 따로 있는 화면 — 고르면 메뉴가 그 앱 메뉴로 바뀐다는 표시(›) */
                       const hasMenu = isAppPath(item.href.split('?')[0])

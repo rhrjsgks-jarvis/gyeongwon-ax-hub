@@ -251,6 +251,7 @@ function SearchResults() {
       {['consult','compare','quote'].map((route,i)=><Link key={route} prefetch={false}
         className="flex-1 flex items-center justify-center rounded-[10px] text-xs font-bold min-h-[44px] text-[#1428a0] bg-blue-50 hover:bg-blue-100"
         href={'/'+route+'?'+query}>{['맞춤 상담','타사 비교','견적 계산'][i]}</Link>)}
+      <Link className="flex-1 flex items-center justify-center rounded-[10px] text-xs font-bold bg-blue-50 text-[#1428a0]" prefetch={false} target="_blank" href={'/subs-calc?item='+encodeURIComponent(e.title)}>구독료</Link>
     </nav>
   }
 
@@ -349,6 +350,10 @@ function SearchResults() {
         조건을 <b className="text-[#5b6476]">띄어쓰기로 여러 개</b> 넣으면 모두 맞는 것만 남습니다. 줄여 쓴 말도 알아듣습니다(식세기·김냉·로청·안방).
       </p>
 
+      {/구독|선납|월납|렌탈|블루패스/.test(q)&&<nav className="flex gap-2 mb-3">
+        <Link className="rounded-[10px] bg-blue-700 text-white p-3" href="/subs-calc" target="_blank">모델별 구독료 · 선납 비교 ↗</Link>
+        <Link className="rounded-[10px] bg-white p-3" href="/care">구독 행사 · 케어</Link>
+      </nav>}
       {/* 자연어로 물으면 '몇'·'수원은' 같은 말이 섞인다. 무엇을 뺐는지 밝힌다 */}
       {q && found && (ignoredWords(q).length > 0 || (found.dropped.length > 0 && total > 0)) && (
         <p className="text-xs text-[#9ca3af] mb-2 px-1">

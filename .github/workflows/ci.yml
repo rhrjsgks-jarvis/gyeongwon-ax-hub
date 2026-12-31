@@ -19,8 +19,16 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Install Chromium for regression tests
+        run: npx playwright install --with-deps chromium
+
       - name: Run regression test suite
         run: npm test
+
+      - name: Subscription calculations and KST rollover
+        run: |
+          node --experimental-strip-types scripts/test-subplan.mjs
+          node scripts/test-subscription-rollover.cjs
 
       - name: Type check
         run: npx tsc --noEmit

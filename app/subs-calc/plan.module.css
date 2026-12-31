@@ -1,32 +1,41 @@
-.page{max-width:1140px;margin:auto;color:#142d52;line-height:1.5;word-break:keep-all;padding-bottom:95px;font-size:15px}
-.page h1{font-size:26px;font-weight:800;letter-spacing:-1px}
-.page h2{font-size:19px;font-weight:750}
-.page small{display:block;color:#536987;font-size:13px}
+.page{max-width:1140px;margin:auto;color:#1428a0;line-height:1.5;word-break:keep-all;padding-bottom:95px;font-size:15px}
+.page h1{font-size:27px;font-weight:700;letter-spacing:-1px}
+.page h2{font-size:17px;font-weight:750}
+.page small{display:block;color:#1428a0;font-size:13.5px}
 .head,.actions,.title,.fields span,.result div,.check{display:flex;align-items:center;gap:8px}
 .head,.result div{justify-content:space-between;flex-wrap:wrap}
 .actions{flex-wrap:wrap}
-.page button,.page a,.page summary{cursor:pointer;padding:10px 13px;border:1px solid #cbd9ec;border-radius:12px;background:white;font-weight:650;min-height:44px;font-size:14px}
+.page button,.page a,.page summary{cursor:pointer;padding:10px 13px;border:1px solid #cbd9ec;border-radius:10px;background:white;font-weight:700;min-height:44px;font-size:13.5px}
 .page button[aria-pressed=true],.title b{background:#144ec6;color:white}
 .note,.delta{border-radius:14px;padding:14px;margin:14px 0;background:#e5efff}
 .delta{background:#d8f5eb;color:#08574c;font-weight:700}
 .grid,.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .grid section:only-child{grid-column:1/-1}
-.page section{padding:20px;border:1px solid #dbe4f2;border-radius:18px;background:white;margin:14px 0}
-.title b{padding:10px 14px;border-radius:12px;flex:none}
+.page section{padding:20px;border:1px solid #dbe4f2;border-radius:14px;background:white;margin:14px 0}
+.title b{padding:10px 14px;border-radius:10px;flex:none}
 .grid section:nth-child(2) .title b,.grid section:nth-child(2) .strip i{background:#087d71}
-.page input{display:block;border-radius:10px;min-width:0;width:100%;background:#f6f9fe;border:1px solid #cbd9ec;color:#0b2653;min-height:46px;padding:10px;font-size:16px}
+.page input{display:block;border-radius:10px;min-width:0;width:100%;background:#f6f9fe;border:1px solid #cbd9ec;color:#1428a0;min-height:46px;padding:10px;font-size:15px}
 .page input[type=checkbox]{width:22px;min-height:22px;accent-color:#144ec6}
-.page label{font-size:14px;font-weight:650}
+.page label{font-size:13.5px;font-weight:700}
 .fields,.page details,.page section p,.check{margin:16px 0}
-.fields span{margin-top:5px;color:#647593}
+.fields span{margin-top:5px;color:#1428a0}
 .fields input{text-align:right;font-variant-numeric:tabular-nums}
 .result{margin-top:12px;background:#102e61;color:white;padding:15px;border-radius:14px}
 .result small{margin-top:8px;color:#c2d6f7}
-.result strong{font-size:23px}
+.result strong{font-size:22px}
 .strip{display:flex;gap:1px;height:45px;align-items:end;margin-top:12px}
-.strip i{background:#316ada;border-radius:3px;flex:1}
-.page table{width:100%;text-align:right;font-size:14px}
+.strip i{background:#316ada;border-radius:6px;flex:1}
+.page table{width:100%;text-align:right;font-size:13.5px}
 .page td,.page th{padding:9px 2px;border-bottom:1px solid #dde5f4;overflow-wrap:anywhere}
-@media(max-width:900px){.page section{padding:13px}.fields{gap:9px}.grid{gap:10px}.result strong{font-size:19px}}
-@media(max-width:700px){.grid{display:block}.page button,.page a{font-size:13px;padding:9px}.page table{font-size:12px}.page section{margin:10px 0}}
+@media(max-width:900px){.page section{padding:13px}.fields{gap:9px}.grid{gap:10px}.result strong{font-size:17px}}
+@media(max-width:700px){.grid{display:block}.page button,.page a{font-size:13.5px;padding:9px}.page table{font-size:12px}.page section{margin:10px 0}}
+.catalog{margin-top:14px;border-radius:14px;padding:14px;background:#edf4ff}
+.catalog>button{background:#1428a0;color:white}
+.catalog p{margin:12px 0}
+.catalog select{display:block;width:100%;min-width:0;background:white;border:1px solid #bbcce6;border-radius:10px;min-height:46px;padding:8px}
+.catalog label{min-width:0}
+.choice{display:grid;grid-template-columns:1.1fr 1fr 1fr auto;align-items:center;gap:8px;background:white;padding:10px;margin-top:6px;border-radius:10px}
+.choice strong{color:#087d71}
+.choice button:disabled{opacity:.45;cursor:default}
+@media(max-width:920px){.choice{grid-template-columns:repeat(2,minmax(0,1fr));font-size:13.5px}.choice button{padding:7px}}
 @media print{.page{display:none!important}}

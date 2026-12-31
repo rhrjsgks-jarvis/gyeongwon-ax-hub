@@ -13,11 +13,14 @@ export default function CarePage() {
   return (
     <div className="-m-4 lg:-m-6">
       <FreshnessBar route="/care" />
+      <div className="flex items-center px-4 bg-white text-[13.5px] h-11">
+        <a href="/subs-calc" target="_blank" rel="noopener" className="font-bold text-[#1428a0]">모델별 구독료 · 선납 비교 ↗</a>
+      </div>
       <IframeModule
         src="/care-app.html"
         title="AI구독 케어 안내"
         className="ax-fill"
-        style={{ '--ax-top': `${60 + FRESH_BAR_PX}px`, marginBottom: '-6rem' } as React.CSSProperties}
+        style={{ '--ax-top': `${104 + FRESH_BAR_PX}px`, marginBottom: '-6rem' } as React.CSSProperties}
       />
     </div>
   )

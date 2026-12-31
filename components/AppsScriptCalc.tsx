@@ -41,10 +41,10 @@ export default function AppsScriptCalc({ route }: { route: '/mobile-calc' | '/su
   const [ack, setAck] = useState('')
   if (!src || !today) return null
   if (route === '/subs-calc' && today > SUBS_CHECKED_UNTIL && ack !== today) {
-    return <section className="rounded-xl bg-white p-5">
+    return <section className="rounded-[10px] bg-white p-5">
       <h2 className="font-bold">구독계산기 이용 안내</h2>
       <p className="my-4">{SUBS_NOTICE}</p>
-      <button className="rounded-lg bg-blue-700 px-4 py-3 text-white" onClick={() => setAck(today)}>확인 후 계산기 열기</button>
+      <button className="rounded-[10px] bg-blue-700 px-4 py-3 text-white" onClick={() => setAck(today)}>확인 후 계산기 열기</button>
     </section>
   }
 
