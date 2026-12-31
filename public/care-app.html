@@ -320,6 +320,16 @@ body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-ser
   padding:11px 13px;margin-bottom:12px;font-size:13.5px;line-height:1.6;color:#991B1B;word-break:keep-all}
 .mx-closed b{display:block;font-size:13.5px;color:#7F1D1D;margin-bottom:2px}
 /* 구독료 할인 · 포인트(2026-12-11) — 이름 · 값을 한 줄로 맞추고 설명은 그 아래에 */
+.festa27{margin:16px;color:#15305c;word-break:keep-all;font-size:15px;line-height:1.55}
+.festa27 header{background:#143c91;color:white;padding:18px;border-radius:15px;margin-bottom:12px}
+.festa27 header b{font-size:21px}
+.festa27 article{background:white;border:1px solid #d7e1f2;border-radius:12px;padding:14px}
+.festa27 p{margin:6px 0 10px}
+.festa27 h3{margin:16px 0 8px}
+.festa27 strong{color:#006656}
+.festa27 a{display:inline-block;padding:12px;color:#143c91;text-decoration:underline}
+.festaGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:10px}
+@media print{.sales27,.festa27 a{display:none!important}.festa27 header{color:#143c91;background:white}}
 .bp-fee{margin-top:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:11px 12px}
 .bp-fee-p{font-size:12px;color:#c7d0f5;margin:-4px 0 8px;word-break:keep-all}
 .bp-fee-r{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:8px 9px;border-radius:10px;word-break:keep-all}
@@ -1976,6 +1986,8 @@ function bpFees(F){
 
 // 한국 시간 기준. 각 항목의 신규 계약 조건을 대조한 뒤 개별 갱신한다.
 const promoPeriods = {
+  festa: ['2027-01-01','2027-02-15'],
+  january: ['2027-01-01','2027-01-31'],
   pass: ['2026-12-01','2026-12-31'],
   fees: ['2026-12-01','2026-12-31'],
   pc: ['2026-12-01','2026-12-31']
@@ -1994,7 +2006,33 @@ function promoPending(title){
       <div style="padding:16px;background:#ffffff16;border-radius:12px"><b>03　기존 계약</b><br>계약 당시 적용 혜택과 지급 시점<br>약정 변경 시 유지 조건</div>
     </div><a style="display:inline-block;padding:12px;background:white;color:#123987;border-radius:10px" href="https://www.samsung.com/sec/ai-subs/guide/" target="_blank" rel="noopener noreferrer">삼성 AI 구독 가이드 ↗</a></section>`;
 }
+function festaGuide(){
+  const jan=activePromo('january');
+  return `<section class="festa27">
+    <header><b>삼성 AI 구독　·　삼성전자 세일 페스타</b><div>2027. 1. 1 ~ 2. 15　｜　행사 모델별 최장 구독 기간 선택 · 스마트폰 제외</div></header>
+    <div class="festaGrid">
+      <article><b>가전 · TV</b><p>월 구독료 할인 <strong class="sales27">50%</strong></p>2~8개월차에 한해 적용됩니다. 다른 회차의 청구액과 구분하세요.</article>
+      <article><b>갤럭시북 · 갤럭시 탭</b><p>멤버십 포인트 지급</p><span class="sales27">7개월분 구독료의 50% 상당 </span>포인트를 배송 완료 후 7일 내 적립합니다.</article>
+    </div>
+    <div class="sales27">
+      <h3>상담용 적용 조건</h3>
+      <div class="festaGrid">
+        <article><b>선납 할인　최대 5%</b><p>선납 비율 20% → 3% · 30% → 4% · 40% 또는 50% → 5%. 일부 모델 제외.</p></article>
+        <article><b>멤버십 포인트　최대 7%</b><p>총 구독료에서 무상수리·케어 요금과 파손 보상 보험을 뺀 금액 기준입니다.</p></article>
+        <article><b>다품목 구독 할인　최대 7%</b><p>최초 가입 고객이 동일 주문번호로 대상 제품 2대 이상을 구독할 때 확인하세요.</p></article>
+        <article><b>추가 구독 할인　최대 3%</b><p>이미 구독 중인 고객의 제품 추가 시 확인하세요. 다품목 할인과 중복 불가.</p></article>
+      </div>
+      <p>행사 구독료 할인·선납·멤버십 포인트·다품목은 조건 충족 시 중복 가능합니다. 중도 해지 시 할인과 포인트 회수 조건을 확인하세요.</p>
+    </div>
+    ${jan?`<article><b>삼성전자 AI 구독 삼성카드　·　추가 캐시백</b><p>1월 1~31일 계약 → 2월 1~28일 첫 정기결제. 기존 정기결제 이력이 있으면 제외됩니다. 전월 실적과 구독료 기준을 확인하세요.</p></article>`:'<p>이번 달 카드사 행사 확인 중</p>'}
+    <h3>블루패스 · 서비스 확인</h3>
+    <p>AS 패스트트랙은 여름철(6~8월) 운영 제외, 서비스 상황에 따라 제한됩니다. AI 사전 케어 알림은 일부 대상 제품에 한해 SmartThings 연결이 필요합니다.</p>
+    <p>모델별 케어·제휴카드 세부 조건과 매장 적용 여부는 별도 확인이 필요합니다. 기존 계약은 가입 당시 조건을 확인하세요.</p>
+    <a href="https://www.samsung.com/sec/ai-subs/guide/" target="_blank" rel="noopener noreferrer">삼성닷컴 공식 가이드 · 1월 1일 확인 ↗</a>
+  </section>`;
+}
 function buildBluePass(key){
+  if(activePromo('festa'))return festaGuide();
   if(!activePromo('pass'))return promoPending('블루패스')+(activePromo('fees')?'<div class="bp-wrap">'+bpFees(BLUEPASS.fees)+'</div>':'');
   const B = BLUEPASS;
   const eh = key === 'aircon'
@@ -3061,6 +3099,11 @@ function careShareBuild(){
 /* 블루패스 탭 — 화면에 뜬 혜택을 그대로 옮긴다.
  * 에어컨 전용 둘은 화면과 같이 항상 덧붙이되 어느 제품 것인지 머리글로 밝힌다. */
 function bluepassShareBuild(){
+  if(activePromo('festa'))return {
+    app:'세일즈 코파일럿 · AI 구독',title:'구독 전 확인사항',subtitle:'2027. 1. 1 ~ 2. 15 · 행사 모델 최장 구독 기간 기준',
+    sections:[{h:'제품과 계약',rows:[['가전·TV','','대상 모델의 할인 회차를 확인하세요.'],['갤럭시북·탭','','포인트 지급 대상과 배송 완료일을 확인하세요.'],['스마트폰','','해당 구독료 행사에서 제외됩니다.']]},{h:'가입 전 확인',rows:[['구독 구성','','다품목과 추가 구독 할인은 함께 적용되지 않습니다.'],['정기결제','','계약일과 최초 결제일을 각각 확인하세요.']]}],
+    note:'매장 적용 여부와 중도 해지 시 회수 조건은 가입 전 확인하세요. · 삼성닷컴 AI 구독 가이드',filename:'AI구독_가입전확인'
+  };
   if(!activePromo('pass')||!activePromo('fees'))return null;
   const line = (it) => [it.d, it.target ? '대상 — ' + it.target : '',
     it.need ? '필요 — ' + it.need : '', it.except ? '제외 — ' + it.except : '',
