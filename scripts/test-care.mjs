@@ -12,7 +12,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const htmlPath = path.join(__dirname, '..', 'public', 'care-app.html');
 const html = readApp('care-app.html');
 
-const dom = new JSDOM(html, { runScripts: 'dangerously', resources: 'usable', url: 'https://example.com/' });
+const dom = new JSDOM(html, { beforeParse(w) {
+  // 기존 12월 자료의 회귀 검사. 실제 월 전환은 test-subscription-rollover에서 검증.
+  w.Date.now = () => Date.parse('2026-12-15T12:00:00+09:00')
+}, runScripts: 'dangerously', resources: 'usable', url: 'https://example.com/' });
 const { window } = dom;
 window.alert = () => {};
 function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }

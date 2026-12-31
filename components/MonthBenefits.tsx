@@ -35,7 +35,7 @@ export default function MonthBenefits() {
   const today = useToday()
   const b = MONTH_BENEFITS
   /* 기한이 지난 달의 숫자는 보이지 않는다 — 지난달 값이 이번 달처럼 남는 것이 가장 위험하다 */
-  const expired = !!today && today > b.validUntil
+  const expired = !today || today < b.validFrom || today > b.validUntil
   const status = today ? countStates(ledger.items as LedgerItem[], today) : null
 
   return (
@@ -45,13 +45,14 @@ export default function MonthBenefits() {
         <div className="flex items-center justify-between gap-2 mb-2">
           <h2 className="font-bold text-[17px] text-[#0B1220]">{expired ? '이달 혜택' : `${b.month} 혜택 · 바뀐 것`}</h2>
           <span className="text-xs font-bold px-2 py-0.5 rounded-md whitespace-nowrap" style={{ background: '#ECFDF5', color: '#047857' }}>
-            원문 대조 {dot(b.checked)}
+            {expired ? '원문 확인 필요' : '원문 대조 ' + dot(b.checked)}
           </span>
         </div>
 
         {expired ? (
           <p className="text-[13.5px] text-[#5B6476] py-2">
-            다음 달 혜택은 삼성닷컴 원문과 맞춰 본 뒤 올립니다. 그 전에는 원문에서 확인해 주세요.
+            이달 혜택을 확인 중입니다. 구독은 계약일과 첫 정기결제일을 구분해 주세요.{' '}
+            <a className="underline" href="https://www.samsung.com/sec/ai-subs/guide/" target="_blank" rel="noopener noreferrer">삼성 AI 구독 가이드</a>
           </p>
         ) : (
           <ul className="flex flex-col">

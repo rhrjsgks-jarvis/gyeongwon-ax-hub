@@ -19,6 +19,7 @@ export type BenefitRow = {
 
 export const MONTH_BENEFITS = {
   month: '12월',
+  validFrom: '2026-12-01',
   validUntil: '2026-12-31',
   checked: '2026-12-12',
   rows: [

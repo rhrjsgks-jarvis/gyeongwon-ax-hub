@@ -1961,6 +1961,7 @@ function bpTile(x, n){
 
 /* 구독료 할인 · 포인트(2026-12-11) — 달마다 바뀌는 숫자라 적용 기간을 표 바로 위에 붙인다 */
 function bpFees(F){
+  if(!activePromo('fees'))return '<p>구독료 할인 · 포인트 조건 확인 중</p>';
   if (!F || !(F.rows || []).length) return '';
   return `<div class="bp-fee">
     <div class="bp-eh">${F.h}</div>
@@ -1973,7 +1974,28 @@ function bpFees(F){
   </div>`;
 }
 
+// 한국 시간 기준. 각 항목의 신규 계약 조건을 대조한 뒤 개별 갱신한다.
+const promoPeriods = {
+  pass: ['2026-12-01','2026-12-31'],
+  fees: ['2026-12-01','2026-12-31'],
+  pc: ['2026-12-01','2026-12-31']
+};
+function activePromo(key){
+  const day = new Date(Date.now()+32400000).toISOString().slice(0,10);
+  const [start,end] = promoPeriods[key];
+  return start<=day && day<=end;
+}
+const promoHelp='신규 계약 혜택 확인 중 · 계약일과 첫 정기결제일을 구분해 주세요.';
+function promoPending(title){
+  return `<section class="bp-wrap" style="padding:24px;line-height:1.7"><h2 style="font-size:19px">${title}</h2><p>${promoHelp}</p><p>기존 계약은 가입 당시 약관과 카드사 행사 조건을 확인해 주세요.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:18px 0">
+      <div style="padding:16px;background:#ffffff16;border-radius:12px"><b>01　신규 구독</b><br>계약일 · 제품 모델명 · 구독 기간<br>선납과 다품목 할인 중복 여부</div>
+      <div style="padding:16px;background:#ffffff16;border-radius:12px"><b>02　제휴카드</b><br>대상 카드 · 행사 응모 여부<br>첫 정기결제일 · 실적 산정 기간</div>
+      <div style="padding:16px;background:#ffffff16;border-radius:12px"><b>03　기존 계약</b><br>계약 당시 적용 혜택과 지급 시점<br>약정 변경 시 유지 조건</div>
+    </div><a style="display:inline-block;padding:12px;background:white;color:#123987;border-radius:10px" href="https://www.samsung.com/sec/ai-subs/guide/" target="_blank" rel="noopener noreferrer">삼성 AI 구독 가이드 ↗</a></section>`;
+}
 function buildBluePass(key){
+  if(!activePromo('pass'))return promoPending('블루패스')+(activePromo('fees')?'<div class="bp-wrap">'+bpFees(BLUEPASS.fees)+'</div>':'');
   const B = BLUEPASS;
   const eh = key === 'aircon'
     ? '에어컨 블루패스 — 이 제품에는 두 가지가 더 붙습니다'
@@ -2183,7 +2205,9 @@ const AI2_SUB = {
 };
 
 function buildAllInOne2(p){
-  const M = AI2_SUB;
+  const M = activePromo('pc') ? AI2_SUB : {...AI2_SUB,
+    tiles:AI2_SUB.tiles.filter(t=>t.t!=='선납금'),
+    cautions:[promoHelp,...AI2_SUB.cautions.filter(t=>!t.includes('선납금')&&!t.includes('제휴카드'))]};
   const term = M.terms[p.key] || '삼성닷컴 확인';
   return `
   <div class="bnf">
@@ -2396,6 +2420,22 @@ function render(){
 }
 
 applyCarePlans();
+let promoTimer, lastPromo=Object.keys(promoPeriods).map(activePromo).join();
+function syncPromo(){
+  clearTimeout(promoTimer);
+  const next=Object.keys(promoPeriods).map(activePromo).join();
+  if(next!==lastPromo){
+    lastPromo=next;
+    renderBluePass();
+    if(document.querySelector('#body .bnf'))render();
+    syncCareShareBtn();
+  }
+  promoTimer=setTimeout(syncPromo,86400000-(Date.now()+32400000)%86400000);
+}
+window.addEventListener('pageshow',syncPromo);
+window.addEventListener('beforeprint',syncPromo);
+document.addEventListener('visibilitychange',syncPromo);
+syncPromo();
 
 /* ────────────────── 초기화 (DOM 준비 후) ────────────────── */
 document.addEventListener('DOMContentLoaded', () => {
@@ -3021,6 +3061,7 @@ function careShareBuild(){
 /* 블루패스 탭 — 화면에 뜬 혜택을 그대로 옮긴다.
  * 에어컨 전용 둘은 화면과 같이 항상 덧붙이되 어느 제품 것인지 머리글로 밝힌다. */
 function bluepassShareBuild(){
+  if(!activePromo('pass')||!activePromo('fees'))return null;
   const line = (it) => [it.d, it.target ? '대상 — ' + it.target : '',
     it.need ? '필요 — ' + it.need : '', it.except ? '제외 — ' + it.except : '',
     it.cost ? '비용 — ' + it.cost : ''].filter(Boolean).join(' · ');

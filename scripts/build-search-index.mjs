@@ -244,7 +244,7 @@ function flatten(v, out = []) {
   }
   /* 블루패스 — 앱 첫 화면이 곧 블루패스라 `/care` 로 보낸다. 타일·조건·스페셜 패스까지 */
   const BP = literal(html, /\nconst BLUEPASS = (\{[\s\S]*?\n\});/, 'care-app.html 의 BLUEPASS');
-  add({ t: 'care', m: 'care', title: '블루패스', sub: 'AI구독 케어 · 구독 혜택 12가지 · 스페셜 패스',
+  add({ t: 'care', m: 'care', title: '블루패스', sub: 'AI구독 케어 · 적용 기간과 대상 확인',
     kw: ['블루패스 bluepass 구독 혜택 스페셜 패스', ...flatten(BP)].join(' '),
     href: '/care?mode=bluepass' });
 }

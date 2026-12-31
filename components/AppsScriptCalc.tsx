@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { logOnce } from '@/lib/logEvent'
-import { CALC_APPS, calcUrl } from '@/lib/calcApps'
+import { useToday } from '@/lib/useToday'
+import { CALC_APPS, calcUrl, SUBS_CHECKED_UNTIL, SUBS_NOTICE } from '@/lib/calcApps'
 import IframeModule from '@/components/IframeModule'
 
 /*
@@ -36,7 +37,16 @@ export default function AppsScriptCalc({ route }: { route: '/mobile-calc' | '/su
     window.addEventListener('resize', measure)
     return () => window.removeEventListener('resize', measure)
   }, [])
-  if (!src) return null
+  const today = useToday()
+  const [ack, setAck] = useState('')
+  if (!src || !today) return null
+  if (route === '/subs-calc' && today > SUBS_CHECKED_UNTIL && ack !== today) {
+    return <section className="rounded-xl bg-white p-5">
+      <h2 className="font-bold">구독계산기 이용 안내</h2>
+      <p className="my-4">{SUBS_NOTICE}</p>
+      <button className="rounded-lg bg-blue-700 px-4 py-3 text-white" onClick={() => setAck(today)}>확인 후 계산기 열기</button>
+    </section>
+  }
 
   return (
     <IframeModule

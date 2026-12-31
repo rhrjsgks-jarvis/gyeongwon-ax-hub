@@ -36,9 +36,14 @@ export function calcUrl(url: string): string {
  * **클릭 처리 안에서 바로 불러야 한다** — 비동기로 미루면 브라우저가 팝업으로 보고 막는다.
  * `noopener` 를 주면 열려도 null 이 오므로 성공 여부는 보지 않는다(새 창이 이 앱을 조작하지 못하게 하는 쪽이 중요하다).
  */
+export const SUBS_CHECKED_UNTIL = '2026-12-31'
+export const SUBS_NOTICE = '구독계산기의 이달 정책 반영 여부를 확인 중입니다. 계산 결과를 안내하기 전에 계약일과 카드사 행사 조건을 확인하세요.'
+
 export function openCalcWindow(href: string): boolean {
   const app = CALC_APPS[href]
   if (!app || typeof window === 'undefined') return false
+  if (href === '/subs-calc' && new Date(Date.now()+32400000).toISOString().slice(0,10) > SUBS_CHECKED_UNTIL &&
+      !window.confirm(SUBS_NOTICE + '\n계산기를 여시겠습니까?')) return true
   window.open(calcUrl(app.url), '_blank', 'noopener')
   rememberTool(href)
   logOnce(app.logKey, 'page_view')
