@@ -64,10 +64,13 @@ export default function Catalog({apply}:{apply:(p:Plan,index:number)=>void}){
           {active[3].map(([pct,monthly,advance,discount])=>{
             const reduction=eligible&&promo?discount:0
             const total=advance+monthly*active[0]-reduction*7
+            // 선납 없음(0%)과 같은 조건으로 견준 총액 — 회차 할인도 같은 쪽 값으로
+            const zero=active[3].find(o=>o[0]===0)
+            const base=zero?zero[1]*active[0]-(eligible&&promo?zero[3]:0)*7:0
             const plan={...blank(),label:model[0]+' · '+active[1]+(active[2]?' '+active[2]+'개월':'')+' · 선납 '+pct+'%',months:String(active[0]),monthly:String(monthly),advance:String(advance),special:!!reduction,from:'2',to:'8',rate:String(monthly-reduction)}
             return <div className={css.choice} key={pct}>
               <b>선납 {pct}%　{won(advance)}</b><span>월 {won(monthly)}{reduction>0&&<small>2~8회 {won(monthly-reduction)}</small>}</span>
-              <strong>총 {won(total)}</strong>
+              <strong>총 {won(total)}{pct>0&&base>total&&<small>　선납 없음보다 {won(base-total)} 적음</small>}</strong>
               <div className={css.actions}>{['A안','B안'].map((name,i)=><button disabled={!allowed} key={name} onClick={()=>apply(plan,i)}>{name} 적용</button>)}</div>
             </div>
           })}

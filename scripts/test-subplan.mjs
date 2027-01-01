@@ -62,4 +62,13 @@ for(const [code,,,rows] of data)for(const [months,svc,cycle,opts] of rows)for(co
 assert.equal(n,spec.counts.options+spec.counts.cut);assert.equal(withCut,spec.counts.cut)
 // 화면이 적는 총액 식(선납금 + 월×기간 − 감액×7)이 성립하려면 감액 행의 기간이 8회 이상이어야 한다
 assert(data.every(e=>e[3].every(r=>r[0]>=8||r[3].every(o=>o[3]===0))),'8회 미만 기간에 회차 감액')
+// 선납 비교 (지시서 v1084) — 모든 행에 선납 없음(0%)이 하나 있고, 선납을 넣으면 월 납부와 총액이 함께 줄어든다(회차 할인을 켠 경우에도)
+let cmp=0
+for(const [code,,,rows] of data)for(const [months,,,opts] of rows){
+  const z=opts.filter(o=>o[0]===0);assert.equal(z.length,1,code+' 선납 없음 행');
+  const rates=opts.map(o=>o[0]);assert.deepEqual(rates,[...rates].sort((a,b)=>a-b),code+' 선납률 순서')
+  for(const o of opts){if(!o[0])continue;cmp++
+    assert(o[1]<z[0][1],code+' 선납 '+o[0]+'% 월 납부가 줄지 않음')
+    for(const on of [0,1]){const t=o[2]+o[1]*months-(on?o[3]:0)*7,t0=z[0][1]*months-(on?z[0][3]:0)*7;assert(t<t0,code+' '+months+' 선납 '+o[0]+'% 총액이 선납 없음보다 크거나 같음')}}}
+assert.equal(cmp,spec.counts.options-spec.counts.rows)
 console.log('amount regression PASS',{plans:n,withCut})
