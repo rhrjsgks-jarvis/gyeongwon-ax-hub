@@ -44,6 +44,22 @@ const q=w.document.getElementById('match-query'),qo=w.document.getElementById('q
 q.value='RM90H91B1WXX';q.oninput();assert(/똑같은 모델은 비교표에 없습니다/.test(qo.textContent)&&/후보 · /.test(qo.textContent),'화면이 후보임을 밝힌다');assert.equal(q.value,'RM90H91B1WXX','입력한 코드를 고쳐 쓰지 않는다')
 q.value='M876GBB231XY';q.oninput();assert(/후보 · /.test(qo.textContent)&&w.document.getElementById('quick-picks').children.length===0,'후보일 뿐인 타사 모델로 자동 추천을 만들지 않는다')
 q.value='M876GBB231';q.oninput();assert(!/후보 · /.test(qo.textContent),'정확 일치에는 후보 표시 없음');q.value='';q.oninput()
+// 8) 사양 칸 (지시서 v1103) — 한 칸에는 한 단위만. 숫자와 글자가 섞이거나 자릿수가 다른 값(단위 착오)이 들어오면 잡는다
+const undeclared=[]
+for(const [cat,d] of Object.entries(DB)){
+  const decl=new Map(d.specItems.map(x=>[x.key,x])),vals={}
+  for(const x of d.specItems)assert(x.key&&x.label&&typeof x.unit==='string',cat+' 사양 칸 정의 '+JSON.stringify(x))
+  for(const m of [d.samsung,...Object.values(d.competitors)].flat())for(const [k,v] of Object.entries(m.specs||{})){(vals[k]=vals[k]||[]).push([v,m.name]);if(!decl.has(k))undeclared.push(cat+'.'+k)}
+  for(const [k,list] of Object.entries(vals)){
+    const nums=list.filter(x=>typeof x[0]==='number'),strs=list.filter(x=>typeof x[0]==='string'&&!/^(없음|미공개|비대상)$/.test(x[0]))
+    assert(!(nums.length&&strs.length),cat+'.'+k+' 에 숫자와 글자가 섞였다: '+strs[0]?.[1])
+    for(const [v,n] of nums)assert(Number.isFinite(v)&&v>=0,cat+'.'+k+' 값 '+n)
+    const pos=nums.map(x=>x[0]).filter(v=>v>0);if(pos.length>1)assert(Math.max(...pos)/Math.min(...pos)<=60,cat+'.'+k+' 값의 자릿수가 크게 다르다(단위 착오?) '+Math.min(...pos)+'~'+Math.max(...pos))
+  }
+}
+assert.deepEqual([...new Set(undeclared)].sort(),['김치냉장고.noise','김치냉장고.power','정수기.ice'],'화면에 칸이 없는 사양 값이 늘었다')
+// 단위가 달라 견줄 수 없는 값은 넣지 않고 그 사실을 적는다(다이슨 AW · 홈봇 W↔Pa)
+assert(src.includes('Pa와 비교 불가')&&/표기 기준이 달라/.test(src),'측정 기준이 다른 값의 안내')
 const cover={models:rows.length,samsung:rows.filter(r=>r.brand==='삼성').length,launch:rows.filter(r=>lp[r.name]).length,ref:rows.filter(r=>rp[r.name]).length,official:rows.filter(r=>mr[r.name]).length,month:rows.filter(r=>rm[r.name]).length,specChecked:rows.length-unchecked.length,status:Object.keys(g('checked1062')).length}
 console.log('compare evidence PASS',JSON.stringify(cover),'기준월 없음',JSON.stringify(noMonth))
 w.close()
