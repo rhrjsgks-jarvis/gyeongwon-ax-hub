@@ -46,6 +46,7 @@ function Checklist(){
 }
 
 export default function SubsCalcPage(){
+  const today=useToday()
   const [plans,set]=useState([blank(),blank()])
   const [both,compare]=useState(false)
   const [embed,show]=useState(false)
@@ -68,7 +69,7 @@ export default function SubsCalcPage(){
   }
   const reset=()=>{if(window.confirm('두 안의 입력값을 모두 지울까요?')){set([blank(),blank()]);compare(false);move(1);buy('');clear(x=>x+1);notify('');history.replaceState(history.state,'',location.pathname)}}
   return <main className={css.page}>
-    <div className={css.head}><div><small>상담사용　/　견적 비교</small><h1>구독계산기</h1></div>
+    <div className={css.head}><div><small>상담사용　/　견적 비교</small><h1>구독계산기</h1><small>{today.startsWith('2027-01')?'모델 요금표 · 2027년 1월 자료':'당월 요금표 확인 중'}</small></div>
       <div className={css.actions}><Link href="/care" target="_blank">구독 정책 ↗</Link>
       <button onClick={()=>{if(confirm(SUBS_NOTICE+'\n기존 계산기를 새 창에서 여시겠습니까?'))window.open(calcUrl(CALC_APPS['/subs-calc'].url),'_blank','noopener')}}>기존 모델별 계산기 ↗</button>
       <button onClick={()=>show(!embed)}>{embed?'비교로 돌아가기':'기존 화면 열기'}</button></div>
