@@ -49,7 +49,7 @@ export default function Catalog({apply}:{apply:(p:Plan,index:number)=>void}){
       {!allowed&&<p>자료 적용 기간이 지났습니다. 새 견적을 직접 입력하세요.</p>}
       {!allowed?null:error?<p>자료를 읽지 못했습니다. 접었다가 다시 열어 주세요.</p>:!data.length?<p>모델을 불러오는 중입니다.</p>:<>
         <input aria-label="구독 모델 검색" type="search" value={q} placeholder="품목 또는 모델 코드 검색" onChange={e=>{query(e.target.value);choose('');row(0);check(false)}}/>
-        {term&&!matches.length&&<p role="status">판매 중으로 확인된 구독 모델이 없습니다.</p>}
+        {term&&!matches.length&&<p role="status">이 모델은 삼성닷컴 판매 중 구독 목록에 없어 새 구독 견적에는 쓸 수 없습니다. 이미 계약한 건은 아래 칸에 계약서 금액을 직접 입력해 확인하세요.</p>}
         <div className={css.fields}>
           <label>모델 선택 · {matches.length}개<select value={current} onChange={e=>{choose(e.target.value);row(0);check(false)}}>
             <option value="">제품을 선택하세요</option>{term&&matches.length===0&&<option disabled>운영 목록에 없는 모델입니다</option>}{matches.slice(0,80).map(m=><option key={m[0]} value={m[0]}>{m[0]} · {m[1]}</option>)}
