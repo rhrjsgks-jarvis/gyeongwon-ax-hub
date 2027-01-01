@@ -463,7 +463,7 @@
  * v317 (2026-12-12) — 첫 화면 「이달 혜택 · 고객 질문 바로가기 · 자료 점검 현황」과 미니앱 6곳 위
  * 「최신화 표시」 한 줄을 더했다. 첫 화면이 바뀌므로 캐시 판을 올린다. 이 파일의 동작은 그대로다.
  */
-const CACHE_VERSION = 'axhub-v1076';
+const CACHE_VERSION = 'axhub-v1077';
 const RUNTIME = `${CACHE_VERSION}-runtime`;
 
 // stale-while-revalidate 대상 — 모듈 미니앱과 검색 인덱스
@@ -493,7 +493,7 @@ const RUNTIME = `${CACHE_VERSION}-runtime`;
  * 시작할 때 받아 붙이는 자료다 — 인라인에 넣으면 그 지면이 2.65MB 가 되어 매장 폰에서
  * 파싱만 3초가 걸린다. 캐시에 없으면 **전파가 끊긴 매장에서 새 제품이 통째로 사라진다.**
  */
-const SWR = /\/(finder|compare|own-compare|install|install-cost|care|quiz|test|place|as|poster)-app\.html$|\/(search-(index|detail|suggest)|size-reps|plan-library|plan-index|plan-names|finder-extra|finder-core|install-cost|svc-centers|svc-parts|svc-consum|compare-usp|sec-usp)\.json$|\/(share-kit|prod-symbols|back-kit|finder-merge|wall-vec)\.js$/;
+const SWR = /\/(finder|compare|own-compare|install|install-cost|care|quiz|test|place|as|poster)-app\.html$|\/(search-(index|detail|suggest)|size-reps|plan-library|plan-index|plan-names|finder-extra|finder-core|install-cost|svc-centers|svc-parts|svc-consum|compare-usp|sec-usp)\.json$|\/(share-kit|prod-symbols|back-kit|finder-merge|wall-vec|quote-parse)\.js$/;
 
 self.addEventListener('install', (e) => {
   // 미리 받아두지 않는다. 첫 방문에 1MB를 강제로 받게 하면 오히려 느려진다.

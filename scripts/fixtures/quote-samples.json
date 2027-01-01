@@ -1,0 +1,27 @@
+{
+  "_": "견적·가격표 글자 인식 예시 — 전부 지어낸 익명 합성본이다(실제 견적·고객 정보 없음). 모델 코드는 타사비교 표에 실재하는 것을 쓴다. pages 는 글자 인식이 돌려줄 법한 글(영문·숫자 위주), expect 는 사람이 읽은 정답(코드·수량).",
+  "samples": [
+    { "id": "own-clean", "kind": "당사", "pages": ["SAMSUNG STORE\nRM90H91B1W  1EA  4,990,000\nWD90H25AHS  1EA  2,890,000\nTOTAL 7,880,000"],
+      "expect": [["RM90H91B1W", 1], ["WD90H25AHS", 1]] },
+    { "id": "own-misread", "kind": "당사", "pages": ["RM9OH91BIW 1 4,990,000\nWD9OH25AH5 2EA 5,780,000\nDW90F79P1U01S x1 1,590,000\n합계 12,360,000"],
+      "expect": [["RM90H91B1W", 1], ["WD90H25AHS", 2], ["DW90F79P1U01S", 1]] },
+    { "id": "own-split", "kind": "당사", "pages": ["AF90H19 D27SRS 1 3,890,000\nNZ63DB553CFT 1 1,290,000\n설치비 55,000\n소계 5,235,000"],
+      "expect": [["AF90H19D27SRS", 1], ["NZ63DB553CFT", 1]] },
+    { "id": "rival-clean", "kind": "타사", "pages": ["LG BEST SHOP\nM876GBB231 1EA 4,600,000\nFC2521SX6C 1EA 3,100,000\nVAT 700,000\nTOTAL 7,700,000"],
+      "expect": [["M876GBB231", 1], ["FC2521SX6C", 1]] },
+    { "id": "rival-hyphen", "kind": "타사", "pages": ["16Z90UKU7HK 2 4,380,000\nAS356NSMA 1 1,090,000\nDEE6BGE 1 1,450,000"],
+      "expect": [["16Z90U-KU7HK", 2], ["AS356NSMA", 1], ["DEE6BGE", 1]] },
+    { "id": "mixed", "kind": "혼합", "pages": ["RM90H91B1W 1 4,990,000\nM876GBB231 1 4,600,000\nFQ25GN9BE1 1 3,900,000\nAF90H17D38EN 1 3,200,000\nSUM 16,690,000"],
+      "expect": [["RM90H91B1W", 1], ["M876GBB231", 1], ["FQ25GN9BE1", 1], ["AF90H17D38EN", 1]] },
+    { "id": "mixed-noise", "kind": "혼합", "pages": ["2027-01-01 14:22 NO.A1234567\nRK70F49F1DD 1 2,590,000 256GB\nZ495GBB271 1 2,700,000 491L\nS/N 0A1B2C3D4E5F\nDELIVERY 30,000\nTOTAL 5,320,000"],
+      "expect": [["RK70F49F1DD", 1], ["Z495GBB271", 1]] },
+    { "id": "two-pages-overlap", "kind": "혼합", "pages": ["RM90H91B1W 1 4,990,000\nWD90H25AHS 1 2,890,000\nVR90F01SAG 1 1,790,000", "VR90F01SAG 1 1,790,000\nDF90H24R5C 1 1,890,000\nTOTAL 11,560,000"],
+      "expect": [["RM90H91B1W", 1], ["WD90H25AHS", 1], ["VR90F01SAG", 1], ["DF90H24R5C", 1]] },
+    { "id": "two-pages-repeat-buy", "kind": "당사", "pages": ["AR60F15D12WS 1 1,290,000\nAR60F11D11WT 1 990,000", "AP90H10198UDD 1 1,490,000\nAR60F11D11WT 1 950,000\nTOTAL 4,720,000"],
+      "expect": [["AR60F15D12WS", 1], ["AR60F11D11WT", 1], ["AP90H10198UDD", 1], ["AR60F11D11WT", 1]] },
+    { "id": "with-pii", "kind": "당사", "pages": ["고객명 김상담\nTEL 010-0000-0000\n주소 경기도 가상시 시험로 1\nRWP70F15ANW 1 1,190,000\nKQ85QNH80 1 3,990,000\n합계 5,180,000"],
+      "expect": [["RWP70F15ANW", 1], ["KQ85QNH80", 1]], "pii": ["김상담", "010-0000-0000", "가상시"] },
+    { "id": "unregistered", "kind": "혼합", "pages": ["ZZ99X8877QQ 1 1,000,000\nRM90H91B1W 1 4,990,000"],
+      "expect": [["RM90H91B1W", 1]], "review": ["ZZ99X8877QQ"] }
+  ]
+}
