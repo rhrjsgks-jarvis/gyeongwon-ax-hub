@@ -58,6 +58,15 @@ assert(withTop/rivals>=0.85,'후보가 나오는 타사 모델 비율 '+withTop+
 // 후보가 없을 때 이유를 말하는가(화면 문구)
 assert(src.includes('등록된 삼성 제품 중 비슷한 규격이 없습니다')&&src.includes('규격 확인용'),'후보가 없을 때 이유를 말하는 문구')
 assert(noTop.length<=9,'후보가 없는 타사 모델이 늘었다: '+noTop.join(' / '))
+// 반론 대응 (지시서 v1107·v1108) — 타사 브랜드마다 확인 질문이 있고, 타사가 앞서는 항목은 인정하게 안내한다. 근거 없는 우위 표현은 없다
+const brands=[...new Set(Object.values(DB).flatMap(d=>Object.keys(d.competitors)))]
+// rivalTalk 는 상담 화면 안쪽 함수라 밖에서 부를 수 없다 — 소스의 질문 표와 두 갈래 문구를 본다
+const rt=src.slice(src.indexOf('function rivalTalk(pair,proof){'));const body=rt.slice(0,rt.indexOf('\nfunction coaching('))
+assert(body.length>400&&body.length<4000,'rivalTalk 본문')
+for(const b of brands){const m=new RegExp('\\n '+b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+":'([^']+)'").exec(body);assert(m,b+' 전용 확인 질문이 없다(공통 문구로 떨어진다)');assert(/\?|알려주세요|보시죠|볼게요/.test(m[1]),b+' 확인 질문이 묻거나 확인을 청하는 말이 아니다')}
+assert(body.includes("proof.includes('타사 우위')?'경쟁 제품이 앞서는 항목도 함께 안내하세요.'"),'타사 우위 인정 안내');assert(body.includes('확인된 사양 범위에서만 차이를 설명하세요'),'근거 범위 안내');assert(body.includes('우위 표현을 보류'),'짝이 없으면 우위 표현 보류')
+assert(!/최고|유일|최초|압도|무조건|[0-9,]+\s*만?원/.test(body),'반론 문구에 근거 없는 우위·금액')
+for(const [cat,d] of Object.entries(DB)){assert(d.counters.length>=1&&d.scripts.length>=1,cat+' 대응 전략·응대 문구');for(const c of d.counters)assert(c.issue&&c.strategy,cat+' 대응 전략 모양');for(const t of d.scripts)assert(t.trigger&&t.text,cat+' 응대 문구 모양')}
 // 대표 쌍의 상위 후보 — 고정값(scripts/fixtures/compare-golden.json). 추천 규칙을 바꾸면 여기서 드러난다
 const GP=new URL('./fixtures/compare-golden.json',import.meta.url)
 if(process.argv.includes('--write')){const pick={};const cats=[...new Set(Object.keys(golden).map(k=>k.split(' | ')[0]))];for(const c of cats){const ks=Object.keys(golden).filter(k=>k.startsWith(c+' | '));for(const k of [ks[0],ks[ks.length-1]])if(k)pick[k]=golden[k].slice(0,1)}
