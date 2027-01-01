@@ -33,3 +33,27 @@ bad(e=>e[3][0][0]=121,'기간 범위');bad(e=>e[3][0][3]=[],'선납 옵션 없�
 bad(e=>e[3][0][3][0][1]=0,'월 납부액 0');bad(e=>e[3][0][3][0][1]=1.5,'정수가 아님');bad(e=>e[3][0][3][1][2]=0,'선납금이 어긋남')
 bad(e=>e[3][0][3][0][2]=5,'선납금이 어긋남');bad(e=>e[3][0][3][0][3]=10001,'회차 감액')
 console.log('subplan data PASS',check.counts(data))
+
+/* ── 금액 회귀 (지시서 v1065) — 화면(Catalog)이 만드는 계획을 전 옵션에 대해 독립 식으로 검산 ── */
+let n=0,withCut=0
+for(const [code,,,rows] of data)for(const [months,svc,cycle,opts] of rows)for(const [pct,monthly,advance,cut] of opts)for(const on of cut>0?[false,true]:[false]){
+  const red=on?cut:0
+  const plan={...blank(),label:code,months:String(months),monthly:String(monthly),advance:String(advance),special:!!red,from:'2',to:'8',rate:String(monthly-red)}
+  const r=calculate(plan);assert(!r.error,code+' '+r.error)
+  // 독립 기대값: 선납금은 한 번만, 2~8회(기간이 8 미만이면 끝까지)만 감액
+  const cutN=red?Math.max(0,Math.min(8,months)-1):0
+  const expect=advance+monthly*months-red*cutN
+  assert.equal(r.total,expect,code+' '+months+' '+pct+'% 총액')
+  assert.equal(r.rows.length,months);assert.equal(r.upfront,advance)
+  assert.equal(r.rows[0].due,monthly,'첫 회');assert.equal(r.rows[0].total,advance+monthly,'첫 회 누계 — 선납금 한 번')
+  if(months>=2)assert.equal(r.rows[1].due,monthly-red,'2회')
+  if(months>=8)assert.equal(r.rows[7].due,monthly-red,'8회')
+  if(months>=9){assert.equal(r.rows[8].due,monthly,'9회');assert.equal(r.rows[8].total,advance+monthly*9-red*7)}
+  assert.equal(r.rows[months-1].due,months<=8&&months>=2?monthly-red:monthly,'마지막 회');assert.equal(r.rows[months-1].total,expect)
+  assert.equal(r.rows.reduce((s,x)=>s+x.due,0)+advance,expect,'회차 합 + 선납금')
+  n++;if(on)withCut++
+}
+assert.equal(n,21172+2700);assert.equal(withCut,2700)
+// 화면이 적는 총액 식(선납금 + 월×기간 − 감액×7)이 성립하려면 감액 행의 기간이 8회 이상이어야 한다
+assert(data.every(e=>e[3].every(r=>r[0]>=8||r[3].every(o=>o[3]===0))),'8회 미만 기간에 회차 감액')
+console.log('amount regression PASS',{plans:n,withCut})
