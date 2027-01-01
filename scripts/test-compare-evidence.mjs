@@ -34,6 +34,16 @@ for(const [n,v] of Object.entries(rm)){assert(known(n),'출시월이 가리키�
 // 6) 사양 대조 표식 — 없는 모델은 화면이 「이번 사양 미대조」로 거른다. 그 수가 늘지 않게
 const unchecked=rows.filter(r=>!ck[r.name]);assert(unchecked.length<=16,'사양 미대조 모델이 늘었다 '+unchecked.length)
 for(const n of Object.keys(ck))assert(names.has(n),'사양 대조 표식이 가리키는 모델이 없다: '+n)
+// 7) 코드 찾기 (지시서 v1102) — 정확 일치가 먼저, 접미사가 붙은 코드는 후보로만, 입력한 글자는 그대로
+const f=q=>w.findComparisons(q)
+assert(f('RM90H91B1W').length>=1&&f('RM90H91B1W')[0].exact&&!f('RM90H91B1W').some(m=>m.partial),'정확한 코드')
+const part=f('RM90H91B1WXX');assert(part.length>=1&&part.every(m=>m.partial&&!m.exact)&&part[0].tail==='XX'&&part[0].model.name.includes('RM90H91B1W'),'접미사 붙은 코드는 후보로만')
+assert.equal(f('ZZ99X8877QQ').length,0,'등록되지 않은 코드는 후보를 지어내지 않는다');assert.equal(f('RM90').filter(m=>m.partial).length,0,'짧은 조각은 접두 후보 규칙을 타지 않는다')
+assert(f('16z90u-ku7hk')[0]?.exact,'하이픈·대소문자');assert(f('16Z90UKU7HKAB').every(m=>m.partial),'하이픈 없는 접미 코드')
+const q=w.document.getElementById('match-query'),qo=w.document.getElementById('quick-options')
+q.value='RM90H91B1WXX';q.oninput();assert(/똑같은 모델은 비교표에 없습니다/.test(qo.textContent)&&/후보 · /.test(qo.textContent),'화면이 후보임을 밝힌다');assert.equal(q.value,'RM90H91B1WXX','입력한 코드를 고쳐 쓰지 않는다')
+q.value='M876GBB231XY';q.oninput();assert(/후보 · /.test(qo.textContent)&&w.document.getElementById('quick-picks').children.length===0,'후보일 뿐인 타사 모델로 자동 추천을 만들지 않는다')
+q.value='M876GBB231';q.oninput();assert(!/후보 · /.test(qo.textContent),'정확 일치에는 후보 표시 없음');q.value='';q.oninput()
 const cover={models:rows.length,samsung:rows.filter(r=>r.brand==='삼성').length,launch:rows.filter(r=>lp[r.name]).length,ref:rows.filter(r=>rp[r.name]).length,official:rows.filter(r=>mr[r.name]).length,month:rows.filter(r=>rm[r.name]).length,specChecked:rows.length-unchecked.length,status:Object.keys(g('checked1062')).length}
 console.log('compare evidence PASS',JSON.stringify(cover),'기준월 없음',JSON.stringify(noMonth))
 w.close()

@@ -3393,7 +3393,7 @@ function searchModels(){
  for(const [cat,d] of Object.entries(DB)){
    for(const [brand,models] of [['삼성',d.samsung],...Object.entries(d.competitors)]){
      models.forEach((model,i)=>index.push({
-       flat:compareTerm(cat+brand+model.name),codes:modelCodes(model.name).map(compareTerm),
+       flat:compareTerm(cat+brand+model.name),codes:[...new Set([...modelCodes(model.name),...(model.name.match(/[A-Z0-9][A-Z0-9-]{4,}/g)||[]).filter(c=>/[A-Z]/.test(c)&&/\d/.test(c))])].map(compareTerm),   /* 숫자로 시작하는 코드(16Z90U-… · 86MRGB…)도 온전히 */
        cat,brand,i,model,samsung:models===d.samsung
      }));
    }
@@ -3412,6 +3412,16 @@ function findComparisons(query){
    if(!words.every(w=>row.flat.includes(w)))continue;
    const {cat,brand,i,model,samsung}=row;
    matches.push({cat,brand,i,model,exact:row.codes.includes(joined),samsung});
+ }
+ /* 색상·유통 접미사가 붙은 코드(RM90H91B1WXX)는 그대로는 어디에도 안 걸린다. 앞부분이 같은 등록 코드를 **후보로만** 낸다(partial).
+    정확히 일치한 것이 하나라도 있으면 후보를 섞지 않는다. 입력한 글자는 바꾸지 않는다 */
+ if(!matches.length&&words.length===1&&joined.length>=8&&/[a-z]/.test(joined)&&/\d/.test(joined)){
+   for(const row of searchModels()){
+     const base=row.codes.filter(c=>c.length>=7&&joined.startsWith(c)).sort((x,y)=>y.length-x.length)[0];
+     if(!base)continue;
+     const {cat,brand,i,model,samsung}=row;
+     matches.push({cat,brand,i,model,exact:false,partial:true,tail:joined.slice(base.length).toUpperCase(),samsung});
+   }
  }
  matches.sort((a,b)=>Number(b.exact)-Number(a.exact));
  if(key.length<=80&&matches.length<=100){
@@ -3650,10 +3660,15 @@ queryInput.oninput=()=>{
   }
   const matches=findComparisons(queryInput.value);
   if(!matches.length)quickOptions.textContent='일치하는 모델이 없습니다. 모델번호 일부나 브랜드로 검색하세요.';
-  for(const {cat,brand,i,model,samsung} of matches){
+  if(matches.some(m=>m.partial)){
+    const hint=document.createElement('p');
+    hint.textContent='입력한 코드와 똑같은 모델은 비교표에 없습니다. 앞부분이 같은 모델을 후보로 보였습니다 — 뒤에 붙은 「'+matches[0].tail+'」(색상·유통 구분일 수 있음)은 제품의 전체 모델명으로 확인하세요.';
+    quickOptions.append(hint);
+  }
+  for(const {cat,brand,i,model,samsung,partial} of matches){
     const button=document.createElement('button');
     button.type='button';
-    button.textContent=cat+' · '+brand+'　'+model.name;
+    button.textContent=(partial?'후보 · ':'')+cat+' · '+brand+'　'+model.name;
     button.onclick=()=>{
       selectCat(cat);
       if(samsung){
@@ -3667,7 +3682,7 @@ queryInput.oninput=()=>{
       document.getElementById('model-section').scrollIntoView({block:'center'});
     };
     quickOptions.append(button);
-    if(!samsung&&matches.length===1){
+    if(!samsung&&matches.length===1&&!partial){   /* 후보일 뿐인 모델로는 자동 추천을 만들지 않는다 */
       const budget=limit;
       const rows=rankSamsung(cat,model,'spec',null,budget).list;
       const basis=budget||{source:'msrp',label:'출고가'};
