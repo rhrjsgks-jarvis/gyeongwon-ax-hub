@@ -43,8 +43,8 @@ for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort()){
     })
     return [r.months,r.svcTpCdNm+' · '+r.svcTpCd,r.svcTerm,advances]
   })
-  entries.push([m.code,m.name,m.catName,rows])
+  if(m.meta?.saleStatCd==="12")entries.push([m.code,m.name,m.catName,rows])
 }
-assert.deepEqual([entries.length,groups,combos,affected,schedule,shorter],[939,8533,30867,3015,11566,7941])
+assert.deepEqual([entries.length,groups,combos,affected,schedule,shorter],[686,8533,30867,3015,11566,7941])
 console.log({models:entries.length,groups,combos,affected,schedule,shorter})
-fs.writeFileSync('public/subplan-20270101.json',JSON.stringify(entries))
+fs.writeFileSync('public/subplan-20270101-active.json',JSON.stringify(entries))
