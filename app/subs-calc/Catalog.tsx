@@ -1,6 +1,7 @@
 import {useState,useEffect} from 'react'
 import {useToday} from '@/lib/useToday'
 import {blank,type Plan} from './plan'
+import {policyUsable} from '@/lib/subsPolicy'
 import css from './plan.module.css'
 
 type Option=[number,number,number,number]
@@ -39,7 +40,8 @@ export default function Catalog({apply}:{apply:(p:Plan,index:number)=>void}){
   const model=matches.find(m=>m[0]===current)
   const active=model?.[3][idx]
   const allowed=today>='2027-01-01'&&today<='2027-01-31'
-  const eligible=allowed&&active?.[3].some(o=>o[3]>0)
+  // 회차 할인은 근거 원장에서 계약일 기준이 확인된 동안에만 고를 수 있다(lib/subsPolicy.ts)
+  const eligible=allowed&&policyUsable('festa-nmon',today)&&active?.[3].some(o=>o[3]>0)
   return <div className={css.catalog}>
     <button type="button" aria-expanded={open} onClick={()=>toggle(!open)}>{open?'모델 선택 접기 ↑':'모델별 구독료 · 선납 비교 열기 ↓'}</button>
     {open&&<>

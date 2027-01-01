@@ -28,6 +28,7 @@ jobs:
       - name: Subscription calculations and KST rollover
         run: |
           node --experimental-strip-types scripts/test-subplan.mjs
+          node --experimental-strip-types scripts/test-subs-policy.mjs
           node scripts/test-subscription-rollover.cjs
 
       - name: Type check
