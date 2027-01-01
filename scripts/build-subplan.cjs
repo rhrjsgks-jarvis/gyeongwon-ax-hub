@@ -5,6 +5,7 @@ assert(root,'Supply the local rental collector directory')
 const dir=path.join(root,'data/raw_browser')
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))
 const rules=require(path.resolve(root,'src/rules.js')).makeRules(read(path.join(root,'config/config.json')))
+const check=require('./lib/subplan-validate.cjs')
 const entries=[],seen=new Set()
 let groups=0, combos=0, affected=0, schedule=0, shorter=0
 for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort()){
@@ -43,8 +44,9 @@ for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort()){
     })
     return [r.months,r.svcTpCdNm+' · '+r.svcTpCd,r.svcTerm,advances]
   })
-  if(m.meta?.saleStatCd==="12")entries.push([m.code,m.name,m.catName,rows])
+  if(check.eligible(m))entries.push([m.code,m.name,m.catName,rows])
 }
+assert.deepEqual(check.problems(entries),[])
 assert.deepEqual([entries.length,groups,combos,affected,schedule,shorter],[686,8533,30867,3015,11566,7941])
 console.log({models:entries.length,groups,combos,affected,schedule,shorter})
 fs.writeFileSync('public/subplan-20270101-active.json',JSON.stringify(entries))
