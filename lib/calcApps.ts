@@ -41,7 +41,7 @@ export function calcUrl(url: string): string {
  * 카드 행사 조건은 달마다 바뀌므로 이 날짜가 지나면 열기 전에 안내를 한 번 띄운다. 다음 달 조건을 확인한 뒤 날짜를 올릴 것.
  */
 export const SUBS_CHECKED_UNTIL = '2027-01-31'
-export const SUBS_NOTICE = '모델별 계산기는 삼성닷컴 판매 중 모델의 요금을 씁니다(화면 위 가격 확인일). 제휴카드 행사와 회차 할인은 달마다 바뀌니, 안내하기 전에 계약일과 카드사 행사 조건을 확인하세요.'
+export const SUBS_NOTICE = '다품목·추가 구독 할인은 주문서에서 확인하세요. 미확인 동시구매 포인트와 함께 계산액에서 제외합니다. 제휴카드 행사와 회차 할인은 달마다 바뀌니, 안내하기 전에 계약일과 카드사 행사 조건을 확인하세요.'
 
 export function openCalcWindow(href: string): boolean {
   const app = CALC_APPS[href]

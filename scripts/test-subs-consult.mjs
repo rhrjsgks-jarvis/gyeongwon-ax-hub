@@ -23,7 +23,12 @@ try{
   // ④ 카드 미확인 — 아무것도 안 넣으면 부적격이 아니라 「확인 필요」
   ok(await state('삼성전자 AI 구독 삼성카드')==='확인 필요',tag+' 카드 미확인 → 확인 필요');ok(await state('롯데카드')==='원문 확인 중',tag+' 기준 미확정 카드 → 원문 확인 중')
   // ① 신규 2품목 — 1월 계약 · 2월 첫 결제(달이 달라도 해당)
-  await set('신규 계약일','2027-01-10');await set('첫 정기 결제일','2027-02-10');await set('그 카드로 구독 정기결제 이력','no');await set('직전 1년 그 카드 해지·탈회','no');await set('구독 이력','new');await set('같은 주문의 대상 품목','2')
+  await set('신규 계약일','2027-01-10');await set('첫 정기 결제일','2027-02-10');await set('그 카드로 구독 정기결제 이력','no');await set('직전 1년 그 카드 해지·탈회','no');await set('구독 이력','new');await set('구독 제품 수','2')
+  ok((await box.innerText()).includes('먼저 확인'),tag+' 수량만으로 주문 확정 금지')
+  await set('동일 주문번호','no')
+  ok((await box.innerText()).includes('충족하지'),tag+' 다른 주문번호 제외')
+  await set('동일 주문번호','yes')
+  ok((await box.innerText()).includes('다품목·추가 구독 할인 미반영'),tag+' 미확인 할인 미차감')
   ok(await state('삼성전자 AI 구독 삼성카드')==='해당',tag+' 신규 · 1월 계약 2월 첫 결제 → 삼성카드 해당');ok(await state('광주은행BC카드')==='해당',tag+' BC 해당')
   ok((await box.innerText()).includes('최초 구독 · 같은 주문 2대 이상'),tag+' 신규 2품목 안내');ok(!/[0-9,]{4,}\s*원/.test(await box.innerText()),tag+' 확인표에 금액 없음')
   if(shots)await p.screenshot({path:shots+'/consult-신규2품목-'+tag+'.png',fullPage:true})

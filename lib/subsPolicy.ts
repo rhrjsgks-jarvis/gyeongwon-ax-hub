@@ -6,7 +6,7 @@
  * (`policyState` 가 'unverified' 를 돌려준다). 금액은 여기 싣지 않는다 — 날짜 기준과 대상만.
  *
  * 원문: 삼성닷컴 AI 구독 가이드(https://www.samsung.com/sec/ai-subs/guide/) 2027-01-01 대조.
- * 행사 페이지(/sec/event/2027-samsungsale/)는 접속 대기열로 읽지 못해 다품목·패키지 항목은 비워 두었다.
+ * 1월 세일 페스타 구독 유의사항에서 다품목 구간 확인. 동시구매 패키지 포인트는 별도 확인 필요.
  * 매달 원문을 다시 보고 이 표를 고친다. 지난달 줄을 날짜만 바꿔 쓰지 말 것.
  */
 export type Basis = 'contract' | 'firstPay' | 'apply' | 'payout'
@@ -58,8 +58,8 @@ export const SUBS_POLICIES: Policy[] = [
   { id: 'card-woori-platinum', name: '삼성 AI 구독 Platinum 우리카드 · 연회비 캐시백', channel: '카드사', source: GUIDE, checked: '2027-01-01',
     target: '기간 중 신청접수·발급완료 + 2027.01.01~02.28 이용 조건', need: ['apply', 'payout'], apply: JAN, payout: '2027년 3월 이내', noRecentCancel: true,
     exclude: '직전 1년간 해당 카드 탈회·해지 이력 · 가족카드' },
-  { id: 'multi-item', name: '다품목 구독 할인', channel: '삼성닷컴', source: 'https://www.samsung.com/sec/event/2027-samsungsale/', checked: '',
-    target: '', need: ['contract'] }, // 행사 원문 미확인
+  { id: 'multi-item', name: '다품목 구독 할인', channel: '삼성닷컴', source: 'https://www.samsung.com/sec/event/samsungsale/2701/', checked: '2027-01-01',
+    target: '최초 가입 · 동일 주문번호 2대 이상', exclude:'스마트폰 · 추가 구독과 중복 불가', contract:['2027-01-01','2027-01-31'], need:['contract'] },
   { id: 'package-point', name: '동시구매 패키지 포인트', channel: '삼성닷컴', source: 'https://www.samsung.com/sec/event/2027-samsungsale/', checked: '',
     target: '', need: ['contract', 'payout'] }, // 행사 원문 미확인
 ]
@@ -114,3 +114,24 @@ export function cardCheck(p: Policy, i: CardInput): CardVerdict {
   return no.length ? { ...out, state: 'no', why: no } : ask.length ? { ...out, state: 'ask', why: ask } : out
 }
 export const cardChecks = (i: CardInput) => SUBS_POLICIES.filter(p => p.channel === '카드사').map(p => cardCheck(p, i))
+
+// 수량과 주문번호는 별개다. 미확인 구간은 금액 산출에 사용하지 않는다.
+export function bundleReview(kind:string, count:string, same:Tri){
+  if(kind==='existing') return '기존 구독 고객은 추가 구독 조건을 확인하세요. 다품목 할인과 추가 구독 할인은 함께 적용되지 않습니다.'
+  if(kind!=='new') return '최초 구독인지 기존 구독 중인지 확인하세요.'
+  if(count==='1') return '한 대는 다품목 할인 대상이 아닙니다.'
+  if(count!=='2') return '같은 주문에 포함할 제품 수를 확인하세요.'
+  if(same==='no') return '주문번호가 달라 다품목 할인 조건을 충족하지 않습니다.'
+  if(same!=='yes') return '최초 구독 · 같은 주문 2대 이상인지 주문번호를 먼저 확인하세요.'
+  return '최초 구독 · 같은 주문 2대 이상을 확인했습니다. 대상 모델과 계약 기간은 주문서로 대조하세요. 추가 구독 할인과 중복되지 않습니다.'
+}
+
+/** 1월 검증 범위만 안내한다. 계산액에 적용할 확정 할인율이 아니다. */
+export function bundleGuide(today:string, contract:string, kind:string, count:string, same:Tri){
+  if(!policyUsable('multi-item',today)||!policyUsable('multi-item',contract)) return []
+  if(kind==='existing') return ['추가 구독 최대 3% · 최고 가입 기간에 한함','가전 6년 · 청소기와 모니터 5년 · PC와 탭 4년']
+  if(kind!=='new'||count!=='2'||same!=='yes') return []
+  return ['가전 · 6년 7% / 5년 5% / 4년 3% / 3년 2%',
+    '청소기·일부 모니터 · 5년 7% / 4년 3% / 3년 2%',
+    'PC·탭·일부 모니터 · 4년 7% / 3년 3% / 2년 2%']
+}

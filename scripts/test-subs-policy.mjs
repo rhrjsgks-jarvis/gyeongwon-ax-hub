@@ -1,6 +1,6 @@
 // 구독 행사 근거 원장 — 기준이 빠지면 자동 적용이 꺼지는가 (v1066)
 import assert from 'node:assert/strict'
-import {SUBS_POLICIES,missing,policyState,policyUsable,policyById,cardCheck,cardChecks} from '../lib/subsPolicy.ts'
+import {bundleGuide,bundleReview,SUBS_POLICIES,missing,policyState,policyUsable,policyById,cardCheck,cardChecks} from '../lib/subsPolicy.ts'
 const ids=SUBS_POLICIES.map(p=>p.id);assert.equal(new Set(ids).size,ids.length,'id 중복')
 for(const p of SUBS_POLICIES){assert(p.source.startsWith('https://www.samsung.com/sec/'),p.id+' 출처');assert(p.need.length,p.id+' 필요한 기준 없음')
   assert(!/[0-9,]+\s*원/.test(JSON.stringify(p)),p.id+' 원장에 금액을 싣지 않는다')}
@@ -14,7 +14,7 @@ assert.equal(policyState(policyById('card-samsung'),'2027-01-31'),'active')
 assert.equal(policyState(policyById('card-samsung'),'2027-02-01'),'ended','월말 종료 행사와 2/15 종료 행사는 따로 끝난다')
 assert.equal(policyState(policyById('card-hana'),'2027-01-15'),'active','신청일 기준 행사')
 // 기준이 빠진 행사 — 날짜와 무관하게 쓰지 않는다
-for(const id of ['card-lotte','multi-item','package-point']){assert(missing(policyById(id)).length,id);assert.equal(policyState(policyById(id),'2027-01-10'),'unverified');assert(!policyUsable(id,'2027-01-10'))}
+for(const id of ['card-lotte','package-point']){assert(missing(policyById(id)).length,id);assert.equal(policyState(policyById(id),'2027-01-10'),'unverified');assert(!policyUsable(id,'2027-01-10'))}
 assert(!policyUsable('없는행사','2027-01-10'));assert(!policyUsable('festa-nmon',''));assert(!policyUsable('festa-nmon','2027-1-5'))
 // 하나를 지우면 꺼진다
 const base=policyById('card-samsung')
@@ -41,3 +41,28 @@ assert.equal(st('card-hana',{contract:'2027-01-05'}).state,'ok','신청일만으
 assert.equal(st('card-lotte',full).state,'unverified','기준을 확인 못 한 카드는 입력과 무관하게 확인 중')
 const all=cardChecks(full);assert.equal(all.length,SUBS_POLICIES.filter(p=>p.channel==='카드사').length);assert(all.every(v=>!/[0-9,]{4,}\s*원/.test(v.why.join(' '))),'확인표에 금액 없음')
 console.log('subs policy PASS',SUBS_POLICIES.length,'건 · 확인 중',SUBS_POLICIES.filter(p=>missing(p).length).map(p=>p.id).join(','))
+
+for (const same of ['','yes','no']){
+  assert.match(bundleReview('existing','2',same),/함께 적용되지/)
+  assert.match(bundleReview('new','1',same),/대상이 아닙니다/)
+  assert.match(bundleReview('','2',same),/최초 구독인지/)
+}
+assert.match(bundleReview('new','2',''),/먼저 확인/)
+assert.match(bundleReview('new','2','no'),/충족하지/)
+assert.match(bundleReview('new','2','yes'),/대상 모델과 계약 기간/)
+assert.match(bundleReview('new','','yes'),/제품 수/)
+console.log('bundle review PASS')
+
+const jan='2027-01-01'
+for(const day of ['','2026-12-31','2027-02-01']){
+  assert.deepEqual(bundleGuide(day,jan,'new','2','yes'),[])
+  assert.deepEqual(bundleGuide(jan,day,'existing','2',''),[])
+}
+for(const same of ['','no'])assert.deepEqual(bundleGuide(jan,jan,'new','2',same),[])
+assert.deepEqual(bundleGuide(jan,jan,'new','1','yes'),[])
+const guide=bundleGuide(jan,'2027-01-31','new','2','yes')
+assert.equal(guide.length,3)
+assert.match(guide[0],/6년 7% .*5년 5%/)
+assert.match(guide[1],/5년 7%/)
+assert.match(guide[2],/4년 7%/)
+assert.match(bundleGuide(jan,jan,'existing','1','')[0],/최대 3%/)
