@@ -2317,6 +2317,13 @@ function resetUrlTabInputs() {
     const fridge835=model835('RS84DB5002CW');
     assertTrue(window.checkedKeys835(fridge835).includes('cap')&&!window.checkedKeys835({...fridge835,specs:{...fridge835.specs,cap:1}}).includes('cap'),'사양 변경 시 대조 표시 자동 해제');
     assertTrue(window.productStatus(model835('75QNED85').name).includes('스탠드형 단종'),'대표 구성 단종 표시');
+    /* v1062 — LG 공식몰 2027-01-01 전수 대조 : 정확히 일치한 코드만 상태를 적고, 단종 표시만 후보에서 뺀다 */
+    const st1062=window.eval('checked1062'),dis1062=window.eval('discontinuedModels');
+    assertTrue(Object.keys(st1062).length>=50&&Object.keys(st1062).every(n=>rows.some(x=>x.name===n)),'LG 상태표의 모델명이 전부 비교표에 실재');
+    assertTrue(window.productStatus(model835('16Z90U-KU7HK').name).includes('LG 공식몰 2027.01.01 단종 표시')&&dis1062.has(model835('16Z90U-KU7HK').name),'단종 표시 모델은 단종 확인으로 등록');
+    assertTrue(window.productStatus(model835('FQ22GN9BE1').name).includes('판매 중지 표시')&&!dis1062.has(model835('FQ22GN9BE1').name),'판매 중지는 단종으로 단정하지 않는다');
+    assertTrue(!st1062[model835('75QNED85').name]&&!st1062[model835('WD524VC').name],'접두로만 잡힌 코드는 상태를 적지 않는다');
+    assertTrue([...dis1062.keys()].every(n=>st1062[n]==='단종 표시'),'단종 확인은 출처가 있는 모델뿐');
     const host=val('choice-guide'),draw=window.eval('choiceGuide');
     const fact={rank:-1,k:'cap',say:'용량 비교',label:'용량'};
     draw({facts:[fact],benefit:{},question:'질문'});

@@ -4493,6 +4493,35 @@ AI Hub 가 주는 유일한 자산이 문·창·벽 구분 정답이라, 그것�
     **「새 배포」를 만들면 바뀐다**(매장 QR 도 함께 무효) — 그쪽 안내문이 이미 경고한다.
   - 로그 모듈 키 `mobileCalc`(세션당 `page_view` 1회). 무엇을 계산했는지는 저쪽 시트가 든다.
 
+## 구독계산기 — 앱 화면과 외부 계산기 (2027-01-01, v1060~v1061)
+
+**v314~v1060 은 Codex 로 작업했다**(2027-01-01 사장님 확인). 이 파일의 기록은 v313 부근에서 멈춰 있으므로
+그 사이에 생긴 화면(`/subs-calc` 네이티브 화면 · `/quote` 상담 작업실 · 월별 행사 `lib/monthBenefits.ts` 등)은
+**코드를 먼저 읽고** 판단할 것. 인계서는 저장소 루트 `HANDOFF-v1060.md`(커밋하지 않는다).
+
+`/subs-calc` 는 이제 두 겹이다.
+
+| | 앱 화면 (`app/subs-calc/`) | 외부 계산기 (Apps Script · `~/rental`) |
+|---|---|---|
+| 하는 일 | 모델별 구독료·선납 비교(`Catalog.tsx`) · A/B 두 안 회차별 납부(`plan.ts`) | 제휴카드 추천 · 2품목 이상 카드 나누기 · 일반구매 비교 · 안내장 |
+| 자료 | `public/subplan-20270101-active.json` 686종 | Drive 의 `CEData_날짜.json`·`MXSeed_날짜.json` (매일 07시 `rental/tools/daily.ps1`) |
+| 카드·포인트 | **합산하지 않는다** | 합산한다(확인 체크 뒤) |
+
+- **둘은 같은 원본을 본다** — `~/rental/data/raw_browser`(삼성닷컴 상품 상세 수집). 모델은 **상세 판매상태 `meta.saleStatCd === '12'`** 인 것만.
+  목록의 `saleStat` 은 상세와 달라 쓰지 않는다. 2027-01-01 에 두 쪽 686종 · 41,327조합(선납·회차 할인 포함)이 전부 같은 것을 확인했다.
+- **`scripts/build-subplan.cjs` 는 `rental/src/rules.js` 를 인자 없이 부른다.** 그 함수에 `{known:true}` 를 주면 회차 할인(NMON)을
+  알려진 할인으로 검증하는데, **인자 없는 옛 동작(전부 「새 할인」으로 보고)을 바꾸면 이 빌드의 단언이 깨진다.**
+- **1월 근거는 삼성닷컴 구독 가이드**(`/sec/ai-subs/guide/` — curl 로 받힌다. 사본 `rental/data/pages/guide_2027-01-01.html`):
+  회차 할인 = 세일 페스타 2027.01.01~02.15 · 행사모델 · 최장 구독기간 · 가전/TV 2~8회차 50%(북·탭은 포인트) ·
+  멤버십 포인트 「순수 구독료의 최대 7%」(목록 역산 0.1%+7%) · 제휴카드 6개사 금액은 2026-11 과 동일, 행사기간만 1월 · **Platinum 우리카드 신규**.
+- **행사 페이지(`/sec/event/2027-samsungsale/`)는 접속 대기열(queue-it)로 넘어가 curl 로 못 읽는다.** 그래서 동시구매 패키지 포인트표와
+  다품목 할인 구간(가이드는 「최대 7%」)은 **확인하지 못해 넣지 않았다** — 브라우저로 열어 확인되면 `rental/config/pkg.json` 과 계산기 `MI_NEW` 를 고칠 것.
+- **매달 볼 것 셋** — `lib/calcApps.ts` 의 `SUBS_CHECKED_UNTIL`(지금 2027-01-31) · `Catalog.tsx` 의 적용 기간(1/1~1/31 고정, 파일명·건수 686 도 박혀 있다) ·
+  외부 쪽 `rental/config/config.json` 의 `rules.nmon` 기간과 `Code.js` 의 `CARD_NOTE_2701`.
+- **이 PC(WSL)에서 브라우저 검사·clasp·Drive 쓰기·git push 는 윈도우 쪽 실행파일로 돌린다** — WSL 에는 크롬 라이브러리·`G:` 드라이브·git 자격증명이 없다:
+  `"/mnt/c/Program Files/nodejs/node.exe"` · `cmd.exe /c "npm run -s test:e2e"` · `git.exe push` · `gh.exe`. **clasp 는 동시에 두 개 돌리지 말 것**(로그인 파일 경합).
+- 외부 계산기 작업 기록은 `~/rental/구독계산기_v1061_작업/README_v3.12.0.txt`.
+
 ## 개발자 문의 버튼 (`components/FeedbackButton.tsx`)
 
 **헤더 우측에 고정된 아이콘이다**(2026-08-17 사용자 결정). `Navigation.tsx` 헤더 안에서
