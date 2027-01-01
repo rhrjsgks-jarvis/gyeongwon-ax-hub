@@ -23,6 +23,10 @@ export type Policy = {
   apply?: [string, string] // 카드 신청·발급 범위
   payout?: string // 혜택이 언제 적용·지급되는가(원문)
   exclude?: string
+  /* 카드 확인표(v1074)가 묻는 조건 — 원문에 적힌 것만 */
+  noPriorAutoPay?: boolean // 이 카드로 구독 정기결제(자동납부) 이력이 없어야 한다
+  noRecentCancel?: boolean // 직전 1년간 이 카드 탈회·해지 이력이 없어야 한다
+  spendWindow?: string // 직전 이용 실적 조건이 걸려 있다(원문 기간) — 해당 여부는 카드사 확인
 }
 const GUIDE = 'https://www.samsung.com/sec/ai-subs/guide/'
 const JAN: [string, string] = ['2027-01-01', '2027-01-31']
@@ -33,18 +37,18 @@ export const SUBS_POLICIES: Policy[] = [
     contract: ['2027-01-01', '2027-02-15'], payout: '2~8회차 월 구독료에서 차감' },
   { id: 'card-samsung', name: '삼성전자 AI 구독 삼성카드 · 추가 캐시백', channel: '카드사', source: GUIDE, checked: '2027-01-01',
     target: '정기결제 이력이 없는 회원', need: ['contract', 'firstPay', 'payout'],
-    contract: JAN, firstPay: ['2027-02-01', '2027-02-28'], payout: '첫 정기결제(카드 승인일) 다음 달 5일부터 매월 · 최대 72개월',
+    contract: JAN, firstPay: ['2027-02-01', '2027-02-28'], payout: '첫 정기결제(카드 승인일) 다음 달 5일부터 매월 · 최대 72개월', noPriorAutoPay: true,
     exclude: '기존 정기결제 이력 보유 회원은 기본 결제일 할인만' },
   { id: 'card-bc', name: '삼성 AI 구독 장기할부 광주은행BC카드', channel: '카드사', source: GUIDE, checked: '2027-01-01',
     target: '대상카드로 구독요금 자동 납부', need: ['contract', 'firstPay', 'payout'],
     contract: JAN, firstPay: ['2027-02-01', '2027-02-28'], payout: '정기결제일 +2영업일' },
   { id: 'card-woori', name: '삼성 AI 구독 우리카드', channel: '카드사', source: GUIDE, checked: '2027-01-01',
     target: '직전 6개월(2026.07.01~12.31) 이용 조건 해당 회원', need: ['contract', 'firstPay'],
-    contract: JAN, firstPay: '행사기간 익월까지 구독요금 자동납부 매입', payout: '최대 72개월',
+    contract: JAN, firstPay: '행사기간 익월까지 구독요금 자동납부 매입', payout: '최대 72개월', noRecentCancel: true, spendWindow: '2026.07.01~12.31',
     exclude: '직전 1년간 해당 카드 탈회·해지 이력 · 가족카드' },
   { id: 'card-kb', name: '삼성 AI 구독 KB국민카드', channel: '카드사', source: GUIDE, checked: '2027-01-01',
     target: '직전 6개월(2026.07.01~12.31) 이용 조건 해당 회원', need: ['contract', 'payout'],
-    contract: JAN, payout: '2027년 2월~2030년 4월 중 최대 36개월',
+    contract: JAN, payout: '2027년 2월~2030년 4월 중 최대 36개월', noPriorAutoPay: true, spendWindow: '2026.07.01~12.31',
     exclude: '행사기간 전 이 카드로 구독 자동납부 이력이 있는 고객' },
   { id: 'card-lotte', name: '삼성구독엔로카 롯데카드', channel: '카드사', source: GUIDE, checked: '2027-01-01',
     target: '직전 6개월(2026.07.01~12.31) 이용 조건 해당 회원', need: ['contract', 'firstPay'],
@@ -52,7 +56,7 @@ export const SUBS_POLICIES: Policy[] = [
   { id: 'card-hana', name: '삼성 AI 구독 하나카드 · 첫 연회비', channel: '카드사', source: GUIDE, checked: '2027-01-01',
     target: '기간 내 발급 고객(신규·기존)', need: ['apply', 'payout'], apply: JAN, payout: '2027-03-31 이내' },
   { id: 'card-woori-platinum', name: '삼성 AI 구독 Platinum 우리카드 · 연회비 캐시백', channel: '카드사', source: GUIDE, checked: '2027-01-01',
-    target: '기간 중 신청접수·발급완료 + 2027.01.01~02.28 이용 조건', need: ['apply', 'payout'], apply: JAN, payout: '2027년 3월 이내',
+    target: '기간 중 신청접수·발급완료 + 2027.01.01~02.28 이용 조건', need: ['apply', 'payout'], apply: JAN, payout: '2027년 3월 이내', noRecentCancel: true,
     exclude: '직전 1년간 해당 카드 탈회·해지 이력 · 가족카드' },
   { id: 'multi-item', name: '다품목 구독 할인', channel: '삼성닷컴', source: 'https://www.samsung.com/sec/event/2027-samsungsale/', checked: '',
     target: '', need: ['contract'] }, // 행사 원문 미확인
@@ -81,3 +85,32 @@ export function policyState(p: Policy, day: string): PolicyState {
 export const policyById = (id: string) => SUBS_POLICIES.find(p => p.id === id)
 /** 자동 적용·추천에 쓸 수 있는가 */
 export const policyUsable = (id: string, day: string) => { const p = policyById(id); return !!p && policyState(p, day) === 'active' }
+
+/*
+ * 카드사별 확인표 (v1074) — 상담사가 넣은 날짜·이력으로 카드 행사마다 「해당 · 해당 안 됨 · 확인 필요」를 가른다.
+ * **안 넣은 것(확인 필요)과 조건에 안 맞는 것(해당 안 됨)을 섞지 않는다.** 금액은 다루지 않는다.
+ * 계약 월과 첫 결제 월이 다른 것은 탈락 사유가 아니다 — 원문이 정한 첫 결제 범위로만 본다.
+ */
+export type Tri = '' | 'yes' | 'no' // '' = 아직 확인 안 함
+export type CardInput = { contract: string; firstPay: string; priorAutoPay: Tri; recentCancel: Tri }
+export type CardVerdict = { id: string; name: string; state: 'ok' | 'no' | 'ask' | 'unverified'; why: string[] }
+export function cardCheck(p: Policy, i: CardInput): CardVerdict {
+  const out: CardVerdict = { id: p.id, name: p.name, state: 'ok', why: [] }
+  if (missing(p).length) return { ...out, state: 'unverified', why: ['원문에서 날짜 기준을 확인하지 못했습니다'] }
+  const no: string[] = [], ask: string[] = []
+  const md = (d: string) => Number(d.slice(5, 7)) + '.' + Number(d.slice(8, 10))
+  const span = (p.contract || p.apply) as [string, string]
+  const word = p.contract ? '계약일' : '카드 신청·발급일'
+  if (!DAY.test(i.contract)) ask.push(word + '을 넣으세요')
+  else if (i.contract < span[0] || i.contract > span[1]) no.push(word + '이 행사 기간(' + md(span[0]) + '~' + md(span[1]) + ') 밖입니다')
+  if (DAY.test(i.contract) && DAY.test(i.firstPay) && i.firstPay < i.contract) no.push('첫 정기결제일이 계약일보다 빠릅니다')
+  else if (Array.isArray(p.firstPay)) {
+    if (!DAY.test(i.firstPay)) ask.push('첫 정기결제일을 넣으세요')
+    else if (i.firstPay < p.firstPay[0] || i.firstPay > p.firstPay[1]) no.push('첫 정기결제가 기준(' + md(p.firstPay[0]) + '~' + md(p.firstPay[1]) + ') 밖입니다')
+  } else if (typeof p.firstPay === 'string') ask.push('첫 결제 조건: ' + p.firstPay)
+  if (p.noPriorAutoPay) { if (i.priorAutoPay === 'yes') no.push('이 카드로 구독 정기결제 이력이 있습니다'); else if (!i.priorAutoPay) ask.push('이 카드의 구독 정기결제 이력을 확인하세요') }
+  if (p.noRecentCancel) { if (i.recentCancel === 'yes') no.push('직전 1년 안에 이 카드를 해지·탈회했습니다'); else if (!i.recentCancel) ask.push('직전 1년 해지·탈회 이력을 확인하세요') }
+  if (p.spendWindow) ask.push('직전 이용 실적 조건(' + p.spendWindow + ')은 카드사에서 확인')
+  return no.length ? { ...out, state: 'no', why: no } : ask.length ? { ...out, state: 'ask', why: ask } : out
+}
+export const cardChecks = (i: CardInput) => SUBS_POLICIES.filter(p => p.channel === '카드사').map(p => cardCheck(p, i))
