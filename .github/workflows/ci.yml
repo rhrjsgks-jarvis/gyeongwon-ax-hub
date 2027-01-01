@@ -29,6 +29,7 @@ jobs:
         run: |
           node --experimental-strip-types scripts/test-subplan.mjs
           node --experimental-strip-types scripts/test-subs-policy.mjs
+          node --experimental-strip-types scripts/test-subs-dates.mjs
           node scripts/test-subscription-rollover.cjs
 
       - name: Type check
