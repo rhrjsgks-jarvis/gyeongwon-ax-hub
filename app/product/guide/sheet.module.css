@@ -1,0 +1,36 @@
+.page{max-width:850px;margin:auto;color:#101f38;line-height:1.6;overflow-wrap:anywhere;font-size:15px}
+.sheet{margin:16px 0;padding:clamp(15px,4vw,36px);background:white;border:1px solid #d5e1f4;border-radius:14px}
+.sheet header,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.sheet header{border-bottom:2px solid #1428a0;padding-bottom:14px;color:#1428a0}
+.sheet h2,.tools h1{font-weight:700;font-size:22px}
+.sheet h3{font-weight:700;font-size:17px;margin:20px 0 8px;color:#1428a0}
+.sheet small{font-size:13.5px}
+.tools{margin:10px 0}
+.tools a,.tools button,.tools select,.axes input{padding:10px 12px;min-height:44px;border-radius:10px;border:1px solid #bdcfea;background:white;max-width:100%;color:#1428a0;font-weight:700}
+.page>.tools button{background:#1428a0;color:white}
+.sheet dl>div{display:grid;grid-template-columns:30% 1fr;gap:10px;border-bottom:1px solid #dae3ef;padding:6px 0}
+.sheet dt{font-weight:700}
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:12px 0}
+.axes>div{padding:12px;background:#eef5ff;border-radius:10px;min-width:0}
+.axes input{display:block;width:100%;margin:8px 0}
+.task{display:flex;align-items:flex-start;gap:10px;padding:9px 0;cursor:pointer}
+.task input{margin-top:3px;width:19px;height:19px;flex:none}
+.sheet footer{border-top:1px solid #8899ac;margin-top:18px;padding-top:12px}
+.paper{display:none}
+@media print{
+ :global(body):has(.page) > :not(main),.page .tools,.page input{display:none!important}
+ :global(body):has(.page),:global(body):has(.page) main,:global(body):has(.page) main>div{margin:0!important;padding:0!important;min-height:0!important;background:white!important}
+ .page{font-size:10.5pt;line-height:1.45}
+ .sheet{padding:0;border:0;margin:0;color:black}
+ .sheet+.sheet{break-before:page}
+ .sheet h3,.sheet header{color:black;break-after:avoid}
+ .sheet dl>div,.task,.axes,.sheet footer{break-inside:avoid}
+ .sheet h3{margin:12px 0 4px}
+ .task{padding:5px 0}
+ .axes{grid-template-columns:repeat(3,1fr)}
+ .axes>div{border:1px solid #888;padding:6px}
+ .paper{display:block;flex:none}
+}
+
+.diagram{display:block;width:100%;max-width:540px;margin:8px auto;break-inside:avoid}
+@media print{.diagram{width:105mm}}

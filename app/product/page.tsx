@@ -66,6 +66,8 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
           {data.rivalHref && <Link prefetch={false} href={data.rivalHref}>타사비교</Link>}
           {data.rivalHref && <Link prefetch={false} href={data.rivalHref+'&quote=1'}>비교 견적 입력</Link>}
           {!!install.length && <a href="#part1">설치 조건 확인</a>}
+          {!accessory&&<SubscriptionLink model={e.title}/>}
+          <Link prefetch={false} href={'/product/guide?model='+encodeURIComponent(e.title)}>설치 사전 점검·안내서</Link>
           <Link href={e.href}>모델파인더에서 열기 →</Link>
         </div>
       </header>
@@ -158,7 +160,7 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
             <Link href={x.href}>{x.title} 케어 조건 →</Link>
           </div>)}
           {!care.length && <Link href="/care">구독 안내 →</Link>}
-          {!accessory && <SubscriptionLink />}
+          {!accessory && <SubscriptionLink model={e.title} />}
         </section>
       </div>
       <ConsultMenu model={e.title} own={data.ownHref || undefined} rival={data.rivalHref || undefined} />

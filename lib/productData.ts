@@ -1,4 +1,4 @@
-﻿import { readFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 type Row = [string, string]
@@ -22,7 +22,16 @@ function load() {
   const cost: { collectedAt: string; newInstall: { categories: {key: string; sections: Fee[]; notice?: string[]}[] } } =
     JSON.parse(readFileSync(join(process.cwd(), 'public/install-cost.json'), 'utf8'))
   return {
-    entries, guide, cost, fill: extra.fill,
+    guide, cost, fill: extra.fill,
+    installs:entries.filter(e=>e.m==='install'&&guide.install[e.title]),
+    careEntries:entries.filter(e=>e.m==='care'),
+    comparison:entries.filter(e=>e.m==='compare'&&e.t==='product'),
+    warranties:entries.filter(e=>e.m==='as'),
+    categories:entries.filter(e=>e.m==='finder').reduce((map,e)=>{
+      const cat=e.sub.split(' · ')[0]
+      map.set(cat,(map.get(cat)||0)+1)
+      return map
+    },new Map<string,number>()),
     models: new Map(entries.filter(e => e.m === 'finder').map(e => [e.title.toUpperCase(), e])),
     detail: new Map(details.map(d => [d.i, d])),
     added: new Map(extra.add.map(p => [p.model, p.fx])),
@@ -60,10 +69,10 @@ export function productFor(model: string) {
   const robot = cat === '청소기' && (/로봇/.test(e.sub) || /^VR/i.test(e.title))
   const warrantyCat = cat.startsWith('스마트폰') ? '스마트폰' : cat === '리빙 선풍기' ? '선풍기'
     : /^(JBL |Harman Kardon |AKG )/.test(cat) ? 'JBL·하만카돈·AKG' : cat
-  const warranty = accessory ? undefined : db.entries.find(x => x.m === 'as' && x.title === warrantyCat + ' 보증기간')
+  const warranty = accessory ? undefined : db.warranties.find(x => x.title === warrantyCat + ' 보증기간')
   const installCat = robot ? '로봇청소기' : cat === '인덕션/전기레인지' ? '인덕션'
     : cat === '전자레인지/오븐' && !/오븐/.test(e.sub.slice(cat.length)) ? '전자레인지' : cat
-  const install = accessory ? [] : db.entries.filter(x => x.m === 'install' && db.guide.install[x.title] &&
+  const install = accessory ? [] : db.installs.filter(x =>
     (cat === '냉장고' ? x.title.startsWith('냉장고 ') : x.title === installCat))
     .map(x => ({ ...x, ...db.guide.install[x.title] }))
   const mobileCare = /갤럭시\s*북\s*6(?!\d)/.test(groupName) ? '갤럭시 북6 시리즈'
@@ -72,17 +81,17 @@ export function productFor(model: string) {
   const careNames = mobileCare ? [mobileCare] : cat === '세탁기·콤보' ? [/콤보/.test(groupName) ? 'AI콤보' : '세탁기']
     : robot ? ['로봇청소기'] : cat === '공기청정기' ? ['공기청정기(리유저블)', '공기청정기(S필터)']
     : cat === '정수기' ? ['언더싱크 정수기', '카운터탑 정수기', '얼음정수기'] : [cat]
-  const care = accessory ? [] : db.entries.filter(x => x.m === 'care' && careNames.includes(x.title))
+  const care = accessory ? [] : db.careEntries.filter(x => careNames.includes(x.title))
     .map(x => ({ ...x, plan: db.guide.care[new URLSearchParams(x.href.split('?')[1]).get('cat') || ''] }))
   const table = accessory || /카운터탑|카운터 탑/.test(groupName) ? undefined : feeTables[cat]
   const group = table && db.cost.newInstall.categories.find(c => c.key === table[0])
   const fee = table && group?.sections.find(section => table[1].test(section.title))
   // Only deep-link to a competitor comparison with an exact catalog code.
   const compareCat = robot ? '로봇청소기' : cat === '인덕션/전기레인지' ? '인덕션' : warrantyCat
-  const match = !accessory && db.entries.find(x => x.m === 'compare' && x.t === 'product' &&
+  const match = !accessory && db.comparison.find(x =>
     x.sub.startsWith(compareCat + ' · ') && x.title.toUpperCase().split(/[^A-Z0-9*-]+/).includes(e.title.toUpperCase()))
   const rivalHref = match ? match.href + '&model=' + encodeURIComponent(e.title) : null
-  const ownHref = !accessory && db.entries.some(x => x.m === 'finder' && x.title !== e.title && x.sub.split(' · ')[0] === cat)
+  const ownHref = !accessory && (db.categories.get(cat)||0)>1
     ? '/own-compare?model=' + encodeURIComponent(e.title) : null
   return { ownHref, rivalHref, e, d, spec, cat, accessory, mobileCare, install, warranty, terms: db.guide.warranty[warrantyCat], care, fee,
     notices: group?.notice,

@@ -1,10 +1,5 @@
-﻿'use client'
-
+'use client'
 import Link from 'next/link'
-import { openCalcWindow } from '@/lib/calcApps'
-
-export default function SubscriptionLink() {
-  return <Link href="/subs-calc" onClick={event => {
-    if (openCalcWindow('/subs-calc')) event.preventDefault()
-  }}>월 구독료 계산 ↗</Link>
+export default function SubscriptionLink({model}:{model:string}){
+  return <Link prefetch={false} href={'/subs-calc?item='+encodeURIComponent(model)} target="_blank" rel="noopener">월 구독료 계산 ↗</Link>
 }

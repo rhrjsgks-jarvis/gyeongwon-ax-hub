@@ -1,4 +1,4 @@
-import {useState,useEffect} from 'react'
+import {useState,useEffect,useMemo} from 'react'
 import {useToday} from '@/lib/useToday'
 import {blank,type Plan} from './plan'
 import {policyUsable} from '@/lib/subsPolicy'
@@ -36,11 +36,13 @@ export default function Catalog({apply}:{apply:(p:Plan,index:number)=>void}){
     return ()=>controller.abort()
   },[open,data.length])
   const term=norm(q)
-  const matches=open&&today>=spec.validFrom&&today<=spec.validUntil?data.filter(m=>term.includes(norm(m[0]))||norm(m.slice(0,3).join(' ')).includes(term)):[]
-  const current=code||matches.find(m=>norm(m[0])===norm(q))?.[0]||''
+  const allowed=today>=spec.validFrom&&today<=spec.validUntil
+  const searchable=useMemo(()=>data.map(m=>({m,key:norm(m.slice(0,3).join(' ')),token:norm(m[0])})),[data])
+  const matches=useMemo(()=>open&&allowed?searchable.filter(({key,token})=>key.includes(term)||term.includes(token)).map(({m})=>m):[],[open,allowed,searchable,term])
+  const exact=matches.filter(m=>norm(m[0])===term)
+  const current=code||matches.find(m=>m[0].toUpperCase()===q.trim().toUpperCase())?.[0]||(exact.length===1?exact[0][0]:'')
   const model=matches.find(m=>m[0]===current)
   const active=model?.[3][idx]
-  const allowed=today>=spec.validFrom&&today<=spec.validUntil
   // 회차 할인은 근거 원장에서 계약일 기준이 확인된 동안에만 고를 수 있다(lib/subsPolicy.ts)
   const eligible=allowed&&policyUsable('festa-nmon',today)&&active?.[3].some(o=>o[3]>0)
   return <div className={css.catalog}>

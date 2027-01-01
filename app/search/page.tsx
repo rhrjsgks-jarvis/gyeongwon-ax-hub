@@ -1,5 +1,6 @@
 'use client'
 
+import {modelHints} from '@/lib/modelHints'
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams, useRouter } from 'next/navigation'
@@ -180,31 +181,41 @@ function SearchResults() {
   const [openKey, setOpenKey] = useState<string | null>(null)
   // 상세 스펙은 첫 "상세 ▼" 클릭 때 한 번만 받아 인덱스별로 캐시한다
   const [details, setDetails] = useState<Record<number, Detail> | null>(null)
+  const [failed,fail]=useState(false)
+  const [retry,attempt]=useState(0)
+  const [detailError,detailFail]=useState(false)
+  const hints=useMemo(()=>index?modelHints(index,q):[],[index,q])
   const [detailLoading, setDetailLoading] = useState(false)
 
   useEffect(() => { setInput(q); setOpenKey(null) }, [q])
 
   useEffect(() => {
     const controller = new AbortController()
+    fail(false)
     fetch('/search-index.json', { signal: controller.signal })
       .then((r) => r.json())
-      .then((d) => setIndex(d.entries || []))
-      .catch(() => { if (!controller.signal.aborted) setIndex([]) })
+       .then(d=>{
+        if(!Array.isArray(d?.entries)||!d.entries.length)throw Error()
+        if(!controller.signal.aborted)setIndex(d.entries)
+      })
+      .catch(() => { if (!controller.signal.aborted) fail(true) })
     return () => controller.abort()
-  }, [])
+  }, [retry])
 
   // 상세 스펙 파일은 사용자가 실제로 펼칠 때만 받는다(첫 진입 로딩량을 줄이기 위함).
   const loadDetails = () => {
     if (details || detailLoading) return
+    detailFail(false)
     setDetailLoading(true)
     fetch('/search-detail.json')
       .then((r) => r.json())
       .then((d: { entries: (Detail & { i: number })[] }) => {
+        if(!Array.isArray(d?.entries)||!d.entries.length)throw Error()
         const map: Record<number, Detail> = {}
         for (const { i, ...rest } of d.entries || []) map[i] = rest
         setDetails(map)
       })
-      .catch(() => setDetails({}))
+      .catch(() => detailFail(true))
       .finally(() => setDetailLoading(false))
   }
 
@@ -321,6 +332,13 @@ function SearchResults() {
       const top = (g: typeof groups[number]) => titleRelevance(g.items[0].title, g.m, active)
       groups.sort((a, b) => top(b) - top(a))
     }
+    const exact=q.trim().toUpperCase()
+    const pos=groups.findIndex(g=>g.m==='finder'&&g.items.some(x=>x.title.toUpperCase()===exact))
+    if(pos>=0){
+      const [first]=groups.splice(pos,1)
+      first.items=[...first.items].sort((a,b)=>Number(b.title.toUpperCase()===exact)-Number(a.title.toUpperCase()===exact))
+      groups.unshift(first)
+    }
     return { conds, groups, per, dropped, soft }
   }, [index, q])
 
@@ -389,7 +407,11 @@ function SearchResults() {
         </div>
       )}
 
-      {!q ? (
+      {!!hints.length&&<aside className="mb-3 rounded-[14px] bg-white p-4">
+        <strong>한 글자가 다른 모델</strong> · 제품 라벨을 확인하고 선택하세요.
+        <div className="flex flex-wrap gap-3">{hints.map(m=><Link prefetch={false} className="py-3 text-[#1428a0]" key={m} href={'/search?q='+encodeURIComponent(m)}>{m}</Link>)}</div>
+      </aside>}
+      {failed?<div role="alert">검색 자료를 불러오지 못했습니다. <button className="p-3" onClick={()=>attempt(retry+1)}>다시 시도</button></div>:!q ? (
         <p className="text-[13.5px] text-[#9ca3af] text-center py-10">검색어를 입력해주세요.</p>
       ) : !grouped ? (
         <p className="text-[13.5px] text-[#9ca3af] text-center py-10">검색 중…</p>
@@ -458,7 +480,7 @@ function SearchResults() {
                               <ProductLink model={e.title} />
                             </div>
                             {salesLinks(e)}
-                            {open && <SpecDetail e={e} detail={details ? details[e.i] || {} : null} />}
+                            {open && (detailError?<button onClick={loadDetails}>상세 자료 다시 불러오기</button>:<SpecDetail e={e} detail={details ? details[e.i] || {} : null} />)}
                           </div>
                         )
                       }

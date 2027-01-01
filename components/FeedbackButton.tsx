@@ -27,6 +27,15 @@ export default function FeedbackButton() {
   /* 옛 드래그 자리는 더 쓰지 않는다 — 남겨 두면 기기에 쓰레기로 굳는다 */
   useEffect(() => { try { localStorage.removeItem('ax_feedback_pos') } catch { /* 무시 */ } }, [])
 
+  useEffect(()=>{
+    const report=(event:Event)=>{
+      const text=(event as CustomEvent).detail
+      if(typeof text!=='string'||!text.startsWith('[제품 상세] ')||text.length>160)return
+      setMessage(text);setContact('');setStatus('idle');setOpen(true)
+    }
+    window.addEventListener('product-report',report)
+    return ()=>window.removeEventListener('product-report',report)
+  },[])
   function close() {
     setOpen(false)
     setStatus('idle')
@@ -85,6 +94,7 @@ export default function FeedbackButton() {
                 <p className="text-xs text-[#9ca3af] mb-3">
                   세일즈 코파일럿 사용 중 불편한 점이나 아이디어를 자유롭게 남겨주세요.
                 </p>
+                <p className="text-xs mb-2">사진과 실측값은 첨부되지 않습니다. 고객 이름·주소·연락처를 입력하지 마세요.</p>
                 <textarea
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}

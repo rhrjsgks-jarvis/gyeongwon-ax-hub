@@ -467,11 +467,15 @@ export default function Navigation() {
 
   const [menuText,filterMenu]=useState('')
   const menuQuery=menuText.toLowerCase().replace(/\s/g,'')
-  const aliases:Record<string,string>={'/subs-calc':'선납 월납 회차 구독료 렌탈 제휴카드 다품목 첫결제 비교','/care':'블루패스 행사 포인트 제휴카드 다품목 추가구독','/quote':'견적 사진 작업실','/compare':'경쟁사 비교','/finder':'모델 검색','/as':'수리 보증','/install':'치수 도면'}
-  const menuMatch=(title:string,item:{href:string,label:string})=>
-    menuText.toLowerCase().trim().split(/\s+/).every(word=>
-      (title+item.label+(aliases[item.href]||'')).toLowerCase().replace(/\s/g,'').includes(word)) ||
-    (title+item.label+(aliases[item.href]||'')).toLowerCase().replace(/\s/g,'').includes(menuQuery)
+  const aliases:Record<string,string>={'/subs-calc':'선납 월납 회차 구독료 렌탈 제휴카드 다품목 첫결제 비교','/care':'블루패스 행사 포인트 제휴카드 다품목 추가구독','/quote':'견적 사진 작업실 OCR 가격표','/consult':'이사 혼수 교체 추가구매 상담사 인계 이어서 잠시보관','/eyewear':'젠틀몬스터 체험 구매처','/install-cost':'시공비 단가','/compare':'경쟁사 비교','/finder':'모델 검색 사양 제품 상세 안내서 출력','/as':'수리 보증','/install':'치수 도면 설치환경 실측 반입'}
+  const words=menuText.toLowerCase().trim().split(/\s+/)
+  const visibleGroups=NAV_GROUPS.map(group=>({
+    group,items:menuQuery?group.items.filter(item=>{
+      const name=(group.title+item.label+(aliases[item.href]||'')).toLowerCase().replace(/\s/g,'')
+      return name.includes(menuQuery)||words.every(word=>name.includes(word))
+    }):group.items
+  })).filter(entry=>entry.items.length>0)
+  const matches=visibleGroups.reduce((n,x)=>n+x.items.length,0)
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {}
     NAV_GROUPS.forEach((group) => {
@@ -667,14 +671,22 @@ export default function Navigation() {
         <div className="px-3 pt-3 mt-2 border-t border-gray-100 flex-1 overflow-y-auto flex flex-col gap-3">
           <div className="sticky top-0 z-10 bg-white pb-1">
             <input type="search" aria-label="전체 메뉴 찾기" placeholder="메뉴 찾기 · 선납, 도면…" value={menuText}
-              onChange={e=>filterMenu(e.target.value)} onKeyDown={e=>{if(e.key==='Escape')filterMenu('')}}
+              onChange={e=>filterMenu(e.target.value)} onKeyDown={e=>{
+                if(e.nativeEvent.isComposing)return
+                if(e.key==='Escape'){e.stopPropagation();filterMenu('')}
+                if(menuQuery&&(e.key==='ArrowDown'||e.key==='Enter')){
+                  e.preventDefault()
+                  const first=e.currentTarget.parentElement?.parentElement?.querySelector<HTMLAnchorElement>('a[href]')
+                  if(e.key==='Enter'&&matches===1)first?.click()
+                  else first?.focus()
+                }
+              }}
               className="w-full min-w-0 rounded-[10px] border px-3 py-2 text-[13.5px]"/>
           </div>
-          {menuQuery&&!NAV_GROUPS.some(g=>g.items.some(it=>menuMatch(g.title,it)))&&
+          {menuQuery&&matches>0&&<div className="flex justify-between text-[13.5px]"><span role="status">메뉴 {matches}개</span><button onClick={()=>filterMenu('')}>전체 보기</button></div>}
+          {menuQuery&&!matches&&
             <button className="text-[13.5px] py-3" onClick={()=>filterMenu('')}>일치하는 메뉴 없음 · 전체 보기</button>}
-          {NAV_GROUPS.map((group) => {
-            const items=group.items.filter(it=>menuMatch(group.title,it))
-            if(!items.length)return null
+          {visibleGroups.map(({group,items}) => {
             const isOpen = !!menuQuery || !!openGroups[group.title]
             /* 바로 가는 그룹 — 그룹 줄 자체가 그 항목으로 가는 링크다(접고 펴는 단계가 없다) */
             if ('direct' in group && group.direct) {

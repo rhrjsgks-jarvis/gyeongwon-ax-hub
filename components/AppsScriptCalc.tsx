@@ -49,11 +49,14 @@ export default function AppsScriptCalc({ route }: { route: '/mobile-calc' | '/su
   }
 
   return (
+    <>
+    {route==='/mobile-calc'&&<p className="text-[13.5px] mb-6">휴대폰 개통용 · 통신사 요금제와 지원금은 개통일 기준으로 확인하세요. 가전 구독 행사와 별개입니다.</p>}
     <IframeModule
       src={src}
       title={app.title}
       className="-m-4 lg:-m-6"
-      style={{ height: `calc(100dvh - ${60 + tabbar}px)`, marginBottom: '-6rem' }}
+      style={{ height: `calc(100dvh - ${60 + tabbar + (route==='/mobile-calc'?60:0)}px)`, marginBottom: '-6rem' }}
     />
+    </>
   )
 }

@@ -951,7 +951,7 @@ export default function Home() {
   )
 }
 
-const shortcuts = [['/finder','finder','제품 찾기'],['/own-compare','compare','당사 비교'],['/install','install','설치환경'],['/install-cost','ruler','설치비'],['/as','warranty','AS 보증'],['/care','care','구독 케어'],['/subs-calc','ticket','구독계산기'],['/quote','ruler','견적 상담']] as const
+const shortcuts = [['/finder','finder','제품 찾기'],['/own-compare','compare','당사 비교'],['/install','install','설치환경'],['/install-cost','ruler','설치비'],['/as','warranty','AS 보증'],['/care','care','구독 케어'],['/subs-calc','ticket','구독계산기'],['/quote','ruler','견적 상담'],['/consult','target','맞춤 상담'],['/search','search','통합검색']] as const
 function Journey(){
   const key='axhub.home.shortcuts'
   const [hidden,set]=useState<string[]>([])
@@ -959,7 +959,7 @@ function Journey(){
   useEffect(()=>{
     try{
       const saved=JSON.parse(localStorage.getItem(key)||'[]')
-      if(Array.isArray(saved)&&shortcuts.some(([url])=>!saved.includes(url)))set(saved)
+      if(Array.isArray(saved)&&shortcuts.some(([url])=>!saved.includes(url)))set(shortcuts.map(([url])=>url).filter(url=>saved.includes(url)))
     }catch{warn(true)}
   },[])
   function update(next:string[]){

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import ledger from '@/scripts/fixtures/freshness.json'
 import { MONTH_BENEFITS, SAMSUNG_HOME } from '@/lib/monthBenefits'
-import { countStates, dot, type LedgerItem } from '@/lib/freshness'
+import { statusOf, countStates, dot, type LedgerItem } from '@/lib/freshness'
 import { useToday } from '@/lib/useToday'
 import { openCalcWindow } from '@/lib/calcApps'
 
@@ -129,6 +129,14 @@ export default function MonthBenefits() {
                 </span>
               ))}
             </div>
+            <details className="mt-2 text-[13.5px]">
+              <summary className="cursor-pointer py-2">자료별 확인일과 다음 점검일</summary>
+              {ledger.items.map(i=>statusOf(i as LedgerItem,today)).sort((a,b)=>(a.nextCheck||'').localeCompare(b.nextCheck||'')).map(i=>
+                <div key={i.key} className="border-t py-2">
+                  <strong>{i.name} · {CHIP[i.state].label}</strong>
+                  <p>확인 {dot(i.checkedAt)} · 다음 {i.nextCheck?dot(i.nextCheck):'일정 미정'}</p>
+                </div>)}
+            </details>
             {status.late.length > 0 && (
               <p className="text-xs text-[#5B6476] mt-2 leading-relaxed">
                 점검이 지난 자료: {status.late.map((i) => `${i.name}(기준 ${dot(i.checkedAt)})`).join(' · ')} — 원문 확인 후 사용

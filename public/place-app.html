@@ -6794,7 +6794,9 @@ $('#st-wall').onclick = ()=> askRoomSize();
  * 들어가기 전 조건은 2D 와 같다: 축척이 서 있어야 하고(치수가 거짓이면 3D 는 더 심하다)
  * 세울 벽이 있어야 한다.
  */
+let opening3D=false;
 async function open3D(){
+  if(opening3D) return;
   try { step('3D'); } catch (e) {}   // 3D 까지 갔는가 — 고객에게 보여주는 단계다
   if (!state.scaled){ needScale(); return; }
   /*
@@ -6808,12 +6810,25 @@ async function open3D(){
     return;
   }
   /* three.js 는 여기서 처음 받는다(687KB) — 열지도 않을 3D 를 미리 받지 않기 위해서다 */
+  opening3D=true;
+  const btn=$('#btn-3d');
+  btn.disabled=true;
+  btn.setAttribute('aria-busy','true');
+  try {
   if (!window.Place3D && window.load3D){
     toast('3D 화면을 준비합니다…');
     try { await window.load3D(); } catch(e){ toast('3D 화면을 불러오지 못했습니다'); return; }
   }
   if (!window.Place3D){ toast('3D 화면을 준비하는 중입니다. 잠시 뒤 다시 눌러 주세요'); return; }
   window.Place3D.toggle();
+  } catch(error){
+    window.Place3D?.close();
+    toast('3D를 열 수 없습니다. 2D에서 배치를 계속해 주세요.');
+  } finally {
+    opening3D=false;
+    btn.disabled=false;
+    btn.removeAttribute('aria-busy');
+  }
 }
 $('#btn-3d').onclick = ()=> open3D();
 /*
@@ -11892,9 +11907,24 @@ function open(){
   paintBar(info);
   return info;
 }
+function pause3D(){
+  if(raf) cancelAnimationFrame(raf);
+  raf=0;
+  joyClock=0;
+  releaseJoy();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!on) return;
+  if(document.hidden) pause3D();
+  else if(!raf) loop();
+});
+cv3.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();
+  if(on){close();toast3('3D 연결이 끊겨 2D로 돌아왔습니다.');}
+});
 function close(){
   on = false;
-  releaseJoy();
+  pause3D();
   document.getElementById('stage').classList.remove('on3d');
   document.body.classList.remove('is3d');
 }
@@ -12037,7 +12067,7 @@ window.Place3D = {
 };
 
 }
-  })();
+  })().catch(error=>{__p3d=null;throw error});
   return __p3d;
 };
 </script>

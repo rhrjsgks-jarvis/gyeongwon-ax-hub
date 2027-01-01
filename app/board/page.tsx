@@ -63,15 +63,26 @@ export default function BoardPage() {
     store.current = { code, name: storeName(code) }
   }, [])
 
+  const request=useRef(0)
   const load = async (fresh = false) => {
+    const id=++request.current
     try {
       const res = await fetch(fresh ? '/api/board?fresh=1' : '/api/board', { cache: 'no-store' })
       const d = await res.json()
-      setPosts(Array.isArray(d.posts) ? d.posts : [])
+      if(request.current!==id)return
+      const seen=new Set<string>()
+      setPosts(Array.isArray(d.posts)?d.posts.filter((post:Post)=>{
+        if(!post||typeof post.body!=='string'||typeof post.title!=='string')return false
+        const key=JSON.stringify([post.ts,post.store,post.author,post.topic,post.title,post.body])
+        if(seen.has(key))return false
+        seen.add(key);return true
+      }):[])
+      setOpenIdx(null)
       setConnected(!!d.connected)
       setStale(!!d.stale)
       setReason(d.reason || '')
     } catch {
+      if(request.current!==id)return
       setPosts([])
       setConnected(false)
       setReason('네트워크')

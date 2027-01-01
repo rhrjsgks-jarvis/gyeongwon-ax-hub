@@ -1,9 +1,11 @@
-﻿import type { IconName } from '@/components/Icon'
+import type { IconName } from '@/components/Icon'
 import { getStoreCode } from './stores'
 
 export const catalog = 'https://www.samsungstore.com/event/catalog.sesc?menu=w110'
 export const tools: Record<string, [IconName, string]> = {
   '/consult': ['target', '맞춤 상담'],
+  '/search': ['search','통합검색'],
+  '/own-compare': ['compare','당사 비교'],
   '/quote': ['ruler', '실구매가 계산'],
   '/finder': ['finder', '모델파인더'],
   '/eyewear': ['display', '인텔리전트 아이웨어'],

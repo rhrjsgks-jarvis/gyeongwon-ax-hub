@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
@@ -11,7 +11,7 @@ import styles from '@/app/home.module.css'
 function ToolLink({ id, children }: { id: string; children: ReactNode }) {
   return id === catalog
     ? <a href={id} target="_blank" rel="noopener noreferrer" onClick={() => logEvent('catalog', 'page_view')}>{children}</a>
-    : <Link href={id} onClick={e => { if (openCalcWindow(id)) e.preventDefault() }}>{children}</Link>
+    : <Link prefetch={false} href={id} onClick={e => { if (openCalcWindow(id)) e.preventDefault() }}>{children}</Link>
 }
 
 export default function PersonalTools() {
