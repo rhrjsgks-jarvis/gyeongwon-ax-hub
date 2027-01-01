@@ -65,7 +65,8 @@ const mk=(w,h,f)=>{const g=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x
 const sharp=mk(200,120,(x,y)=>(x>20&&x<180&&y>20&&y<100&&(x>>2)%2&&(y>>3)%2)?20:235)
 const blur=mk(200,120,(x,y)=>128+40*Math.sin(x/40)*Math.sin(y/40))
 assert.deepEqual(Q.imageQuality(sharp,200,120,2000,1200).issues,[],'또렷한 가격표');assert(Q.imageQuality(blur,200,120,2000,1200).issues.includes('blur'),'흐림')
-assert(Q.imageQuality(mk(200,120,(x,y)=>x<130?255:(x%4?235:20)),200,120,2000,1200).issues.includes('glare'),'반사')
+assert(Q.imageQuality(mk(200,120,(x,y)=>(x+y)%7?255:236),200,120,2000,1200).issues.includes('glare'),'하얗게 날아간 사진')
+assert(!Q.imageQuality(sharp,200,120,1400,410).issues.length,'흰 종이에 또렷한 글자 · 한쪽이 짧은 가격표 띠는 정상')
 assert(Q.imageQuality(mk(200,120,(x,y)=>(x<8||y<6)?10:((x>>2)%2&&(y>>3)%2?20:235)),200,120,2000,1200).issues.includes('cut'),'가장자리에서 잘림')
 assert(Q.imageQuality(sharp,200,120,400,240).issues.includes('small'),'작은 사진');assert(Q.qualityAdvice(Q.imageQuality(blur,200,120,2000,1200)).every(t=>/다시 찍/.test(t)))
 

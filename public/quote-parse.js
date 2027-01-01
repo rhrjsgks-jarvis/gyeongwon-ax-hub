@@ -152,14 +152,16 @@
     }
     var sharp = cnt ? lap / cnt : 0, glare = n ? bright / n : 0, inkAll = n ? ink / n : 0, inkEdge = edgeN ? edgeInk / edgeN : 0;
     var issues = [];
-    if (Math.min(srcW || w, srcH || h) < 600) issues.push('small');
+    /* 가격표 띠는 한쪽이 짧은 것이 정상이라 긴 변으로 본다 */
+    if (Math.max(srcW || w, srcH || h) < 700) issues.push('small');
     if (sharp < 60) issues.push('blur');
-    if (glare > 0.45) issues.push('glare');
+    /* 흰 종이는 원래 밝다 — 밝기만으로는 반사를 못 가른다. 하얗게 날아가 글자가 거의 안 남았을 때만 말한다 */
+    if (glare > 0.45 && inkAll < 0.004) issues.push('glare');
     if (inkEdge > 0.12 && inkEdge > inkAll * 1.5) issues.push('cut');
     return { sharp: Math.round(sharp), glare: Math.round(glare * 100) / 100, edge: Math.round(inkEdge * 100) / 100, issues: issues };
   }
   var ISSUE_TEXT = { small: '사진이 작습니다. 가격표에 더 가까이 대고 찍어 주세요.', blur: '글자가 흐립니다. 초점을 맞춰 다시 찍어 주세요.',
-    glare: '빛이 반사돼 하얗게 날아간 부분이 많습니다. 각도를 바꿔 다시 찍어 주세요.', cut: '가장자리에서 글자가 잘린 것 같습니다. 가격표 전체가 들어오게 찍어 주세요.' };
+    glare: '하얗게 날아가 글자가 거의 보이지 않습니다. 반사를 피해 각도를 바꿔 다시 찍어 주세요.', cut: '가장자리에서 글자가 잘린 것 같습니다. 가격표 전체가 들어오게 찍어 주세요.' };
   function qualityAdvice(q) { return q.issues.map(function (k) { return ISSUE_TEXT[k]; }); }
   return { norm: norm, fold: fold, isCode: isCode, scrub: scrub, buildIndex: buildIndex, amounts: amounts, quantity: quantity, matchWord: matchWord,
     parseText: parseText, mergePages: mergePages, confirmed: confirmed, imageQuality: imageQuality, qualityAdvice: qualityAdvice, PAGE_BREAK: '\n--- 다음 장 ---\n' };

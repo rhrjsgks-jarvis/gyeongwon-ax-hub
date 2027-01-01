@@ -469,6 +469,7 @@ footer{text-align:center;padding:22px 20px;font-size:12px;color:#9ca3af;}
 #quick-picks .quick-pick{padding:11px;border:1px solid #d6e5f8;cursor:pointer;border-radius:10px;display:block;text-align:left;background:#eef5ff;color:#1428a0;width:100%;white-space:normal}
 #matches button small{display:block;white-space:normal;line-height:1.45;margin-top:5px}
 </style>
+<script src="quote-parse.js"></script>
 <script src="back-kit.js"></script>
 <script src="prod-symbols.js"></script>
 <!--
@@ -758,6 +759,20 @@ details.consult-extra{margin:10px 0;padding:12px;border:1px solid #bbd2ef;border
 .consult-extra button,.consult-extra select,.consult-extra input,.consult-extra textarea{border:1px solid #bbd2ef;padding:9px;border-radius:10px;font:inherit;margin:4px 0;max-width:100%}
 .consult-extra button{background:#edf4ff;color:#1428a0;cursor:pointer}
 .consult-extra label,.consult-extra textarea,.consult-extra select,.consult-extra input{display:block;width:100%}
+#tag-pages .tag-page{display:flex;gap:10px;align-items:flex-start;margin:8px 0;padding:8px;border:1px solid #dde5f4;border-radius:10px}
+#tag-pages canvas{max-width:120px;height:auto;border-radius:6px;flex:none;border:1px solid #dde5f4}
+#tag-pages .tag-warn{color:#b42318;margin:4px 0}
+#tag-pages .tag-actions{display:flex;flex-wrap:wrap;gap:6px}
+#tag-pages .tag-actions button{width:auto;margin:0}
+#tag-review{overflow-x:auto}
+#tag-review table{width:100%;border-collapse:collapse;font-size:13.5px}
+#tag-review th,#tag-review td{padding:6px 4px;border-bottom:1px solid #dde5f4;text-align:left;vertical-align:middle}
+#tag-review input[type=checkbox]{width:22px;height:22px;display:inline-block;margin:0}
+#tag-review input[type=number]{width:64px;display:inline-block;margin:0}
+#tag-review select{min-width:150px;margin:0}
+#tag-review td button{width:auto;margin:2px 0}
+#tag-review tr.tag-dup td{color:#5b6476}
+#tag-review .tag-sum{font-weight:700}
 @media print{details.consult-extra{display:none!important}}
 #pair-content .brief p{white-space:pre-line}
 #pair-content .brief a{color:#1428a0;text-decoration:underline}
@@ -1334,11 +1349,13 @@ dialog.room675{background:#f2f5fb;font-size:15px}
     </details>
     <details class="consult-extra" id="tag-scan">
       <summary>가격표 사진에서 모델 찾기</summary>
-      <p>모델 코드와 가격만 잘 보이게 찍어 주세요. 사진은 기기에서 처리하고 저장하지 않습니다. 첫 사용 시 인식 파일 약 7MB가 필요합니다.</p>
-      <label>사진 선택 또는 촬영<input type="file" id="tag-file" accept="image/jpeg,image/png,image/webp"></label>
+      <p>모델 코드와 가격만 잘 보이게 찍어 주세요. 여러 장이면 한꺼번에 고르거나 이어서 추가하세요(6장까지). 사진과 읽은 글은 이 기기에서만 처리하고 저장하거나 밖으로 보내지 않습니다. 첫 사용 시 인식 파일 약 7MB가 필요합니다.</p>
+      <label>사진 선택 또는 촬영<input type="file" id="tag-file" accept="image/jpeg,image/png,image/webp" multiple></label>
+      <div id="tag-pages"></div>
       <p id="tag-message" role="status"></p>
-      <label>영문·숫자 인식 결과 또는 직접 입력<textarea id="tag-text" rows="3" maxlength="3000" autocomplete="off" spellcheck="false"></textarea></label>
+      <label>영문·숫자 인식 결과 또는 직접 입력<textarea id="tag-text" rows="6" maxlength="12000" autocomplete="off" spellcheck="false"></textarea></label>
       <button type="button" id="tag-erase">인식 내용 지우기</button>
+      <div id="tag-review"></div>
       <div id="tag-candidates"></div>
     </details>
     <details id="bundle-panel" class="consult-extra">
@@ -3492,6 +3509,134 @@ tagFile.onchange=async()=>{
  }catch{if(id===scanId)tagMessage.textContent='사진 인식에 실패했습니다. 모델명과 금액을 직접 입력하세요.'}
  finally{bitmap?.close();if(canvas)canvas.width=0;if(input&&input!==canvas)input.width=0;if(worker&&worker===tagWorker)tagWorker=null;worker?.terminate()}
 };
+/* ── 견적 사진 여러 장 · 줄별 확정 (v1078~) ── quote-parse.js 가 실렸을 때만 위 옛 동작을 갈아 끼운다(없으면 옛 동작 그대로).
+   사진·인식 글은 이 기기 밖으로 나가지 않고 저장하지 않는다. 미리보기는 줄인 캔버스라 객체 URL 을 만들지 않는다.
+   이름·전화·주소 줄은 글상자에 넣기 전에 걷는다. 금액은 어디에도 자동 반영하지 않는다. */
+if(window.QuoteParse)(function(){
+ const Q=window.QuoteParse,MAX_PAGES=6;
+ const pagesBox=document.getElementById('tag-pages'),reviewBox=document.getElementById('tag-review');
+ let pages=[],manual=new Map(),qIndex=null,ocrWorker=null;
+ const index=()=>{if(qIndex)return qIndex;const codes=[];for(const d of Object.values(DB))for(const m of [d.samsung,...Object.values(d.competitors)].flat())for(const c of m.name.match(/[A-Z0-9][A-Z0-9-]{4,30}/g)||[])codes.push(c);return qIndex=Q.buildIndex(codes)};
+ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+ const dropCanvas=c=>{if(c){c.width=0;c.height=0}};
+ function wipe(){
+  scanId++;pages.forEach(p=>{dropCanvas(p.thumb);p.file=null});pages=[];manual=new Map();
+  if(ocrWorker){ocrWorker.terminate();ocrWorker=null}
+  tagText.value='';tagFile.value='';tagMessage.textContent='';tagResults.replaceChildren();pagesBox.replaceChildren();reviewBox.replaceChildren();
+ }
+ async function worker(){
+  if(ocrWorker)return ocrWorker;
+  const base=new URL('/vendor/ocr366/',location.href).href;
+  if(!window.Tesseract)await new Promise((resolve,reject)=>{const js=document.createElement('script');js.src=base+'tesseract.min.js';js.onload=resolve;js.onerror=reject;document.head.append(js)});
+  const w=await window.Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base+'tesseract-core-lstm.wasm.js',langPath:base.slice(0,-1),workerBlobURL:false,errorHandler:()=>{}});
+  await w.setParameters({tessedit_pageseg_mode:'6'});
+  return ocrWorker=w;
+ }
+ /* 한 장 읽기 — 돌리고 줄여 그린 뒤 상태를 재고 글자를 읽는다. 끝나면 큰 캔버스는 버리고 작은 미리보기만 남긴다 */
+ async function readPage(p,id){
+  let bitmap,canvas;
+  p.state='읽는 중';drawPages();
+  try{
+   bitmap=await createImageBitmap(p.file);if(id!==scanId)return;
+   const scale=Math.min(1,2000/Math.max(bitmap.width,bitmap.height)),bw=Math.round(bitmap.width*scale),bh=Math.round(bitmap.height*scale),turn=p.rot%180!==0;
+   canvas=document.createElement('canvas');canvas.width=turn?bh:bw;canvas.height=turn?bw:bh;
+   const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(p.rot*Math.PI/180);ctx.drawImage(bitmap,-bw/2,-bh/2,bw,bh);
+   const srcW=turn?bitmap.height:bitmap.width,srcH=turn?bitmap.width:bitmap.height;bitmap.close();bitmap=null;
+   dropCanvas(p.thumb);const t=document.createElement('canvas'),k=Math.min(1,320/Math.max(canvas.width,canvas.height));
+   t.width=Math.max(1,Math.round(canvas.width*k));t.height=Math.max(1,Math.round(canvas.height*k));
+   const tc=t.getContext('2d',{willReadFrequently:true});tc.drawImage(canvas,0,0,t.width,t.height);p.thumb=t;
+   const px=tc.getImageData(0,0,t.width,t.height).data,gray=new Uint8Array(t.width*t.height);
+   for(let i=0;i<gray.length;i++)gray[i]=(px[i*4]*299+px[i*4+1]*587+px[i*4+2]*114)/1000;
+   p.advice=Q.qualityAdvice(Q.imageQuality(gray,t.width,t.height,srcW,srcH));
+   const w=await worker();if(id!==scanId)return;
+   const result=await w.recognize(canvas);if(id!==scanId)return;
+   const data=result.data||{};
+   p.text=Q.scrub(String(data.text||'').slice(0,3000)).text;
+   p.conf=typeof data.confidence==='number'?data.confidence:null;
+   if(p.conf!=null&&p.conf<55&&!p.advice.length)p.advice=['글자가 또렷하게 읽히지 않았습니다. 다시 찍거나 아래 칸에 직접 입력해 주세요.'];
+   p.state='읽음';
+  }catch{if(id===scanId){p.state='실패';p.text='';p.advice=['이 사진은 읽지 못했습니다. 다시 찍거나 아래 칸에 모델명을 직접 입력해 주세요.']}}
+  finally{bitmap?.close();dropCanvas(canvas)}
+ }
+ function syncText(){tagText.value=pages.map(p=>p.text||'').join(Q.PAGE_BREAK).slice(0,12000)}
+ async function readAll(list){
+  const id=scanId;
+  for(const p of list){if(id!==scanId)return;await readPage(p,id)}
+  if(id!==scanId)return;
+  if(ocrWorker){ocrWorker.terminate();ocrWorker=null}
+  syncText();drawPages();review();
+  const bad=pages.filter(p=>p.advice&&p.advice.length).length;
+  tagMessage.textContent=bad?'읽기 완료 · '+bad+'장은 상태가 좋지 않습니다. 아래 안내를 확인하세요.':'읽기 완료 · 아래 줄을 사진과 대조해 확정하세요.';
+ }
+ function drawPages(){
+  pagesBox.replaceChildren();
+  pages.forEach((p,i)=>{
+   const box=el('div',null,'tag-page');
+   if(p.thumb&&p.thumb.width){const view=document.createElement('canvas');view.width=p.thumb.width;view.height=p.thumb.height;view.getContext('2d').drawImage(p.thumb,0,0);view.setAttribute('role','img');view.setAttribute('aria-label',(i+1)+'번째 장 미리보기');box.append(view)}
+   const side=el('div');side.append(el('b',(i+1)+'번째 장 · '+(p.state||'대기')));
+   (p.advice||[]).forEach(t=>side.append(el('p',t,'tag-warn')));
+   const row=el('div',null,'tag-actions');
+   const act=(label,fn)=>{const b=el('button',label);b.type='button';b.onclick=fn;row.append(b)};
+   act('왼쪽으로 돌리기',()=>turn(p,-90));act('오른쪽으로 돌리기',()=>turn(p,90));
+   act('이 장 빼기',()=>{scanId++;dropCanvas(p.thumb);pages=pages.filter(x=>x!==p);manual=new Map();syncText();drawPages();review()});
+   side.append(row);box.append(side);pagesBox.append(box);
+  });
+ }
+ function turn(p,deg){if(!p.file)return;scanId++;p.rot=((p.rot+deg)%360+360)%360;manual=new Map();tagMessage.textContent='돌린 사진을 다시 읽고 있습니다.';readAll([p])}
+ const STATE={exact:'등록 모델과 일치',corrected:'헷갈리는 글자 교정 후보',joined:'끊긴 글자를 이어 읽음',prefix:'앞부분만 일치 · 색상·유통 코드 확인',none:'등록되지 않은 코드'};
+ function review(){
+  const texts=tagText.value.split(Q.PAGE_BREAK.trim()).map(t=>t.replace(/^\n+|\n+$/g,''));
+  const parsed=texts.map((t,i)=>Q.parseText(t,index(),{page:i+1}));
+  const rows=Q.mergePages(parsed.map(p=>p.rows)),removed=parsed.reduce((a,p)=>a+p.removed,0);
+  reviewBox.replaceChildren();tagResults.replaceChildren();
+  const items=rows.filter(r=>r.kind==='item'),others=rows.filter(r=>r.kind!=='item');
+  if(!tagText.value.trim())return;
+  const note=el('p');
+  note.textContent=(removed?'이름·연락처·주소로 보이는 '+removed+'곳은 걷어냈습니다. ':'')+(others.length?'합계·부대비용 '+others.length+'줄은 제품으로 세지 않았습니다. ':'')+'금액은 자동 반영하지 않습니다.';
+  reviewBox.append(note);
+  if(!items.length){reviewBox.append(el('p','모델 코드가 보이지 않습니다. 위 칸에서 고치거나 다시 찍어 주세요.'));return}
+  const table=el('table');table.setAttribute('aria-label','읽은 품목 확인');
+  const head=el('tr');['확정','사진에서 읽은 글','모델','수량','상태',''].forEach(t=>head.append(el('th',t)));table.append(head);
+  const ready=[];
+  items.forEach(r=>{
+   const key=r.page+'|'+r.line+'|'+r.read,m=manual.get(key)||{};
+   const dup=m.dup!=null?m.dup:!!r.dup,code=m.code||r.code,qty=m.qty||r.qty,ok=dup?false:(m.ok!=null?m.ok:!r.review);
+   const tr=el('tr');if(dup)tr.className='tag-dup';
+   const set=patch=>{manual.set(key,Object.assign({},manual.get(key)||{},patch));review()};
+   const c=document.createElement('input');c.type='checkbox';c.checked=ok;c.disabled=dup;c.setAttribute('aria-label',r.read+' 확정');c.onchange=()=>set({ok:c.checked});
+   const td=()=>{const x=el('td');tr.append(x);return x};
+   td().append(c);td().textContent=r.read+(texts.length>1?' · '+r.page+'장':'');
+   const opts=[...new Set([...(r.options||[]),r.read.replace(/\s+/g,'')])];
+   const cell=td();
+   if(opts.length>1){const s=document.createElement('select');s.setAttribute('aria-label',r.read+' 모델 고르기');opts.forEach(o=>{const op=el('option',o===r.read.replace(/\s+/g,'')&&!(r.options||[]).includes(o)?o+' (읽은 그대로)':o);op.value=o;s.append(op)});s.value=code;s.onchange=()=>set({code:s.value});cell.append(s)}
+   else cell.textContent=code;
+   const q=document.createElement('input');q.type='number';q.min='1';q.max='99';q.value=qty;q.inputMode='numeric';q.setAttribute('aria-label',r.read+' 수량');q.onchange=()=>{const n=Math.round(Number(q.value));set({qty:n>=1&&n<=99?n:1})};td().append(q);
+   td().textContent=dup?'앞 장과 겹쳐 찍힌 줄':(STATE[r.match]||'')+(r.again?' · 같은 모델이 또 있습니다':'')+(r.fee?' · 설치비가 같은 줄에 있습니다':'');
+   const last=td();
+   if(r.dup||m.dup!=null){const b=el('button',dup?'따로 산 것으로 되돌리기':'겹친 줄로 빼기');b.type='button';b.onclick=()=>set({dup:!dup,ok:dup?false:undefined});last.append(b)}
+   if(ok&&!dup){const b=el('button','비교 열기');b.type='button';b.onclick=()=>{queryInput.value=code;queryInput.oninput();queryInput.focus();queryInput.scrollIntoView({block:'center'})};last.append(b);ready.push(code+(qty>1?' × '+qty:''))}
+   table.append(tr);
+  });
+  reviewBox.append(table);
+  const hold=items.length-ready.length-items.filter(r=>{const m=manual.get(r.page+'|'+r.line+'|'+r.read)||{};return m.dup!=null?m.dup:r.dup}).length;
+  reviewBox.append(el('p','확정 '+ready.length+'줄'+(ready.length?' · '+ready.join(' / '):'')+(hold>0?' · 확인이 필요한 '+hold+'줄은 확정하기 전에는 비교에 넘기지 않습니다.':''),'tag-sum'));
+ }
+ tagText.oninput=()=>{scanId++;tagMessage.textContent='';review()};
+ document.getElementById('tag-erase').onclick=wipe;
+ tagFile.onchange=()=>{
+  const files=[...tagFile.files];if(!files.length)return;
+  const bad=files.find(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>15*1024*1024);
+  if(bad){tagMessage.textContent='15MB 이하의 JPG, PNG, WebP 사진을 선택하세요.';tagFile.value='';return}
+  scanId++;
+  const room=MAX_PAGES-pages.length,add=files.slice(0,Math.max(0,room)).map(file=>({file,rot:0,text:'',state:'대기',advice:[],thumb:null}));
+  pages=pages.concat(add);tagFile.value='';manual=new Map();
+  tagMessage.textContent=(files.length>room?'한 번에 '+MAX_PAGES+'장까지 읽습니다. ':'')+'기기에서 영문 모델 코드와 숫자를 읽고 있습니다.';
+  drawPages();readAll(add);
+ };
+ eraseTag=wipe;   /* 「새 상담」 같은 다른 곳의 지우기도 미리보기·쪽까지 함께 비운다 */
+ window.quoteScan1078={review,pages:()=>pages,wipe};
+})();
 const quickPicks=document.getElementById('quick-picks');
 const quickOptions=document.getElementById('quick-options');
 function clearComparisonSearch(){queryInput.value='';quickPicks.replaceChildren();quickOptions.replaceChildren()}
