@@ -2,6 +2,7 @@ import {useState,useEffect} from 'react'
 import {useToday} from '@/lib/useToday'
 import {blank,type Plan} from './plan'
 import {policyUsable} from '@/lib/subsPolicy'
+import spec from '@/lib/subplan-spec.json'
 import css from './plan.module.css'
 
 type Option=[number,number,number,number]
@@ -28,24 +29,24 @@ export default function Catalog({apply}:{apply:(p:Plan,index:number)=>void}){
     if(!open||data.length)return
     const controller=new AbortController()
     fail(false)
-    fetch('/subplan-20270101-active.json',{signal:controller.signal}).then(r=>r.json()).then(models=>{
-      if(!Array.isArray(models)||models.length!==686)throw Error()
+    fetch(spec.file,{signal:controller.signal}).then(r=>r.json()).then(models=>{
+      if(!Array.isArray(models)||models.length!==spec.counts.models)throw Error()
       load(models)
     }).catch(()=>{if(!controller.signal.aborted)fail(true)})
     return ()=>controller.abort()
   },[open,data.length])
   const term=norm(q)
-  const matches=open&&today>="2027-01-01"&&today<="2027-01-31"?data.filter(m=>term.includes(norm(m[0]))||norm(m.slice(0,3).join(' ')).includes(term)):[]
+  const matches=open&&today>=spec.validFrom&&today<=spec.validUntil?data.filter(m=>term.includes(norm(m[0]))||norm(m.slice(0,3).join(' ')).includes(term)):[]
   const current=code||matches.find(m=>norm(m[0])===norm(q))?.[0]||''
   const model=matches.find(m=>m[0]===current)
   const active=model?.[3][idx]
-  const allowed=today>='2027-01-01'&&today<='2027-01-31'
+  const allowed=today>=spec.validFrom&&today<=spec.validUntil
   // 회차 할인은 근거 원장에서 계약일 기준이 확인된 동안에만 고를 수 있다(lib/subsPolicy.ts)
   const eligible=allowed&&policyUsable('festa-nmon',today)&&active?.[3].some(o=>o[3]>0)
   return <div className={css.catalog}>
     <button type="button" aria-expanded={open} onClick={()=>toggle(!open)}>{open?'모델 선택 접기 ↑':'모델별 구독료 · 선납 비교 열기 ↓'}</button>
     {open&&<>
-      <p>삼성닷컴 2027.01.01 판매 중 확인 · 686개 모델 · 상담용 참고액입니다. 매장 견적과 대조하세요. 카드·포인트와 다품목·추가 구독 할인은 합산하지 않습니다.</p>
+      <p>삼성닷컴 {spec.asOf.replace(/-/g,'.')} 판매 중 확인 · {spec.counts.models}개 모델 · 상담용 참고액입니다. 매장 견적과 대조하세요. 카드·포인트와 다품목·추가 구독 할인은 합산하지 않습니다.</p>
       {!allowed&&<p>자료 적용 기간이 지났습니다. 새 견적을 직접 입력하세요.</p>}
       {!allowed?null:error?<p>자료를 읽지 못했습니다. 접었다가 다시 열어 주세요.</p>:!data.length?<p>모델을 불러오는 중입니다.</p>:<>
         <input aria-label="구독 모델 검색" type="search" value={q} placeholder="품목 또는 모델 코드 검색" onChange={e=>{query(e.target.value);choose('');row(0);check(false)}}/>

@@ -1,0 +1,10 @@
+{
+  "_": "구독 요금표 명세 — 화면(Catalog)·빌드(build-subplan)·검사(test-subplan)가 이 파일 하나를 읽는다. 매달 요금표를 새로 만들 때 여기만 고친다.",
+  "file": "/subplan-20270101-active.json",
+  "asOf": "2027-01-01",
+  "validFrom": "2027-01-01",
+  "validUntil": "2027-01-31",
+  "counts": { "models": 686, "rows": 5975, "options": 21172, "cut": 2700 },
+  "raw": { "groups": 8533, "combos": 30867, "affected": 3015, "schedule": 11566, "shorter": 7941 },
+  "nmonPolicyNos": [257, 258, 259, 260]
+}

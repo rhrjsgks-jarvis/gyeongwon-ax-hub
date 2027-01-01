@@ -1,6 +1,7 @@
 // Reviewed 2027-01-01 snapshot. Do not promote a future batch without a fresh policy review.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const root=process.argv[2]
+const spec=require('../lib/subplan-spec.json')
 assert(root,'Supply the local rental collector directory')
 const dir=path.join(root,'data/raw_browser')
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))
@@ -10,7 +11,7 @@ const entries=[],seen=new Set()
 let groups=0, combos=0, affected=0, schedule=0, shorter=0
 for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort()){
   const file=path.join(dir,name)
-  assert.equal(new Date(fs.statSync(file).mtimeMs+32400000).toISOString().slice(0,10),'2027-01-01')
+  assert.equal(new Date(fs.statSync(file).mtimeMs+32400000).toISOString().slice(0,10),spec.asOf)
   const m=read(file)
   if(!m.rows?.length||m.noSubscription)continue
   assert(m.code&&!seen.has(m.code));seen.add(m.code)
@@ -30,7 +31,7 @@ for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort()){
       if(d){
         schedule++
         assert.equal(d.dcType,'NMON')
-        assert([257,258,259,260].includes(d.ssbPrmtPlcyNo))
+        assert(spec.nmonPolicyNos.includes(d.ssbPrmtPlcyNo))
         assert.equal(d.dcAplPrd,7);assert.equal(d.dcAplVal,50)
         assert.equal(d.dcAmtForCal,a.monthPrc/2)
         assert.equal(d.monthDcAmt,Math.ceil(a.monthPrc/220)*110)
@@ -47,6 +48,7 @@ for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort()){
   if(check.eligible(m))entries.push([m.code,m.name,m.catName,rows])
 }
 assert.deepEqual(check.problems(entries),[])
-assert.deepEqual([entries.length,groups,combos,affected,schedule,shorter],[686,8533,30867,3015,11566,7941])
+assert.deepEqual({models:entries.length,groups,combos,affected,schedule,shorter},{models:spec.counts.models,...spec.raw})
+assert.deepEqual(check.counts(entries),spec.counts)
 console.log({models:entries.length,groups,combos,affected,schedule,shorter})
-fs.writeFileSync('public/subplan-20270101-active.json',JSON.stringify(entries))
+fs.writeFileSync('public'+spec.file,JSON.stringify(entries))

@@ -8,6 +8,8 @@ import { logOnce } from '@/lib/logEvent'
 import { blank, calculate, type Plan } from './plan'
 import {useToday} from '@/lib/useToday'
 import Catalog from './Catalog'
+import spec from '@/lib/subplan-spec.json'
+import {policyById,policyState} from '@/lib/subsPolicy'
 import css from './plan.module.css'
 
 const won=(v:number)=>v.toLocaleString('ko-KR')+'원'
@@ -20,7 +22,12 @@ function Checklist(){
   const [kind,select]=useState('')
   const [count,change]=useState('1')
   const invalid=payment&&contract&&payment<contract
-  const jan=today.startsWith('2027-01')&&contract.startsWith('2027-01')
+  // 날짜 기준은 근거 원장에서 읽는다(lib/subsPolicy.ts) — 달이 바뀌면 원장만 고친다
+  const card=policyById('card-samsung')
+  const jan=!!card&&policyState(card,today)==='active'&&policyState(card,contract)==='active'
+  const due=card&&Array.isArray(card.firstPay)?card.firstPay:null
+  const md=(d:string)=>Number(d.slice(5,7))+'.'+Number(d.slice(8,10))
+  const span=card?.contract&&due?'계약 '+md(card.contract[0])+'~'+md(card.contract[1])+' · 첫 결제 '+md(due[0])+'~'+md(due[1]):''
   return <details className={css.catalog}>
     <summary style={{cursor:'pointer'}}>계약일 · 첫 결제일 · 중복 할인 확인</summary>
     <div className={css.fields}>
@@ -36,8 +43,8 @@ function Checklist(){
     <div aria-live="polite">
       <p>{invalid?'첫 정기 결제일이 계약일보다 빠릅니다. 날짜를 다시 확인하세요.':
         !jan?'계약 월의 행사 조건을 확인하세요.':!payment?'카드 승인 예정일을 확인하세요.':
-        payment.startsWith('2027-02')?'삼성카드 1월 신규 계약 · 2월 첫 결제 일정에 해당합니다. 대상 카드와 과거 이용 이력을 별도 확인하세요.':
-        '삼성카드 1월 신규 계약 · 2월 첫 결제 일정과 다릅니다.'}</p>
+        due&&payment>=due[0]&&payment<=due[1]?'삼성카드 행사 일정('+span+')에 해당합니다. 대상 카드와 과거 이용 이력을 별도 확인하세요.':
+        '삼성카드 행사 일정('+span+')과 다릅니다.'}</p>
       {jan&&!invalid&&kind&&<p>{kind==='existing'?'추가 구독 대상 여부를 확인하세요. 다품목과 중복 계산하지 않습니다.':
         count==='2'?'다품목 대상 모델과 동일 주문 여부를 확인하세요. 추가 구독과 중복 계산하지 않습니다.':'한 품목은 다품목 할인에서 제외합니다.'}</p>}
     </div>
@@ -69,7 +76,7 @@ export default function SubsCalcPage(){
   }
   const reset=()=>{if(window.confirm('두 안의 입력값을 모두 지울까요?')){set([blank(),blank()]);compare(false);move(1);buy('');clear(x=>x+1);notify('');history.replaceState(history.state,'',location.pathname)}}
   return <main className={css.page}>
-    <div className={css.head}><div><small>상담사용　/　견적 비교</small><h1>구독계산기</h1><small>{today.startsWith('2027-01')?'모델 요금표 · 2027년 1월 자료':'당월 요금표 확인 중'}</small></div>
+    <div className={css.head}><div><small>상담사용　/　견적 비교</small><h1>구독계산기</h1><small>{today>=spec.validFrom&&today<=spec.validUntil?'모델 요금표 · '+Number(spec.asOf.slice(0,4))+'년 '+Number(spec.asOf.slice(5,7))+'월 자료':'당월 요금표 확인 중'}</small></div>
       <div className={css.actions}><Link href="/care" target="_blank">구독 정책 ↗</Link>
       <button onClick={()=>{if(confirm(SUBS_NOTICE+'\n모델별 계산기를 새 창에서 여시겠습니까?'))window.open(calcUrl(CALC_APPS['/subs-calc'].url),'_blank','noopener')}}>카드 추천 · 모델별 계산기 ↗</button>
       <button onClick={()=>show(!embed)}>{embed?'비교로 돌아가기':'카드 추천 계산기 열기'}</button></div>

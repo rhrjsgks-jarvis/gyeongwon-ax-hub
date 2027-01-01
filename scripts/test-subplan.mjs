@@ -15,9 +15,15 @@ import {createRequire} from 'node:module'
 import fs from 'node:fs'
 const require=createRequire(import.meta.url)
 const check=require('./lib/subplan-validate.cjs')
-const data=JSON.parse(fs.readFileSync(new URL('../public/subplan-20270101-active.json',import.meta.url),'utf8'))
+const spec=require('../lib/subplan-spec.json')
+const data=JSON.parse(fs.readFileSync(new URL('../public'+spec.file,import.meta.url),'utf8'))
 assert.deepEqual(check.problems(data),[],'커밋된 요금표에 문제')
-assert.deepEqual(check.counts(data),{models:686,rows:5975,options:21172,cut:2700})
+assert.deepEqual(check.counts(data),spec.counts,'명세의 건수와 요금표가 다르다')
+// 명세 자체 — 날짜 모양·기간·파일이 실재
+for(const k of ['asOf','validFrom','validUntil'])assert.match(spec[k],/^\d{4}-\d{2}-\d{2}$/,k)
+assert(spec.validFrom<=spec.validUntil&&spec.asOf<=spec.validUntil&&spec.file===('/subplan-'+spec.asOf.replace(/-/g,'')+'-active.json'),'명세의 기간·파일명')
+// 화면·빌드에 그달 고정값이 되살아나지 않았는가
+for(const f of ['../app/subs-calc/Catalog.tsx','../app/subs-calc/page.tsx','./build-subplan.cjs']){const t=fs.readFileSync(new URL(f,import.meta.url),'utf8');assert(!/subplan-\d{8}|20\d\d-\d\d-\d\d|[^\d]686[^\d]/.test(t.replace(/\/\/.*$/gm,'')),f+' 에 고정 날짜·건수')}
 // 판매 상태 — 문자열 '12' 이고 요금 행이 있을 때만
 const raw={code:'X1',meta:{saleStatCd:'12'},rows:[{months:36}]}
 assert(check.eligible(raw))
@@ -53,7 +59,7 @@ for(const [code,,,rows] of data)for(const [months,svc,cycle,opts] of rows)for(co
   assert.equal(r.rows.reduce((s,x)=>s+x.due,0)+advance,expect,'회차 합 + 선납금')
   n++;if(on)withCut++
 }
-assert.equal(n,21172+2700);assert.equal(withCut,2700)
+assert.equal(n,spec.counts.options+spec.counts.cut);assert.equal(withCut,spec.counts.cut)
 // 화면이 적는 총액 식(선납금 + 월×기간 − 감액×7)이 성립하려면 감액 행의 기간이 8회 이상이어야 한다
 assert(data.every(e=>e[3].every(r=>r[0]>=8||r[3].every(o=>o[3]===0))),'8회 미만 기간에 회차 감액')
 console.log('amount regression PASS',{plans:n,withCut})
