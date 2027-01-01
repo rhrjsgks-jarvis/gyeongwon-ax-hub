@@ -467,8 +467,10 @@ export default function Navigation() {
 
   const [menuText,filterMenu]=useState('')
   const menuQuery=menuText.toLowerCase().replace(/\s/g,'')
-  const aliases:Record<string,string>={'/subs-calc':'선납 월납 회차 구독료 렌탈','/care':'블루패스 행사 포인트','/quote':'견적 사진 작업실','/compare':'경쟁사 비교','/finder':'모델 검색','/as':'수리 보증','/install':'치수 도면'}
+  const aliases:Record<string,string>={'/subs-calc':'선납 월납 회차 구독료 렌탈 제휴카드 다품목 첫결제 비교','/care':'블루패스 행사 포인트 제휴카드 다품목 추가구독','/quote':'견적 사진 작업실','/compare':'경쟁사 비교','/finder':'모델 검색','/as':'수리 보증','/install':'치수 도면'}
   const menuMatch=(title:string,item:{href:string,label:string})=>
+    menuText.toLowerCase().trim().split(/\s+/).every(word=>
+      (title+item.label+(aliases[item.href]||'')).toLowerCase().replace(/\s/g,'').includes(word)) ||
     (title+item.label+(aliases[item.href]||'')).toLowerCase().replace(/\s/g,'').includes(menuQuery)
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {}

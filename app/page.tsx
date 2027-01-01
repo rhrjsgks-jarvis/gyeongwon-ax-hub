@@ -973,7 +973,7 @@ function Journey(){
         <Link key={href} href={href} onClick={e=>{if(openCalcWindow(href))e.preventDefault()}} prefetch={false}><Icon name={icon} size={21}/>{label}</Link>)}
     </nav>
     <details className={styles.customize}>
-      <summary>바로가기 편집</summary>
+      <summary>바로가기 편집 · {visible.length}/{shortcuts.length}</summary>
       <p>이 브라우저에서 표시할 도구를 하나 이상 선택하세요.</p>
       {shortcuts.map(([url,,label])=><label key={url}>
         <input type="checkbox" checked={!hidden.includes(url)} disabled={visible.length===1&&!hidden.includes(url)}

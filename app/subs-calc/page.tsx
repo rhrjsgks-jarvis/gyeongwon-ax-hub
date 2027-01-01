@@ -6,11 +6,44 @@ import AppsScriptCalc from '@/components/AppsScriptCalc'
 import { CALC_APPS, calcUrl, SUBS_NOTICE } from '@/lib/calcApps'
 import { logOnce } from '@/lib/logEvent'
 import { blank, calculate, type Plan } from './plan'
+import {useToday} from '@/lib/useToday'
 import Catalog from './Catalog'
 import css from './plan.module.css'
 
 const won=(v:number)=>v.toLocaleString('ko-KR')+'원'
 const titles={months:'전체 회차',monthly:'기본 월 납부액',advance:'별도 선납금',first:'첫 회 납부액',from:'시작 회차',to:'종료 회차',rate:'변경 월 납부액'}
+
+function Checklist(){
+  const today=useToday()
+  const [contract,date]=useState('')
+  const [payment,pay]=useState('')
+  const [kind,select]=useState('')
+  const [count,change]=useState('1')
+  const invalid=payment&&contract&&payment<contract
+  const jan=today.startsWith('2027-01')&&contract.startsWith('2027-01')
+  return <details className={css.catalog}>
+    <summary style={{cursor:'pointer'}}>계약일 · 첫 결제일 · 중복 할인 확인</summary>
+    <div className={css.fields}>
+      <label>신규 계약일<input type="date" value={contract} onChange={e=>date(e.target.value)}/></label>
+      <label>첫 정기 결제일<input type="date" value={payment} onChange={e=>pay(e.target.value)}/></label>
+      <label>구독 이력<select value={kind} onChange={e=>select(e.target.value)}>
+        <option value="">확인 중</option><option value="new">최초 구독</option><option value="existing">기존 구독 중</option>
+      </select></label>
+      <label>같은 주문의 대상 품목<select value={count} onChange={e=>change(e.target.value)}>
+        <option value="1">한 품목</option><option value="2">두 품목 이상</option>
+      </select></label>
+    </div>
+    <div aria-live="polite">
+      <p>{invalid?'첫 정기 결제일이 계약일보다 빠릅니다. 날짜를 다시 확인하세요.':
+        !jan?'계약 월의 행사 조건을 확인하세요.':!payment?'카드 승인 예정일을 확인하세요.':
+        payment.startsWith('2027-02')?'삼성카드 1월 신규 계약 · 2월 첫 결제 일정에 해당합니다. 대상 카드와 과거 이용 이력을 별도 확인하세요.':
+        '삼성카드 1월 신규 계약 · 2월 첫 결제 일정과 다릅니다.'}</p>
+      {jan&&!invalid&&kind&&<p>{kind==='existing'?'추가 구독 대상 여부를 확인하세요. 다품목과 중복 계산하지 않습니다.':
+        count==='2'?'다품목 대상 모델과 동일 주문 여부를 확인하세요. 추가 구독과 중복 계산하지 않습니다.':'한 품목은 다품목 할인에서 제외합니다.'}</p>}
+    </div>
+    <p>선납은 요금표에 반영됩니다. 위 선택은 계산액에 영향을 주지 않습니다. <a href="https://www.samsung.com/sec/ai-subs/guide/" target="_blank" rel="noopener noreferrer">삼성닷컴 조건 확인 ↗</a></p>
+  </details>
+}
 
 export default function SubsCalcPage(){
   const [plans,set]=useState([blank(),blank()])
@@ -41,6 +74,7 @@ export default function SubsCalcPage(){
       <button onClick={()=>show(!embed)}>{embed?'비교로 돌아가기':'기존 화면 열기'}</button></div>
     </div>
     {embed?<div style={{margin:24}}><AppsScriptCalc route="/subs-calc"/></div>:<>
+    <Checklist key={session}/>
     <Catalog key={session} apply={apply}/>
     {notice&&<p className={css.delta} role="status">{notice}</p>}
     <p className={css.note}>견적서의 선납 반영 후 월 납부액을 입력하세요. 선납금은 한 번만 더합니다. 카드 할인과 포인트는 자동 차감하지 않습니다.</p>

@@ -37,7 +37,7 @@ export function calcUrl(url: string): string {
  * `noopener` 를 주면 열려도 null 이 오므로 성공 여부는 보지 않는다(새 창이 이 앱을 조작하지 못하게 하는 쪽이 중요하다).
  */
 export const SUBS_CHECKED_UNTIL = '2026-12-31'
-export const SUBS_NOTICE = '구독계산기의 이달 정책 반영 여부를 확인 중입니다. 계산 결과를 안내하기 전에 계약일과 카드사 행사 조건을 확인하세요.'
+export const SUBS_NOTICE = '기존 계산기에는 이전 요금과 행사 조건이 포함되어 있습니다. 모델별 구독료는 앱에서 대조하세요. 계산 결과를 안내하기 전에 계약일과 카드사 행사 조건을 확인하세요.'
 
 export function openCalcWindow(href: string): boolean {
   const app = CALC_APPS[href]

@@ -20,6 +20,7 @@ export default function Catalog({apply}:{apply:(p:Plan,index:number)=>void}){
   const today=useToday()
   useEffect(()=>{
     const item=new URLSearchParams(location.search).get('item')
+    if(item||new URLSearchParams(location.search).has("catalog")){toggle(true)}
     if(item){query(item.slice(0,80));toggle(true)}
   },[])
   useEffect(()=>{
@@ -33,7 +34,7 @@ export default function Catalog({apply}:{apply:(p:Plan,index:number)=>void}){
     return ()=>controller.abort()
   },[open,data.length])
   const term=norm(q)
-  const matches=open?data.filter(m=>term.includes(norm(m[0]))||norm(m.slice(0,3).join(' ')).includes(term)):[]
+  const matches=open&&today>="2027-01-01"&&today<="2027-01-31"?data.filter(m=>term.includes(norm(m[0]))||norm(m.slice(0,3).join(' ')).includes(term)):[]
   const current=code||matches.find(m=>norm(m[0])===norm(q))?.[0]||''
   const model=matches.find(m=>m[0]===current)
   const active=model?.[3][idx]
@@ -44,11 +45,11 @@ export default function Catalog({apply}:{apply:(p:Plan,index:number)=>void}){
     {open&&<>
       <p>삼성닷컴 2027.01.01 수집 기준 · 상담용 참고액입니다. 매장 견적과 대조하세요. 카드·포인트와 다품목·추가 구독 할인은 합산하지 않습니다.</p>
       {!allowed&&<p>자료 적용 기간이 지났습니다. 새 견적을 직접 입력하세요.</p>}
-      {error?<p>자료를 읽지 못했습니다. 접었다가 다시 열어 주세요.</p>:!data.length?<p>모델을 불러오는 중입니다.</p>:<>
+      {!allowed?null:error?<p>자료를 읽지 못했습니다. 접었다가 다시 열어 주세요.</p>:!data.length?<p>모델을 불러오는 중입니다.</p>:<>
         <input aria-label="구독 모델 검색" type="search" value={q} placeholder="품목 또는 모델 코드 검색" onChange={e=>{query(e.target.value);choose('');row(0);check(false)}}/>
         <div className={css.fields}>
           <label>모델 선택 · {matches.length}개<select value={current} onChange={e=>{choose(e.target.value);row(0);check(false)}}>
-            <option value="">제품을 선택하세요</option>{matches.slice(0,80).map(m=><option key={m[0]} value={m[0]}>{m[0]} · {m[1]}</option>)}
+            <option value="">제품을 선택하세요</option>{term&&matches.length===0&&<option disabled>일치하는 모델 없음</option>}{matches.slice(0,80).map(m=><option key={m[0]} value={m[0]}>{m[0]} · {m[1]}</option>)}
           </select>{matches.length>80&&<small>상위 80개 표시 · 검색어를 더 입력해 주세요.</small>}</label>
           <label>기간 · 케어 서비스<select aria-label="기간 및 케어" disabled={!model} value={idx} onChange={e=>{row(Number(e.target.value));check(false)}}>
             {model?.[3].map(([term,svc,cycle],i)=><option value={i} key={i}>{term}개월 · {svc}{cycle?' · '+cycle+'개월 주기':''}</option>)}
