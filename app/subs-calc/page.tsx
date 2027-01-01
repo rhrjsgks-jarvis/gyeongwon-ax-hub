@@ -54,7 +54,8 @@ function Checklist(){
         kind==='existing'?'추가 구독 대상 여부를 확인하세요. 다품목과 중복 계산하지 않습니다.':
         count==='2'?'최초 구독 · 같은 주문 2대 이상입니다. 다품목 대상 모델과 동일 주문번호인지 확인하세요. 추가 구독과 중복 계산하지 않습니다.':'한 품목은 다품목 할인에서 제외합니다.'}{' '}할인율은 이달 행사 원문 확인 중이라 금액은 매장 견적으로 확인하세요.</p>}
     </div>
-    <p>선납은 요금표에 반영됩니다. 위 선택은 계산액에 영향을 주지 않습니다. 멤버십 포인트는 지급 기준과 시점이 따로 정해지며 납부액에서 빼지 않습니다. <a href="https://www.samsung.com/sec/ai-subs/guide/" target="_blank" rel="noopener noreferrer">삼성닷컴 조건 확인 ↗</a></p>
+    <p>선납은 요금표에 반영됩니다. 위 선택은 계산액에 영향을 주지 않습니다. 멤버십 포인트는 지급 기준과 시점이 따로 정해지며 납부액에서 빼지 않습니다.</p>
+    <p><a href="https://www.samsung.com/sec/ai-subs/guide/" target="_blank" rel="noopener noreferrer">삼성닷컴 조건 확인 ↗</a></p>
   </details>
 }
 
