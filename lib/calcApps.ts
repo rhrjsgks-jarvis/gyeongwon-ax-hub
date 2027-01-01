@@ -36,8 +36,12 @@ export function calcUrl(url: string): string {
  * **클릭 처리 안에서 바로 불러야 한다** — 비동기로 미루면 브라우저가 팝업으로 보고 막는다.
  * `noopener` 를 주면 열려도 null 이 오므로 성공 여부는 보지 않는다(새 창이 이 앱을 조작하지 못하게 하는 쪽이 중요하다).
  */
-export const SUBS_CHECKED_UNTIL = '2026-12-31'
-export const SUBS_NOTICE = '기존 계산기에는 이전 요금과 행사 조건이 포함되어 있습니다. 모델별 구독료는 앱에서 대조하세요. 계산 결과를 안내하기 전에 계약일과 카드사 행사 조건을 확인하세요.'
+/*
+ * 모델별 계산기(Apps Script) 확인 기한 — 2027-01-01 에 삼성닷컴 판매 중 686종·1월 요금·회차 할인·제휴카드 행사(1/1~1/31)로 맞췄다(v3.12.0).
+ * 카드 행사 조건은 달마다 바뀌므로 이 날짜가 지나면 열기 전에 안내를 한 번 띄운다. 다음 달 조건을 확인한 뒤 날짜를 올릴 것.
+ */
+export const SUBS_CHECKED_UNTIL = '2027-01-31'
+export const SUBS_NOTICE = '모델별 계산기는 삼성닷컴 판매 중 모델의 요금을 씁니다(화면 위 가격 확인일). 제휴카드 행사와 회차 할인은 달마다 바뀌니, 안내하기 전에 계약일과 카드사 행사 조건을 확인하세요.'
 
 export function openCalcWindow(href: string): boolean {
   const app = CALC_APPS[href]
