@@ -3574,6 +3574,7 @@ if(window.QuoteParse)(function(){
    const scale=Math.min(1,2000/Math.max(bitmap.width,bitmap.height)),bw=Math.round(bitmap.width*scale),bh=Math.round(bitmap.height*scale),turn=p.rot%180!==0;
    canvas=document.createElement('canvas');canvas.width=turn?bh:bw;canvas.height=turn?bw:bh;
    const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+   if(p.enhance)ctx.filter='grayscale(1) contrast(155%)';
    ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(p.rot*Math.PI/180);ctx.drawImage(bitmap,-bw/2,-bh/2,bw,bh);
    const srcW=turn?bitmap.height:bitmap.width,srcH=turn?bitmap.width:bitmap.height;bitmap.close();bitmap=null;
    dropCanvas(p.thumb);const t=document.createElement('canvas'),k=Math.min(1,320/Math.max(canvas.width,canvas.height));
@@ -3582,7 +3583,7 @@ if(window.QuoteParse)(function(){
    const px=tc.getImageData(0,0,t.width,t.height).data,gray=new Uint8Array(t.width*t.height);
    for(let i=0;i<gray.length;i++)gray[i]=(px[i*4]*299+px[i*4+1]*587+px[i*4+2]*114)/1000;
    p.advice=Q.qualityAdvice(Q.imageQuality(gray,t.width,t.height,srcW,srcH));
-   const w=await worker();if(id!==scanId)return;
+   const w=await worker();if(id!==scanId){if(!pages.length&&ocrWorker===w){w.terminate();ocrWorker=null}return;}
    const result=await w.recognize(canvas);if(id!==scanId)return;
    const data=result.data||{};
    p.text=Q.scrub(String(data.text||'').slice(0,3000)).text;
@@ -3612,6 +3613,12 @@ if(window.QuoteParse)(function(){
    const row=el('div',null,'tag-actions');
    const act=(label,fn)=>{const b=el('button',label);b.type='button';b.onclick=fn;row.append(b)};
    act('왼쪽으로 돌리기',()=>turn(p,-90));act('오른쪽으로 돌리기',()=>turn(p,90));
+   if(p.file&&pages.every(x=>x.state==='읽음'||x.state==='실패'))act(p.enhance?'원본으로 다시 읽기':'대비 높여 다시 읽기',()=>{
+    if(tagText.value!==pages.map(x=>x.text||'').join(Q.PAGE_BREAK).slice(0,12000)||manual.size){
+     if(!confirm('직접 수정한 내용과 확정한 선택이 초기화됩니다. 다시 읽으시겠습니까?'))return;
+    }
+    p.enhance=!p.enhance;scanId++;manual=new Map();tagMessage.textContent='사진을 다시 읽고 있습니다.';readAll([p])
+   });
    act('이 장 빼기',()=>{scanId++;dropCanvas(p.thumb);pages=pages.filter(x=>x!==p);manual=new Map();syncText();drawPages();review()});
    side.append(row);box.append(side);pagesBox.append(box);
   });

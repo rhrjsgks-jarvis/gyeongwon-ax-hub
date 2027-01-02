@@ -31,7 +31,7 @@ export default function ConsultMenu({ model, own, rival }: { model: string; own?
             {rival && <Link prefetch={false} href={rival}>타사비교</Link>}
           </div>
           <details><summary>제품 정보 오류 제보</summary>
-            {['사양','설치 기준','보증·케어','링크 오류'].map(reason=>
+            {['사양','설치 기준','보증·케어','판매 상태','규격 구분','링크 오류'].map(reason=>
               <button type="button" key={reason} onClick={()=>{
                 sheet.current?.close()
                 window.dispatchEvent(new CustomEvent('product-report',{detail:'[제품 상세] '+model+' · '+reason+' 확인 요청'}))

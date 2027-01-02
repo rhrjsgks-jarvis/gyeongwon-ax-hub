@@ -46,6 +46,9 @@ try{
   await p.locator('#tag-review input[type=checkbox]').first().check();ok(/확정 1줄/.test(await sum())&&await p.locator('#tag-review').getByRole('button',{name:'비교 열기'}).count()===1,tag+' 사람이 확정하면 넘길 수 있음')
   // ③ 흐린 사진 → 다시 찍기 안내, ④ 옆으로 누운 사진 → 돌리면 읽힘
   await p.locator('#tag-erase').click();await file.setInputFiles(await png('blur.png',['RM90H91B1W  1  4,990,000','WD90H25AHS  1  2,890,000'],{blur:true}));await done()
+  await p.getByRole('button',{name:'대비 높여 다시 읽기'}).click();await done()
+  ok(await p.getByRole('button',{name:'원본으로 다시 읽기'}).isVisible(),tag+' 대비 보정 후 원본 재인식 가능')
+
   ok(/다시 찍|직접 입력/.test(await p.locator('#tag-pages').innerText()),tag+' 흐린 사진 → 다시 찍기·직접 입력 안내')
   if(tag==='tab-가로'){await p.locator('#tag-erase').click();await file.setInputFiles(await png('rot.png',['RM90H91B1W  1  4,990,000','WD90H25AHS  1  2,890,000','DF90H24R5C  1  1,890,000'],{rot:true}));await done()
    const before=(await rows()).filter(x=>x.ok).length;await p.evaluate(()=>{document.getElementById('tag-message').textContent=''});await p.getByRole('button',{name:'왼쪽으로 돌리기'}).click();await done()

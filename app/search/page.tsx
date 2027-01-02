@@ -1,5 +1,6 @@
 'use client'
 
+import secExtra from '@/lib/secExtra.json'
 import {modelHints} from '@/lib/modelHints'
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -192,14 +193,16 @@ function SearchResults() {
   useEffect(() => {
     const controller = new AbortController()
     fail(false)
-    fetch('/search-index.json', { signal: controller.signal })
+    const timeout = window.setTimeout(() => { controller.abort(); fail(true) }, 20000)
+    fetch('/search-index.json', { signal: controller.signal, priority: 'high' })
       .then((r) => r.json())
        .then(d=>{
         if(!Array.isArray(d?.entries)||!d.entries.length)throw Error()
         if(!controller.signal.aborted)setIndex(d.entries)
       })
       .catch(() => { if (!controller.signal.aborted) fail(true) })
-    return () => controller.abort()
+      .finally(() => window.clearTimeout(timeout))
+    return () => { window.clearTimeout(timeout); controller.abort() }
   }, [retry])
 
   // 상세 스펙 파일은 사용자가 실제로 펼칠 때만 받는다(첫 진입 로딩량을 줄이기 위함).
@@ -324,8 +327,14 @@ function SearchResults() {
     }
 
     const active = live.filter(c => !soft.includes(c.raw))
+    const buckets = new Map<string, Entry[]>()
+    for (const item of all) {
+      const group = buckets.get(item.m)
+      if (group) group.push(item)
+      else buckets.set(item.m, [item])
+    }
     const groups = MODULE_ORDER
-      .map((m) => ({ m, items: rankByTitle(all.filter((e) => e.m === m), q, active) }))
+      .map((m) => ({ m, items: rankByTitle(buckets.get(m) ?? [], q, active) }))
       .filter((g) => g.items.length > 0)
     // 복합 질의만 묶음 순서를 조정한다. 동점일 때는 기존 모듈 순서 유지.
     if (active.length > 1) {
@@ -407,6 +416,12 @@ function SearchResults() {
         </div>
       )}
 
+      {secExtra.includes(q.trim().toUpperCase())&&<aside className="mb-3 rounded-[14px] bg-white p-4">
+        <Link prefetch={false} className="font-bold text-[#1428a0]" href={'/product?model='+encodeURIComponent(q.trim())}>
+          {q.trim().toUpperCase()} · 삼성닷컴 등록 모델 확인 ›
+        </Link>
+        <p>상담용 사양 미등록 · 공식 제품 정보로 연결됩니다.</p>
+      </aside>}
       {!!hints.length&&<aside className="mb-3 rounded-[14px] bg-white p-4">
         <strong>한 글자가 다른 모델</strong> · 제품 라벨을 확인하고 선택하세요.
         <div className="flex flex-wrap gap-3">{hints.map(m=><Link prefetch={false} className="py-3 text-[#1428a0]" key={m} href={'/search?q='+encodeURIComponent(m)}>{m}</Link>)}</div>

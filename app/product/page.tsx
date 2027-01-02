@@ -1,3 +1,4 @@
+import listings from '@/lib/secListings.json'
 import ConsultTray from '@/components/ConsultTray'
 import Link from 'next/link'
 import extra from '@/public/compare-photos/sources.json'
@@ -39,6 +40,17 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
   const model = typeof searchParams.model === 'string' ? searchParams.model.trim() : ''
   const data = productFor(model)
   const search = '/search?q=' + encodeURIComponent(model)
+  const code=model.toUpperCase()
+  const rows:Record<string,(string|boolean)[]>=listings.models
+  const row=Object.hasOwn(rows,code)?rows[code]:null
+  const listing=row?<p>삼성닷컴 · {listings.date} {row[2]?'판매 목록 및 재고 응답 확인':'목록 등재 · 판매 여부 확인 필요'}<br/>
+    <a className="underline" href={'https://www.samsung.com/sec/'+row[0]} target="_blank" rel="noopener noreferrer">현재 주문 가능 여부 확인 ↗</a></p>:
+    <p>삼성닷컴 {listings.date} 대조 목록에 없는 코드입니다. 판매 여부는 별도 확인해 주세요.</p>
+  if (!data && row) return <div className={s.page}><section>
+    <h1>{code}</h1><p>{row[1]}</p>{listing}
+    <p>상담용 사양이 등록되기 전입니다. 설치 규격은 공식 상세에서 확인해 주세요.</p>
+    <Link href={search}>‹ 모델 검색</Link>
+  </section></div>
   if (!data) return (
     <div className={s.page}><section>
       <h1>{model ? '등록된 모델을 찾지 못했습니다' : '모델명을 입력해 주세요'}</h1>
@@ -60,6 +72,7 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
       <header>
         <div>{cat}{accessory && ' · 액세서리'}{e.catOk ? '  /  카탈로그 동일모델' : ''}</div>
         <h1>{e.title}</h1>
+        {listing}
         <p>{clean(e.sub.split(' · ').slice(1).join(' · '))}</p>
         <div className={s.actions}>
           {data.ownHref && <Link prefetch={false} href={data.ownHref}>당사제품 비교</Link>}

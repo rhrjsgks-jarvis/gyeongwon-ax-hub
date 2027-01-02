@@ -5,13 +5,16 @@ type Product=NonNullable<ReturnType<typeof productFor>>
 const clean=(s:string)=>s.replace(/<[^>]*>|&nbsp;/gi,' ').replace(/\s+/g,' ').trim()
 const safe=(s:string)=>s.length>0&&s.length<=135&&!/₩|\d\s*(만|천|억)?\s*원|포인트|할인|출고가|견적|혜택|실구매|결제|카드사|캐시백|상담사|판매가|구독료|총액|납부|우위|원\/|요금|가격|비용|무이자|적립|지원금|쿠폰|https?:|@|01[016789][- ]?\d{3,4}[- ]?\d{4}/i.test(s)
 export function sizes(key:string,value:string){
-  if(!/^(?:제품\s*)?(?:크기\s*\(?)?(?:W\s*[×x*]\s*H\s*[×x*]\s*D|가로\s*[×x*]\s*세로\s*[×x*]\s*깊이|폭\s*[×x*]\s*높이\s*[×x*]\s*깊이)/i.test(key)||!/mm|㎜/i.test(key+value)||/cm|inch|인치|포장/i.test(key+value))return []
+  const match=key.match(/^(?:(실내기|실외기|판넬|제품)\s*)?(?:크기\s*(?:\(\s*(?:mm|㎜)\s*\))?\s*\(?)?(W\s*[×x*]\s*H\s*[×x*]\s*D|H\s*[×x*]\s*W\s*[×x*]\s*D|가로\s*[×x*]\s*세로\s*[×x*]\s*깊이|폭\s*[×x*]\s*높이\s*[×x*]\s*깊이)(.*)$/i)
+  if(!match||!/mm|㎜/i.test(key+value)||/cm|㎝|인치/i.test(key+value))return []
+  const context=[match[1]==='제품'?'':match[1],match[3].replace(/\(?\s*(?:mm|㎜)\s*\)?/ig,'').replace(/^[)\s]+/,'').trim()].filter(Boolean)
   return value.split(/\s*\/\s*/).flatMap(part=>{
     if(/\d,\d{1,2}(?!\d)/.test(part))return []
     const m=part.replace(/,/g,'').match(/^([^0-9]*?)(\d{2,4}(?:\.\d+)?)\s*[×x*]\s*(\d{2,4}(?:\.\d+)?)\s*[×x*]\s*(\d{2,4}(?:\.\d+)?)\s*(?:mm|㎜)?$/i)
     if(!m)return []
     const dims=m.slice(2).map(Number)
-    return dims.every(n=>n>0)?[{label:m[1].replace(/[:：]\s*$/,'').trim()||'제품 본체',dims}]:[]
+    if(/^H/i.test(match[2]))[dims[0],dims[1]]=[dims[1],dims[0]]
+    return dims.every(n=>n>0)?[{label:[...context,m[1].replace(/[:：]\s*$/,'').trim()].filter(Boolean).join(' · ')||'제품 본체',dims}]:[]
   })
 }
 export function checkSpace(measured:string,d:number){
@@ -23,7 +26,7 @@ export function checkSpace(measured:string,d:number){
 }
 export function guideFor(p:Product){
   const spec=p.spec.map(r=>r.map(clean)).filter(r=>safe(r.join(' ')))
-  const dimensions=spec.filter(([k])=>!/포장/.test(k)&&/W.*H.*D|크기|치수|폭.*높이|사이즈/i.test(k))
+  const dimensions=spec.filter(([k])=>!/포장/.test(k)&&/H.*W.*D|W.*H.*D|크기|치수|폭.*높이|사이즈/i.test(k))
   const facts=spec.filter(([k])=>!dimensions.some(r=>r[0]===k)&&/제품 타입|설치 타입|용량|무게|소비전력|색상|해상도|에너지|디스플레이|화면 크기|냉방면적|청정면적|기능|^종류$|^모델번호$|^화면$|배터리|^구분$|호환|^제품명$|대상모델|^타입$|실내기명|실외기명|장착 방식|설치 가능 TV|^제품$|^제품군$|^제품 \(가로/.test(k))
   const checks=p.install.map(i=>({title:clean(i.title),checks:i.checks.map(clean).filter(safe)})).filter(i=>safe(i.title)&&i.checks.length)
   const note=p.accessory?'호환 본체의 모델명과 구성품을 대조하세요.':

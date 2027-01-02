@@ -39,3 +39,19 @@ assert.equal(ledger.length,new Set(ledger.map(i=>i.key)).size)
 const late=ledger.map(i=>statusOf(i,kstToday())).filter(i=>i.state!=='fresh').map(({key,where,checkedAt,state})=>({key,where,checkedAt,state}))
 console.log(JSON.stringify({models:rows.length,dims,checks,features,missing:missing.length,late:late.length}))
 if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify({at:kstToday(),missing,late},null,2))
+
+assert.deepEqual(sizes('H×W×D(mm)','1800×900×600')[0].dims,[900,1800,600])
+assert.equal(sizes('크기 W×H×D(mm) 스탠드 제외','900×600×100')[0].label,'스탠드 제외')
+assert.equal(sizes('실외기 크기(㎜) W×H×D','900×600×300')[0].label,'실외기')
+assert.deepEqual(sizes('W×H×D(mm)','90×180×60cm'),[])
+
+const listings=read('lib/secListings.json').models
+const known=new Set(rows.map(r=>r.title.toUpperCase()))
+assert.deepEqual(read('lib/secExtra.json'),Object.keys(listings).filter(c=>!known.has(c)).sort())
+for(const [code,[path,title,stock]] of Object.entries(listings)){
+ assert.equal(code,code.trim().toUpperCase())
+ assert.equal(typeof stock,'boolean')
+ assert.equal(new URL('https://www.samsung.com/sec/'+path).origin,'https://www.samsung.com')
+ assert(!path.includes('..'))
+ if(!known.has(code))assert(title)
+}
