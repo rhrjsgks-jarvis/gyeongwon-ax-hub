@@ -33,13 +33,15 @@ function SheetView({item,index,count}:{item:Sheet,index:number,count:number}){
     <header><div><small>제품 사용 · 설치 안내　/　{item.cat}</small><h2>{item.model}</h2></div><strong>{index+1} / {count}</strong></header>
     <div className={s.tools}><Link prefetch={false} href={'/product?model='+encodeURIComponent(item.model)}>제품 상세로</Link>
       <button onClick={clear}>이 제품 초기화</button></div>
+    {item.manuals.length>0&&<div className={s.tools}>{item.manuals.map((url,i)=>
+      <a href={url} key={url} target="_blank" rel="noopener noreferrer">삼성 공식 설치 가이드 {i+1} · PDF ↗</a>)}</div>}
     <h3>주요 사양과 기능</h3>
     <dl>{[...item.dimensions,...item.facts].map(([k,v],i)=><div key={i}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
     {item.features.length>0&&<p>{item.features.join(' · ')}</p>}
     {!item.facts.length&&!item.features.length&&<p>세부 기능은 해당 모델의 사용설명서를 확인하세요.</p>}
     {!!item.variants.length&&<>
       <h3>설치 공간 실측 <small>단위 mm</small></h3>
-      {item.variants.length>1&&<label className={s.tools}>비교할 규격<select value={variant} onChange={e=>{pick(+e.target.value);mark([])}}>
+      {item.variants.length>1&&<label className={s.tools}>비교할 규격<select value={variant} onChange={e=>{pick(+e.target.value);set([]);mark([])}}>
         <option value={-1}>규격 선택</option>{item.variants.map((v,i)=><option value={i} key={i}>{v.label} · {v.dims.join(' × ')}</option>)}
       </select></label>}
       {size?<><p>{size.label} · 제품 치수와 공간의 단순 비교입니다. 환기 간격과 문 열림 공간은 별도로 필요합니다.</p>

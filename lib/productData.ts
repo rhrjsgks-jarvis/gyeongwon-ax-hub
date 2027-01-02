@@ -15,13 +15,30 @@ type Guide = {
 
 // Static paths only. A request selects a registered model, never a filename.
 function load() {
+  type Official = {products:Record<string,[string,Row[],Row[],string]>; units:Record<string,Row[]>}
+  const official:Official = JSON.parse(readFileSync(join(process.cwd(),'lib/official1250.json'),'utf8'))
+  const listings:{models:Record<string,[string,string,boolean]>}=JSON.parse(readFileSync(join(process.cwd(),'lib/secListings.json'),'utf8'))
   const entries: Entry[] = JSON.parse(readFileSync(join(process.cwd(), 'public/search-index.json'), 'utf8')).entries
   const details: Detail[] = JSON.parse(readFileSync(join(process.cwd(), 'public/search-detail.json'), 'utf8')).entries
   const extra: { add: Source[]; fill: Record<string, Row[]> } = JSON.parse(readFileSync(join(process.cwd(), 'public/finder-extra.json'), 'utf8'))
   const guide: Guide = JSON.parse(readFileSync(join(process.cwd(), 'lib/productGuides.json'), 'utf8'))
   const cost: { collectedAt: string; newInstall: { categories: {key: string; sections: Fee[]; notice?: string[]}[] } } =
     JSON.parse(readFileSync(join(process.cwd(), 'public/install-cost.json'), 'utf8'))
+  const manuals:Record<string,string[]>=JSON.parse(readFileSync(join(process.cwd(),'lib/install1250.json'),'utf8'))
+  const registered=new Map<string,Entry>()
+  const updated=new Map<number,Detail>()
+  let id=-1
+  for(const [code,[cat,rows,parts,kind]] of Object.entries(official.products)){
+    const name=listings.models[code][1]
+    const spec:Row[]=parts.length ? parts.flatMap(([key,label]):Row[]=>[
+      ['구성품',label],...official.units[key].map(([k,v]):Row=>[k+' · '+label,v])
+    ]) : rows
+    registered.set(code,{i:id,t:'product',title:code,m:'finder',sub:cat+' · '+name,href:'/search?q='+encodeURIComponent(code)})
+    updated.set(id,{i:id,spec:[['제품명',name],...spec],note:kind})
+    id--
+  }
   return {
+    manuals,registered,updated,
     guide, cost, fill: extra.fill,
     installs:entries.filter(e=>e.m==='install'&&guide.install[e.title]),
     careEntries:entries.filter(e=>e.m==='care'),
@@ -55,9 +72,10 @@ const feeTables: Record<string, [string, RegExp]> = {
 
 export function productFor(model: string) {
   const db = data ??= load()
-  const e = db.models.get(model.trim().toUpperCase())
+  const code=model.trim().toUpperCase()
+  const e = db.models.get(code) ?? db.registered.get(code)
   if (!e) return null
-  const d = db.detail.get(e.i)
+  const d = db.detail.get(e.i) ?? db.updated.get(e.i)
   const spec = [...(d?.spec || db.added.get(e.title) || [])]
   for (const i of db.guide.fill[e.title] || []) {
     const row = db.fill[e.title]?.[i]
@@ -69,7 +87,7 @@ export function productFor(model: string) {
   const robot = cat === '청소기' && (/로봇/.test(e.sub) || /^VR/i.test(e.title))
   const warrantyCat = cat.startsWith('스마트폰') ? '스마트폰' : cat === '리빙 선풍기' ? '선풍기'
     : /^(JBL |Harman Kardon |AKG )/.test(cat) ? 'JBL·하만카돈·AKG' : cat
-  const warranty = accessory ? undefined : db.warranties.find(x => x.title === warrantyCat + ' 보증기간')
+  const warranty = e.i<0 || accessory ? undefined : db.warranties.find(x => x.title === warrantyCat + ' 보증기간')
   const installCat = robot ? '로봇청소기' : cat === '인덕션/전기레인지' ? '인덕션'
     : cat === '전자레인지/오븐' && !/오븐/.test(e.sub.slice(cat.length)) ? '전자레인지' : cat
   const install = accessory ? [] : db.installs.filter(x =>
@@ -81,9 +99,9 @@ export function productFor(model: string) {
   const careNames = mobileCare ? [mobileCare] : cat === '세탁기·콤보' ? [/콤보/.test(groupName) ? 'AI콤보' : '세탁기']
     : robot ? ['로봇청소기'] : cat === '공기청정기' ? ['공기청정기(리유저블)', '공기청정기(S필터)']
     : cat === '정수기' ? ['언더싱크 정수기', '카운터탑 정수기', '얼음정수기'] : [cat]
-  const care = accessory ? [] : db.careEntries.filter(x => careNames.includes(x.title))
+  const care = e.i<0 || accessory ? [] : db.careEntries.filter(x => careNames.includes(x.title))
     .map(x => ({ ...x, plan: db.guide.care[new URLSearchParams(x.href.split('?')[1]).get('cat') || ''] }))
-  const table = accessory || /카운터탑|카운터 탑/.test(groupName) ? undefined : feeTables[cat]
+  const table = e.i<0 || accessory || /카운터탑|카운터 탑/.test(groupName) ? undefined : feeTables[cat]
   const group = table && db.cost.newInstall.categories.find(c => c.key === table[0])
   const fee = table && group?.sections.find(section => table[1].test(section.title))
   // Only deep-link to a competitor comparison with an exact catalog code.
@@ -91,9 +109,9 @@ export function productFor(model: string) {
   const match = !accessory && db.comparison.find(x =>
     x.sub.startsWith(compareCat + ' · ') && x.title.toUpperCase().split(/[^A-Z0-9*-]+/).includes(e.title.toUpperCase()))
   const rivalHref = match ? match.href + '&model=' + encodeURIComponent(e.title) : null
-  const ownHref = !accessory && (db.categories.get(cat)||0)>1
+  const ownHref = e.i>=0 && !accessory && (db.categories.get(cat)||0)>1
     ? '/own-compare?model=' + encodeURIComponent(e.title) : null
-  return { ownHref, rivalHref, e, d, spec, cat, accessory, mobileCare, install, warranty, terms: db.guide.warranty[warrantyCat], care, fee,
+  return { manuals:db.manuals[code]||[], ownHref, rivalHref, e, d, spec, cat, accessory, mobileCare, install, warranty, terms: db.guide.warranty[warrantyCat], care, fee,
     notices: group?.notice,
     feeHref: group ? '/install-cost?tab=new&cat=' + group.key : '/install-cost' }
 }

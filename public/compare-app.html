@@ -1561,6 +1561,7 @@ dialog.room675{background:#f2f5fb;font-size:15px}
       </section>
       <p id="match-hint"></p>
       <details id="match-audit"><summary>추천 근거 보기</summary><div id="audit-body"></div></details>
+      <div id="evidence1250" style="margin:8px 0;line-height:1.65;overflow-wrap:anywhere" hidden></div>
       <div id="price-proof" aria-live="polite"></div>
       <section id="extra-candidates" hidden>
         <p id="outside-top" role="status" hidden></p>
@@ -9590,6 +9591,25 @@ function priceLabel(m) {
 }
 
 /* ── 비교 결과 렌더링 ── */
+const verified1250={"T876MEE1H1": "https://www.lge.co.kr/product/refrigerators/t876mee1h1", "DFE6BGE": "https://www.lge.co.kr/product/dishwashers/dfe6bge", "SC5GMR52CS": "https://www.lge.co.kr/product/lg-styler/sc5gmr52cs", "H876GBB031": "https://www.lge.co.kr/refrigerators/h876gbb031", "S834MEE111": "https://www.lge.co.kr/refrigerators/s834mee111", "H876GBB011": "https://www.lge.co.kr/refrigerators/h876gbb011", "T873MEE111": "https://www.lge.co.kr/refrigerators/t873mee111", "FC2521SX6C": "https://www.lge.co.kr/product/all-in-one-laundry/fc2521sx6c", "FC2521SX6CX": "https://www.lge.co.kr/product/all-in-one-laundry/fc2521sx6cx", "FX24ENER": "https://www.lge.co.kr/washing-machines/fx24ener", "FH25ESE": "https://www.lge.co.kr/wash-combo/fh25ese", "FH25ESEFX": "https://www.lge.co.kr/product/all-in-one-laundry/fh25esefx", "FQ25GN9BE1": "https://www.lge.co.kr/air-conditioners/fq25gn9be1", "FQ22GN9BE1": "https://www.lge.co.kr/air-conditioners/fq22gn9be1", "FQ18GN9BE1": "https://www.lge.co.kr/air-conditioners/fq18gn9be1", "SQ10GJ1WAS": "https://www.lge.co.kr/air-conditioners/sq10gj1was", "AI958WB": "https://www.lge.co.kr/product/vacuum-cleaners/ai958wb", "AI927BA": "https://www.lge.co.kr/product/vacuum-cleaners/ai927ba", "A730WC": "https://www.lge.co.kr/product/vacuum-cleaners/a730wc", "R585WKA1": "https://www.lge.co.kr/vacuum-cleaners/r585wka1", "N95THO": "https://www.lge.co.kr/vacuum-cleaners/n95tho", "Z495GBB271": "https://www.lge.co.kr/kimchi-refrigerators/z495gbb271", "SC5MBR80S": "https://www.lge.co.kr/lg-styler/sc5mbr80s", "SC5GMR60S": "https://www.lge.co.kr/lg-styler/sc5gmr60s", "SC5MSR40S": "https://www.lge.co.kr/lg-styler/sc5msr40s", "SC3GME50": "https://www.lge.co.kr/lg-styler/sc3gme50", "BEF3AMB4": "https://www.lge.co.kr/electric-ranges/bef3amb4", "AS356NSMA": "https://www.lge.co.kr/air-purifier/as356nsma", "AS305DWWA": "https://www.lge.co.kr/air-purifier/as305dwwa", "AS206NSHA": "https://www.lge.co.kr/air-purifier/as206nsha", "WD722RK": "https://www.lge.co.kr/water-purifiers/wd722rk", "17Z90TR-ED7HK": "https://www.lge.co.kr/notebook/17z90tr-ed7hk", "M876GBB231": "https://www.lge.co.kr/product/refrigerators/m876gbb231", "WD524VC": "https://www.lge.co.kr/product/water-purifiers/wd524vc", "Z490MEEF12": "https://www.lge.co.kr/product/kimchi-refrigerators/z490meef12", "16Z90U-KU7HK": "https://www.lge.co.kr/product/notebook/16z90u-ku7hk", "AS9000YR": "https://www.lge.co.kr/product/vacuum-cleaners/as9000yr", "16T95TP-KA5HK": "https://www.lge.co.kr/product/notebook/16t95tp-ka5hk", "16T95TP-KD7BK": "https://www.lge.co.kr/product/notebook/16t95tp-kd7bk"};
+function evidence1250(comp,sam){
+  const box=document.getElementById('evidence1250');
+  if(!box)return;
+  box.replaceChildren();
+  const fit=matchDistance(currentCat,sam,comp,'spec');
+  const code=(comp.name.toUpperCase().match(/[A-Z0-9-]+/g)||[]).find(c=>Object.hasOwn(verified1250,c));
+  if(code&&/LG/i.test(currentBrand)){
+    const a=document.createElement('a');
+    a.href=verified1250[code];a.target='_blank';a.rel='noopener noreferrer';
+    a.textContent='LG전자 '+code+' 공식 제품 정보 ↗ · 2027-01-02 모델명 확인';
+    box.append(a,document.createElement('br'));
+  }
+  if(fit.packageMismatch||fit.incompatible||fit.differentSize)
+    box.append('설치 구성이나 제품 등급이 다릅니다. 동일 조건인지 먼저 확인하세요.');
+  else if(fit.common.length<2)box.append('공통 사양이 부족합니다. 모델별 원문을 확인하세요.');
+  else box.append('비교 가능한 공통 사양 '+fit.common.length+'개 · 미확인 항목은 우위 설명에서 제외하세요.');
+  box.hidden=false;
+}
 function renderResult(quiet=false) {
   if(!currentCat) return;
   const d = DB[currentCat];
@@ -9599,6 +9619,7 @@ function renderResult(quiet=false) {
   const comp = (d.competitors[currentBrand]||[])[ci];
   if(!sam||!comp) return;
   const {scoreS,scoreC,blocked:deferScore,details,ranks}=showMatches(sam,comp,d);
+  evidence1250(comp,sam);
   const guideData={...d,...details};
 
   // 헤더
@@ -16452,13 +16473,13 @@ function workspace815(seed885){
      return pool.map(({x,features,cap})=>{
        const reasons=[];
        for(const label of prefs){
-         const match=features.find(t=>priorities[label].test(t));
+         const match=features.find(t=>priorities[label].test(t)&&!/(미지원|지원 안|제외|없음|별매|불가|미확인)/.test(t));
          if(match)reasons.push(label+' · '+match)
        }
        const hits=reasons.length;
        if(occasion){
          const rule=occasion==='신혼'?/디자인|패널|컬러|키친핏/:priorities['공간 활용'];
-         const feature=features.find(t=>rule.test(t));
+         const feature=features.find(t=>rule.test(t)&&!/(미지원|지원 안|제외|없음|별매|불가|미확인)/.test(t));
          if(feature)reasons.push(occasion+' · '+feature)
        }
        if(capacityChoice&&cap>0&&((large&&cap===max)||(small&&cap===min)))

@@ -1,3 +1,5 @@
+import components from '@/lib/components1250.json'
+import review from '@/lib/review1250.json'
 import listings from '@/lib/secListings.json'
 import ConsultTray from '@/components/ConsultTray'
 import Link from 'next/link'
@@ -43,9 +45,17 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
   const code=model.toUpperCase()
   const rows:Record<string,(string|boolean)[]>=listings.models
   const row=Object.hasOwn(rows,code)?rows[code]:null
+  const related:Record<string,string[]>=review
+  const packages:Record<string,string[]>=components
+  const parents=Object.hasOwn(packages,code)?packages[code]:[]
+  const family=Object.hasOwn(related,code)?related[code]:[]
   const listing=row?<p>삼성닷컴 · {listings.date} {row[2]?'판매 목록 및 재고 응답 확인':'목록 등재 · 판매 여부 확인 필요'}<br/>
     <a className="underline" href={'https://www.samsung.com/sec/'+row[0]} target="_blank" rel="noopener noreferrer">현재 주문 가능 여부 확인 ↗</a></p>:
-    <p>삼성닷컴 {listings.date} 대조 목록에 없는 코드입니다. 판매 여부는 별도 확인해 주세요.</p>
+    <p>삼성닷컴 {listings.date} 대조 목록에 없는 코드입니다. 판매 여부는 별도 확인해 주세요.
+      {parents.length>0&&<><br/>구성품으로 등록된 패키지 · 단품 구매 여부 별도 확인<br/>
+        {parents.map(c=><Link key={c} prefetch={false} href={'/product?model='+encodeURIComponent(c)}>{c} </Link>)}</>}
+      {family.length>0&&<><br/>같은 기본 모델명의 판매 코드 후보 · 색상과 구성 확인 필요<br/>
+        {family.slice(0,4).map(c=><Link key={c} prefetch={false} href={'/product?model='+encodeURIComponent(c)}>{c} </Link>)}</>}</p>
   if (!data && row) return <div className={s.page}><section>
     <h1>{code}</h1><p>{row[1]}</p>{listing}
     <p>상담용 사양이 등록되기 전입니다. 설치 규격은 공식 상세에서 확인해 주세요.</p>
@@ -81,7 +91,7 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
           {!!install.length && <a href="#part1">설치 조건 확인</a>}
           {!accessory&&<SubscriptionLink model={e.title}/>}
           <Link prefetch={false} href={'/product/guide?model='+encodeURIComponent(e.title)}>설치 사전 점검·안내서</Link>
-          <Link href={e.href}>모델파인더에서 열기 →</Link>
+          {e.i>=0&&<Link href={e.href}>모델파인더에서 열기 →</Link>}
         </div>
       </header>
       <ConsultTray model={e.title} />
@@ -90,7 +100,8 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
           <a key={label} href={'#part' + i}>{label}</a>)}
       </nav>
       <section id="part0">
-        <Heading label="주요 사양" icon="finder" source="lineup" />
+        {e.i<0?<><h2>삼성닷컴 {d?.note} · {listings.date}</h2>
+          <p>{d?.note==='기능'?'수치 사양 미공개 · 확인된 기능만 표시합니다.':d?.note==='구성품'?'항목 옆 모델코드는 패키지 구성품입니다. 설치 공간은 구성품별로 확인하세요.':'제품 상세 사양 기준'}</p></>:<Heading label="주요 사양" icon="finder" source="lineup" />}
         <div className={photo ? s.visualSpecs : undefined}>
           {photo && <figure className={s.photo}>
             <a href={directory + photo.file} target="_blank" rel="noopener noreferrer" aria-label={e.title + ' 제품 사진 확대'}>
@@ -113,7 +124,8 @@ export default function ProductPage({ searchParams }: { searchParams: { model?: 
       <div className={s.grid}>
         <section id="part1">
           <Heading icon="install" label="설치환경" source="install-guide" />
-          {!install.length && <p>이 제품에 연결된 설치 기준이 없습니다.</p>}
+          {data.manuals.map((url,i)=><p key={url}><a href={url} target="_blank" rel="noopener noreferrer" className="underline">삼성 공식 설치 가이드 {i+1} · PDF ↗</a></p>)}
+          {!install.length && !data.manuals.length && <p>이 제품에 연결된 설치 기준이 없습니다.</p>}
           {install.length > 1 && <p>설치 형태를 선택해 공간 기준을 확인하세요.</p>}
           {install.map(x => (
             <details key={x.href} open={install.length === 1}>

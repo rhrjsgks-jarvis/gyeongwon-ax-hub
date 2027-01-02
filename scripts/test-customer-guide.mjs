@@ -13,7 +13,7 @@ await p.route('**/*',r=>r.request().method()==='GET'&&r.request().url().startsWi
 const goto=async url=>{await p.goto(base+url,{waitUntil:'domcontentloaded'});await p.waitForTimeout(550)}
 const model='RM80F91L1A'
 const capture=async name=>{
- name=name.replace('1200','1201')
+ name=name.replace('1200','1250')
  for(const [width,height] of [[1280,800],[800,1280],[390,844]]){
   await p.setViewportSize({width,height});await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(240)
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' overflow '+width)
@@ -29,6 +29,17 @@ try{
  const official=p.getByText('현재 주문 가능 여부 확인',{exact:false}).first()
  await official.waitFor()
  assert((await official.getAttribute('href')).startsWith('https://www.samsung.com/sec/'))
+ await goto('/search?q=WF21DG6650BV2T')
+ await p.getByText('삼성닷컴 등록 모델 확인',{exact:false}).first().click()
+ await p.getByText('설치 사전 점검·안내서',{exact:true}).first().click()
+ await p.getByLabel('비교할 규격').selectOption('0')
+ await p.getByLabel('폭 실측 mm').fill('680')
+ assert.match(await p.locator('article').innerText(),/6 mm 부족/)
+ await p.getByLabel('비교할 규격').selectOption('1')
+ assert.equal(await p.getByLabel('폭 실측 mm').inputValue(),'')
+ const manual=p.getByText('삼성 공식 설치 가이드',{exact:false}).first()
+ assert((await manual.getAttribute('href')).startsWith('https://downloadcenter.samsung.com/'))
+ await capture('install1250')
  await goto('/search?q='+model)
  await p.getByText('통합 상세 ›',{exact:true}).first().waitFor()
  await goto('/search?q=RM80F91L1Z')
@@ -69,7 +80,7 @@ try{
  assert(txt.includes('900 mm')&&txt.includes(model)&&txt.includes('RM90H91B1W'))
  const pdf=await p.pdf({format:'A4',margin:{top:'12mm',bottom:'12mm',left:'12mm',right:'12mm'}})
  console.log('PDF pages',pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length)
- if(shots)fs.writeFileSync(path.join(shots,'guide1201.pdf'),pdf)
+ if(shots)fs.writeFileSync(path.join(shots,'guide1250.pdf'),pdf)
  await p.emulateMedia({media:'screen'})
  await goto('/product/guide?model=RM90')
  await p.getByText(/등록 모델을/).waitFor()

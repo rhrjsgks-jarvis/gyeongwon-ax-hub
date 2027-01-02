@@ -1,5 +1,6 @@
 'use client'
 
+import registered from '@/lib/registered1250.json'
 import secExtra from '@/lib/secExtra.json'
 import {modelHints} from '@/lib/modelHints'
 import { Suspense, useEffect, useMemo, useState } from 'react'
@@ -177,6 +178,14 @@ function SearchResults() {
   const params = useSearchParams()
   const router = useRouter()
   const q = params.get('q') || ''
+  const official=useMemo(()=>{
+    const term=q.trim().toUpperCase()
+    if(term.length<2)return []
+    const terms=term.split(/\s+/)
+    return registered.filter(([code,name])=>terms.every(t=>code.includes(t)||name.toUpperCase().includes(t)))
+      .sort(([a],[b])=>Number(b===term)-Number(a===term)).slice(0,6)
+  },[q])
+  const directExtra=secExtra.includes(q.trim().toUpperCase())&&!official.some(([code])=>code===q.trim().toUpperCase())
   const [input, setInput] = useState(q)
   const [index, setIndex] = useState<Entry[] | null>(null)
   const [openKey, setOpenKey] = useState<string | null>(null)
@@ -416,7 +425,11 @@ function SearchResults() {
         </div>
       )}
 
-      {secExtra.includes(q.trim().toUpperCase())&&<aside className="mb-3 rounded-[14px] bg-white p-4">
+      {!!official.length&&<aside className="mb-3 rounded-[14px] bg-white p-4">
+        <strong>삼성닷컴 신규 등록 · 주요 결과</strong>
+        {official.map(([code,name])=><Link className="block py-3 text-[#1428a0]" prefetch={false} key={code} href={'/product?model='+encodeURIComponent(code)}>{code} · 삼성닷컴 등록 모델 확인 ›<br/>{name}</Link>)}
+      </aside>}
+      {directExtra&&<aside className="mb-3 rounded-[14px] bg-white p-4">
         <Link prefetch={false} className="font-bold text-[#1428a0]" href={'/product?model='+encodeURIComponent(q.trim())}>
           {q.trim().toUpperCase()} · 삼성닷컴 등록 모델 확인 ›
         </Link>
@@ -430,7 +443,7 @@ function SearchResults() {
         <p className="text-[13.5px] text-[#9ca3af] text-center py-10">검색어를 입력해주세요.</p>
       ) : !grouped ? (
         <p className="text-[13.5px] text-[#9ca3af] text-center py-10">검색 중…</p>
-      ) : total === 0 ? (
+      ) : total === 0 && (directExtra || official.length) ? null : total === 0 ? (
         <div className="text-center py-10">
           <p className="text-[13.5px] text-[#5b6476] mb-1">&ldquo;{q}&rdquo; 검색 결과가 없습니다.</p>
           {found?.dropped.some(fixedSearchTerm) ? (
