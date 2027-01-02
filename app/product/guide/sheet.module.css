@@ -37,6 +37,6 @@
 
 @media screen and (max-width:540px){
  .sheet dl>div{grid-template-columns:1fr;gap:2px;padding:9px 0}
- .sheet dt{font-size:13px;color:#425774}
+ .sheet dt{font-size:13.5px;color:#1428a0}
  .tools select{min-width:0;max-width:100%}
 }
